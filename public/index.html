@@ -1,77 +1,44 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#050912">
-  <meta name="description" content="Clash of Donations — global clan donation leaderboard.">
-  <title>Clash of Donations</title>
-  <link rel="stylesheet" href="/styles.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070b12">
+<meta name="description" content="Clash of Donations — verified clan and player donation rankings."><title>COD — Clash of Donations</title><link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="/" aria-label="Clash of Donations home"><span class="brand-mark">COD</span><span>CLASH OF <b>DONATIONS</b></span></a>
-    <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
-    <nav id="mainNav">
-      <a class="active" href="#clans">Clans</a>
-      <a href="#players">Players</a>
-      <a href="#levels">Levels</a>
-      <a href="#seasons">Seasons</a>
-      <a href="#about">About</a>
-    </nav>
-  </header>
-
-  <main>
-    <section class="hero">
-      <div class="eyebrow"><span class="pulse"></span> GLOBAL DONATION TRACKER</div>
-      <h1>Clash of <span>Donations</span></h1>
-      <p>Track clan donations, player rankings and season history.</p>
-      <div class="hero-actions">
-        <a class="btn primary" href="#clans">Explore rankings</a>
-        <span class="status"><i></i> Waiting for official API connection</span>
-      </div>
-    </section>
-
-    <section class="stats" aria-label="Leaderboard statistics">
-      <article class="stat-card"><span>TRACKED CLANS</span><strong>—</strong><small>Awaiting verified data</small></article>
-      <article class="stat-card"><span>TOTAL DONATED</span><strong>—</strong><small>Official API only</small></article>
-      <article class="stat-card"><span>TOTAL RECEIVED</span><strong>—</strong><small>Official API only</small></article>
-      <article class="stat-card"><span>ACTIVE PLAYERS</span><strong>—</strong><small>Awaiting data connection</small></article>
-    </section>
-
-    <section class="panel" id="clans">
-      <div class="section-heading">
-        <div><div class="eyebrow">LIVE RANKINGS</div><h2>Clan leaderboard</h2></div>
-        <span class="tag">GLOBAL</span>
-      </div>
-      <div class="toolbar">
-        <label class="search"><span>⌕</span><input id="clanSearch" type="search" placeholder="Search clan name or tag" autocomplete="off"></label>
-        <select id="sortBy" aria-label="Sort clans"><option value="donated">Total donated</option><option value="received">Total received</option><option value="name">Clan name</option></select>
-        <button class="btn outline" id="refreshBtn">↻ Refresh</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Rank</th><th>Clan</th><th>Leader</th><th>Total donated</th><th>Total received</th></tr></thead>
-          <tbody id="clanRows"><tr><td colspan="5" class="empty">Live clan data will appear here after the official API and database are connected.</td></tr></tbody>
-        </table>
-      </div>
-      <p class="footnote" id="dataStatus">No live data connected. No sample rankings are being presented as real.</p>
-    </section>
-
-    <section class="feature-grid">
-      <article class="feature-card" id="players"><span class="feature-icon">✦</span><div class="eyebrow">PLAYER RANKINGS</div><h3>Top donation players</h3><p>Rank players by verified donation totals and show their clan, tag and level.</p><span class="coming">API connection pending</span></article>
-      <article class="feature-card" id="levels"><span class="feature-icon">⬡</span><div class="eyebrow">PLAYER PROFILES</div><h3>Highest level players</h3><p>Browse player levels with country and profile details where the API provides them.</p><span class="coming">API connection pending</span></article>
-      <article class="feature-card" id="seasons"><span class="feature-icon">◷</span><div class="eyebrow">HISTORICAL DATA</div><h3>Season history</h3><p>Store verified snapshots from the date a clan joins COD. No invented pre-launch history.</p><span class="coming">Collection starts after launch</span></article>
-      <article class="feature-card" id="xp"><span class="feature-icon">⚡</span><div class="eyebrow">TOOLS</div><h3>Donation XP calculator</h3><p>Calculate donation XP using the game rules and clearly labelled inputs.</p><span class="coming">Planned feature</span></article>
-    </section>
-
-    <section class="panel about" id="about">
-      <div class="eyebrow">BUILT FOR THE COMMUNITY</div><h2>Accurate data. Clear rankings.</h2>
-      <p>COD will display verified information from the official Clash of Clans API. Historical records begin only after tracking is enabled for an approved clan.</p>
-    </section>
-  </main>
-
-  <footer><span class="brand small"><span class="brand-mark">COD</span> CLASH OF DONATIONS</span><span>Independent community project. Not affiliated with Supercell.</span></footer>
-  <script src="/app.js"></script>
-</body>
-</html>
+<div class="app-shell">
+<aside class="sidebar" id="sidebar">
+ <a class="brand" href="#"><span class="brand-mark">COD</span><span><b>CLASH OF</b><small>DONATIONS</small></span></a>
+ <div class="side-label">MAIN MENU</div>
+ <nav class="side-nav">
+  <a class="active" href="#overview"><span>▦</span> Overview</a><a href="#clans"><span>♜</span> Clan Leaderboard</a><a href="#players"><span>♟</span> Top Donation Players</a><a href="#levels"><span>★</span> Highest Level Players</a><a href="#seasons"><span>◷</span> Season History</a>
+ </nav>
+ <div class="side-label">TOOLS</div><nav class="side-nav"><a href="#xp"><span>ϟ</span> Donation XP Calculator</a><a href="#about"><span>ⓘ</span> About COD</a></nav>
+ <div class="sidebar-bottom"><div class="api-indicator"><i></i><span><b>API STATUS</b><small>Not connected yet</small></span></div><small class="version">COD COMMUNITY PROJECT</small></div>
+</aside>
+<div class="main-area">
+<header class="topbar"><button class="mobile-menu" id="menuToggle" aria-label="Open navigation">☰</button><div class="crumb">Dashboard <span>/</span> Overview</div><div class="top-actions"><span class="live-pill"><i></i> LIVE TRACKER</span><button id="topMenuBtn" class="top-menu-btn" aria-expanded="false">•••</button><div id="topMenu" class="top-menu"><a href="#players">Top Donation Players</a><a href="#xp">Donation XP Calculator</a><a href="#seasons">Season History</a></div></div></header>
+<main id="overview">
+ <section class="welcome"><div><div class="eyebrow">CLASH OF CLANS · DONATION TRACKER</div><h1>Clash of <em>Donations</em></h1><p>Your global hub for clan donations, player rankings and season records.</p></div><div class="welcome-right"><span class="status-dot"></span><span>Waiting for verified API data</span></div></section>
+ <section class="stats-grid">
+  <article class="stat-card"><div class="stat-top"><span>TRACKED CLANS</span><b>♜</b></div><strong>—</strong><small>Approved clans only</small></article>
+  <article class="stat-card"><div class="stat-top"><span>TOTAL DONATED</span><b>↗</b></div><strong>—</strong><small>Verified records</small></article>
+  <article class="stat-card"><div class="stat-top"><span>TOTAL RECEIVED</span><b>⇩</b></div><strong>—</strong><small>Verified records</small></article>
+  <article class="stat-card"><div class="stat-top"><span>ACTIVE PLAYERS</span><b>♟</b></div><strong>—</strong><small>From tracked clans</small></article>
+ </section>
+ <section class="dashboard-grid">
+  <article class="panel leaderboard" id="clans"><div class="panel-head"><div><div class="eyebrow">GLOBAL RANKINGS</div><h2>Clan Leaderboard</h2></div><span class="tag">ALL CLANS</span></div>
+   <div class="toolbar"><label class="search"><span>⌕</span><input id="clanSearch" type="search" placeholder="Search clan name or tag"></label><select id="sortBy" aria-label="Sort clans"><option value="donated">Most donated</option><option value="received">Most received</option><option value="name">Clan name</option></select><button class="refresh" id="refreshBtn">↻</button></div>
+   <div class="table-wrap"><table><thead><tr><th>RANK</th><th>CLAN</th><th>LEADER</th><th>DONATED</th><th>RECEIVED</th></tr></thead><tbody id="clanRows"><tr><td colspan="5" class="empty">Verified clan rankings will appear here after API setup.</td></tr></tbody></table></div><div class="panel-foot" id="dataStatus">No live data connected. Rankings are not being fabricated.</div>
+  </article>
+  <article class="panel clan-details"><div class="panel-head"><div><div class="eyebrow">CLAN PROFILE</div><h2>Clan Details</h2></div><span class="detail-icon">♜</span></div><div class="empty-profile"><div class="shield">♜</div><b>Select a clan</b><p>Choose a clan from the leaderboard to view its badge, tag, leader and donation breakdown.</p></div><div class="detail-stats"><div><small>TOTAL LOSS</small><b>—</b></div><div><small>CLAN LEVEL</small><b>—</b></div></div></article>
+ </section>
+ <section class="lower-grid">
+  <article class="panel mini-panel" id="players"><div class="panel-head"><div><div class="eyebrow">PLAYER RANKINGS</div><h2>Top Donation Players</h2></div><span class="mini-icon">♟</span></div><div class="placeholder-row">Player rankings appear after verified data is connected.</div></article>
+  <article class="panel mini-panel" id="levels"><div class="panel-head"><div><div class="eyebrow">PLAYER PROFILES</div><h2>Highest Level Players</h2></div><span class="mini-icon">★</span></div><div class="placeholder-row">Player levels will be shown from available official data.</div></article>
+  <article class="panel mini-panel" id="seasons"><div class="panel-head"><div><div class="eyebrow">HISTORY</div><h2>Season History</h2></div><span class="mini-icon">◷</span></div><div class="placeholder-row">History collection begins after a clan is approved.</div></article>
+  <article class="panel mini-panel" id="xp"><div class="panel-head"><div><div class="eyebrow">TOOLS</div><h2>Donation XP Calculator</h2></div><span class="mini-icon">ϟ</span></div><p class="muted">Calculate estimated XP from donation amounts.</p><label class="xp-label" for="donationInput">Donations</label><input id="donationInput" class="xp-input" type="number" min="0" placeholder="Enter donation amount"><div class="xp-result"><span>Estimated XP</span><b id="xpResult">—</b></div></article>
+ </section>
+ <section class="about-strip" id="about"><b>Built on verified data.</b><span>COD stores clan history only after leader approval. No pre-launch history or invented live rankings.</span></section>
+</main>
+<footer>CLASH OF DONATIONS <span>Independent community project · Not affiliated with Supercell</span></footer>
+</div></div><script src="/app.js"></script></body></html>
