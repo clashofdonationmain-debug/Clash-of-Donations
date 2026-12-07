@@ -9,10 +9,11 @@ async function apiError(response, resource){
   const reason=String(detail.reason||detail.message||detail.error||"");
   if(response.status===401)return new Error("Supercell API rejected COD's Developer API token (HTTP 401). Check the COC_API_TOKEN secret in Cloudflare.");
   if(response.status===403){
-    const ipMatch=reason.match(/(?:IP|ip address)[^0-9]*([0-9]{1,3}(?:\\.[0-9]{1,3}){3})/);
-    return new Error(ipMatch
-      ?"Supercell API denied this server IP ("+ipMatch[1]+"). The Developer API key must allow the server's outbound IP. Cloudflare Pages may not use a fixed outbound IP."
-      :"Supercell API denied access (HTTP 403). Check the API key's allowed IP address and permissions.");
+    if(reason.includes("invalidIp")||reason.toLowerCase().includes("invalid ip"))
+      return new Error("Supercell rejected the proxy IP. Confirm the exact API key used in Cloudflare has Allowed IP 45.79.218.79. If it is listed, update COC_API_TOKEN with the token from that same key and redeploy Production.");
+    if(reason.toLowerCase().includes("accessdenied"))
+      return new Error("Supercell denied this API key (HTTP 403: "+reason+"). Check that the key is active and its Allowed IP list includes 45.79.218.79.");
+    return new Error("Supercell API denied access (HTTP 403). "+(reason?"Reason: "+reason+". ":"")+"Confirm the active COC_API_TOKEN belongs to the key with Allowed IP 45.79.218.79.");
   }
   if(response.status===404)return new Error(resource+" was not found in the official game API. Check the tag.");
   if(response.status===429)return new Error("Supercell API rate limit reached (HTTP 429). Wait before trying again.");
