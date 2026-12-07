@@ -105,3 +105,8 @@
   .detail-player-table td:first-child{width:62px}
   .xp-level-badge{width:36px;height:36px;font-size:11px}
 }
+
+
+/* Inline single-page clan details view: no navigation/reload and no leaderboard behind it */
+body.clan-details-open #page-clans>*{display:none!important}
+body.clan-details-open #page-clan-details{display:block!important}
