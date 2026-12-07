@@ -284,10 +284,10 @@
  #page-players .table-scroll td:nth-child(1){grid-area:rank}
  #page-players .table-scroll td:nth-child(2){grid-area:clan;display:flex;align-items:center;min-width:0;gap:0}
  #page-players .table-scroll td:nth-child(2):before{display:none}
- #page-players .donor-clan{display:grid;justify-items:start;gap:3px;min-width:0}
- #page-players .player-clan-badge,#page-players .player-clan-badge-placeholder{width:46px;height:46px;border-radius:11px;flex:0 0 46px;border-width:2px;box-shadow:0 0 12px #159ce933}
- #page-players .donor-clan-copy b{font-size:8px;line-height:1.15;max-width:76px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- #page-players .donor-clan-copy small{font-size:7px;line-height:1.1}
+ #page-players .donor-clan{display:flex;align-items:center;justify-content:flex-start;gap:8px;min-width:0;width:100%}
+ #page-players .player-clan-badge,#page-players .player-clan-badge-placeholder{width:38px;height:38px;border-radius:10px;flex:0 0 38px;border-width:2px;box-shadow:0 0 12px #159ce933}
+ #page-players .donor-clan-copy{display:grid;gap:3px;min-width:0;flex:1}#page-players .donor-clan-copy b{font-size:9px;line-height:1.15;max-width:100%;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #page-players .donor-clan-copy small{font-size:7px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  #page-players .table-scroll td:nth-child(3){grid-area:player}
  #page-players .donor-player b{font-size:11px;line-height:1.2}
  #page-players .donor-player small{font-size:7px}
@@ -350,3 +350,12 @@
 #page-seasons .season-player-panel li b{font-size:11px;overflow-wrap:anywhere}
 #page-seasons .season-player-panel li small{font-size:8px;color:#8faec7}
 #page-seasons .season-player-panel li strong{color:#ffd66b;font-size:12px;white-space:nowrap}
+
+/* Season History: make the player expansion obvious and easy to tap. */
+#page-seasons .table-scroll tr.season-card{cursor:pointer;touch-action:manipulation}
+#page-seasons .season-player-details>td{padding:8px 10px!important;background:#0a1624}
+#page-seasons .season-player-panel{width:100%;box-sizing:border-box}
+#page-seasons .season-player-loading{padding:10px;color:#9ec8e4;font-size:11px}
+#page-seasons .season-player-error p{font-size:11px;color:#f3b8c0}
+#page-seasons .season-retry-btn{margin-top:8px;padding:7px 12px;border:1px solid #279fe6;border-radius:8px;background:#102c45;color:#dff5ff;font-weight:700}
+#page-seasons .season-card[aria-expanded="true"]{border-color:#25b7ff;box-shadow:inset 3px 0 #25b7ff,0 0 0 1px #25b7ff33}
