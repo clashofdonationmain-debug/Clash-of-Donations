@@ -1,6 +1,7 @@
 // Official leader verification for COD clan join and removal requests.
 // Leader API tokens are sent only to Supercell's verification endpoint and never stored.
-const API_BASE="https://api.clashofclans.com/v1";
+// RoyaleAPI proxy provides a stable Supercell API egress IP for dynamic-IP hosting.
+const API_BASE="https://cocproxy.royaleapi.dev/v1";
 const json=(body,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"no-store"}});
 async function apiError(response, resource){
   let detail={};
