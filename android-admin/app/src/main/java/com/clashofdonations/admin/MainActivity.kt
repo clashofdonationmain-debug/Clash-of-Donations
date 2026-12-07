@@ -100,7 +100,33 @@ class MainActivity : ComponentActivity() {
                                     busy = false
                                 }
                             }, modifier = Modifier.fillMaxWidth()) { Text(if (busy) "Please wait..." else "LOGIN") }
-                            if (message.isNotBlank()) Text(message, color = Color(0xFFFF7777))
+                            Spacer(Modifier.height(8.dp))
+                            OutlinedButton(enabled = !busy && email.isNotBlank(), onClick = {
+                                busy = true; message = ""
+                                kotlinx.coroutines.MainScope().launch {
+                                    try {
+                                        withContext(Dispatchers.IO) {
+                                            val c = URL(SUPABASE_URL + "/auth/v1/recover").openConnection() as HttpURLConnection
+                                            c.requestMethod = "POST"; c.doOutput = true
+                                            c.connectTimeout = 15000; c.readTimeout = 20000
+                                            c.setRequestProperty("Content-Type", "application/json")
+                                            c.setRequestProperty("apikey", PUBLIC_KEY)
+                                            c.outputStream.use { it.write(JSONObject().put("email", email.trim()).toString().toByteArray()) }
+                                            val code = c.responseCode
+                                            val stream = if (code in 200..299) c.inputStream else c.errorStream
+                                            val raw = stream.bufferedReader().use { it.readText() }
+                                            c.disconnect()
+                                            if (code !in 200..299) {
+                                                val err = try { JSONObject(raw).optString("msg", JSONObject(raw).optString("message", "Could not send reset email")) } catch (_: Exception) { "Could not send reset email" }
+                                                throw Exception(err)
+                                            }
+                                        }
+                                        message = "If this email is registered, a password reset link has been sent. Check Inbox and Spam."
+                                    } catch (e: Exception) { message = e.message ?: "Password reset request failed" }
+                                    busy = false
+                                }
+                            }, modifier = Modifier.fillMaxWidth()) { Text("FORGOT PASSWORD") }
+                            if (message.isNotBlank()) Text(message, color = if (message.startsWith("If this email")) blue else Color(0xFFFF7777))
                         }
                     } else {
                         Column(Modifier.fillMaxSize().padding(16.dp)) {
