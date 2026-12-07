@@ -308,3 +308,26 @@
  #page-seasons .table-scroll td:nth-child(2){min-width:0}
  #page-seasons .table-scroll td:nth-child(3){grid-area:leader}
 }
+
+/* Keep empty/error states readable in compact mobile ranking tables */
+@media(max-width:760px){
+ #page-players .table-scroll tr td.empty,
+ #page-levels .table-scroll tr td.empty{
+   display:block!important;
+   grid-column:1/-1!important;
+   width:100%!important;
+   min-width:0!important;
+   white-space:normal!important;
+   overflow-wrap:normal!important;
+   word-break:normal!important;
+   text-align:center!important;
+   padding:24px 14px!important;
+   line-height:1.5!important;
+   font-size:11px!important;
+ }
+ #page-players .table-scroll tr:has(td.empty),
+ #page-levels .table-scroll tr:has(td.empty){
+   display:block!important;
+   width:100%!important;
+ }
+}
