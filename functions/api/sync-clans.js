@@ -21,9 +21,9 @@ export async function onRequest({ request, env }) {
     if (!listRes.ok) return json({ok:false,error:"Could not load approved clans from Supabase."},502);
     const approved = await listRes.json();
     const results = [];
-    for (const row of approved) {
+    const processClan = async (row) => {
       const tag = cleanTag(row.tag);
-      if (!/^#[0289PYLQGRJCUV]{3,15}$/.test(tag)) { results.push({tag,ok:false,error:"Invalid clan tag"}); continue; }
+      if (!/^#[0289PYLQGRJCUV]{3,15}$/.test(tag)) { results.push({tag,ok:false,error:"Invalid clan tag"}); return; }
       try {
         const upstream = await fetch(API_BASE + "/clans/" + encodeURIComponent(tag), {
           headers: { Authorization:"Bearer "+env.COC_API_TOKEN, Accept:"application/json" }
@@ -31,7 +31,7 @@ export async function onRequest({ request, env }) {
         if (!upstream.ok) {
           const detail = (await upstream.text()).slice(0,180);
           results.push({tag,ok:false,error:"Official API returned HTTP "+upstream.status,detail});
-          continue;
+          return;
         }
         const clan = await upstream.json();
         const members = Array.isArray(clan.memberList) ? clan.memberList : [];
@@ -51,7 +51,7 @@ export async function onRequest({ request, env }) {
         });
         if (!patch.ok) {
           results.push({tag,ok:false,error:"Could not update clan profile in Supabase."});
-          continue;
+          return;
         }
         const snapshot = await fetch(base+"/clan_snapshots", {
           method:"POST", headers:{...dbHeaders,Prefer:"return=minimal"},
@@ -62,7 +62,7 @@ export async function onRequest({ request, env }) {
         });
         if (!snapshot.ok) {
           results.push({tag,ok:false,error:"Clan profile refreshed, but snapshot could not be saved."});
-          continue;
+          return;
         }
         const playerRows = members.filter(m => m.tag).map(m => ({
           clan_tag: tag,
@@ -132,6 +132,11 @@ export async function onRequest({ request, env }) {
       } catch (error) {
         results.push({tag,ok:false,error:String(error?.message||"Fetch failed").slice(0,180)});
       }
+    };
+    // Process in small parallel batches so the last clans are not skipped
+    // when a sequential run approaches the Pages Function execution limit.
+    for (let i=0;i<approved.length;i+=2) {
+      await Promise.all(approved.slice(i,i+2).map(processClan));
     }
     return json({ok:results.every(r=>r.ok),checked:approved.length,saved:results.filter(r=>r.ok).length,results,completed_at:new Date().toISOString()});
   } catch {
