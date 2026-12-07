@@ -41,6 +41,7 @@ export async function onRequest({ request, env }) {
         const update = {
           name: String(clan.name || ""),
           leader_name: String(leader?.name || ""),
+          leader_player_tag: cleanTag(leader?.tag || "") || null,
           description: String(clan.description || ""),
           badge_url: clan.badgeUrls?.medium || clan.badgeUrls?.small || null,
           approved: true
