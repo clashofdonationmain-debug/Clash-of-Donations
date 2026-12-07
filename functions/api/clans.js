@@ -62,11 +62,13 @@ export async function onRequest({ request, env }) {
           "Authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
           "Accept": "application/json"
         };
+        const firstWindow = elapsed < 86400000;
         const [currentRes, baselineRes] = await Promise.all([
           fetch(base + common + "&captured_at=gte." + encodeURIComponent(recentStart.toISOString()) +
             "&order=captured_at.desc&limit=10000", { headers: auth }),
-          fetch(base + common + "&captured_at=lte." + encodeURIComponent(windowStart.toISOString()) +
-            "&order=captured_at.desc&limit=10000", { headers: auth })
+          fetch(base + common + (firstWindow
+            ? "&captured_at=gte." + encodeURIComponent(trackingStart.toISOString()) + "&order=captured_at.asc&limit=10000"
+            : "&captured_at=lte." + encodeURIComponent(windowStart.toISOString()) + "&order=captured_at.desc&limit=10000"), { headers: auth })
         ]);
         if (!currentRes.ok || !baselineRes.ok) return { tag: clan.tag, complete: false };
         const [currentRows, baselineRows] = await Promise.all([currentRes.json(), baselineRes.json()]);
@@ -89,8 +91,10 @@ export async function onRequest({ request, env }) {
           const currentAt = new Date(current.captured_at).getTime();
           const d = Number(current.donations), bd = Number(before.donations);
           const r = Number(current.donations_received), br = Number(before.donations_received);
-          if (!Number.isFinite(beforeAt) || beforeAt > windowStart.getTime() ||
-              windowStart.getTime() - beforeAt > 15 * 60000 || beforeAt >= currentAt ||
+          if (!Number.isFinite(beforeAt) || (firstWindow
+              ? beforeAt < trackingStart.getTime()
+              : beforeAt > windowStart.getTime() || windowStart.getTime() - beforeAt > 15 * 60000) ||
+              beforeAt >= currentAt ||
               !Number.isFinite(d) || !Number.isFinite(bd) || d < bd ||
               !Number.isFinite(r) || !Number.isFinite(br) || r < br) { complete = false; break; }
           donated += d - bd;
