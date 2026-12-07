@@ -74,3 +74,26 @@
  #page-clan-details .detail-player-table td.empty{grid-column:1/-1}
  #page-clan-details .xp-level-badge{width:34px;height:34px;font-size:10px}
 }
+
+/* Electric-blue XP level emblem: restore the starburst badge around each level */
+#page-clan-details .xp-level-badge{
+ display:inline-grid;
+ place-items:center;
+ flex:0 0 auto;
+ width:56px;
+ height:56px;
+ padding:0;
+ color:#f2fbff;
+ font-size:13px;
+ font-weight:900;
+ line-height:1;
+ font-variant-numeric:tabular-nums;
+ text-shadow:0 1px 2px #07517b;
+ background:linear-gradient(145deg,#65e6ff 0%,#16b9ef 48%,#0876d5 100%);
+ border:1px solid #83edff;
+ clip-path:polygon(50% 0%,61% 12%,78% 6%,82% 23%,98% 32%,90% 50%,98% 68%,82% 77%,78% 94%,61% 88%,50% 100%,39% 88%,22% 94%,18% 77%,2% 68%,10% 50%,2% 32%,18% 23%,22% 6%,39% 12%);
+ filter:drop-shadow(0 0 5px #1aaeff66);
+}
+@media(max-width:760px){
+ #page-clan-details .xp-level-badge{width:38px;height:38px;font-size:10px}
+}
