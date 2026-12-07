@@ -27,7 +27,7 @@ export async function onRequest({request,env}){
   ]);
   if(!cur.ok||!hr.ok||!dr.ok||!hf.ok||!df.ok)return json({ok:false,error:"Could not load verified player snapshots"},502);
   const [currentRows,hourRows,dayRows,hourFirstRows,dayFirstRows]=await Promise.all([cur.json(),hr.json(),dr.json(),hf.json(),df.json()]);
-  const freshCurrentRows=currentRows.filter(r=>{const t=new Date(r.captured_at).getTime();return Number.isFinite(t)&&now.getTime()-t<=15*60000&&t<=now.getTime()+60000;});
+  const freshCurrentRows=currentRows.filter(r=>{const t=new Date(r.captured_at).getTime();return Number.isFinite(t)&&t>=p.trackingStart.getTime()&&now.getTime()-t<=15*60000&&t<=now.getTime()+60000;});
   const afterTracking=rows=>rows.filter(r=>new Date(r.captured_at)>=p.trackingStart);
   const current=byPlayer(freshCurrentRows),hourBase=byPlayer(afterTracking(hourRows)),dayBase=byPlayer(afterTracking(dayRows)),hourFirst=firstByPlayer(afterTracking(hourFirstRows)),dayFirst=firstByPlayer(afterTracking(dayFirstRows));
   const change=(a,b,now,field,periodStart,isFirstAfterStart=false)=>{if(!a||!b)return null;const at=new Date(a.captured_at),bt=new Date(b.captured_at),start=new Date(periodStart);if(!Number.isFinite(+at)||!Number.isFinite(+bt)||!Number.isFinite(+start)||now-at>15*60000||at<=bt)return null;if(isFirstAfterStart){if(bt<start)return null;}else if(bt>start||start-bt>15*60000)return null;const x=Number(a[field]),y=Number(b[field]);return Number.isFinite(x)&&Number.isFinite(y)&&x>=y?x-y:null;};
