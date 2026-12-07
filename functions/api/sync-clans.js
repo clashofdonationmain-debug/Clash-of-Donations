@@ -63,7 +63,23 @@ export async function onRequest({ request, env }) {
           results.push({tag,ok:false,error:"Clan profile refreshed, but snapshot could not be saved."});
           continue;
         }
-        results.push({tag,ok:true,donated,received,member_count:members.length});
+        const playerRows = members.filter(m => m.tag).map(m => ({
+          clan_tag: tag,
+          player_tag: cleanTag(m.tag),
+          player_name: String(m.name || ""),
+          exp_level: Math.max(0, Number(m.expLevel) || 0),
+          donations: Math.max(0, Number(m.donations) || 0),
+          donations_received: Math.max(0, Number(m.donationsReceived) || 0)
+        }));
+        let playerSnapshotSaved = true;
+        if (playerRows.length) {
+          const playerSave = await fetch(base+"/player_snapshots", {
+            method:"POST", headers:{...dbHeaders,Prefer:"return=minimal"},
+            body:JSON.stringify(playerRows)
+          });
+          playerSnapshotSaved = playerSave.ok;
+        }
+        results.push({tag,ok:true,donated,received,member_count:members.length,player_snapshots_saved:playerSnapshotSaved?playerRows.length:0,player_snapshot_error:playerSnapshotSaved?undefined:"Player snapshots could not be saved"});
       } catch (error) {
         results.push({tag,ok:false,error:String(error?.message||"Fetch failed").slice(0,180)});
       }
