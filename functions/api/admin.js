@@ -50,10 +50,10 @@ export async function onRequest({request,env}){
    await rest(env,"clans?tag=eq."+encodeURIComponent(tag),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({category})});
    return json({ok:true});
   }
-  if(action==="hide"||action==="restore"){
+  if(action==="hide"||action==="remove"||action==="restore"){
    const tag=String(b.tag||"").toUpperCase();if(!/^#[0289PYLQGRJCUV]{3,15}$/.test(tag))throw new Error("Invalid clan tag.");
    const rows=await rest(env,"clans?tag=eq."+encodeURIComponent(tag)+"&select=tag");if(!rows.length)throw new Error("Clan not found.");
-   await rest(env,"clans?tag=eq."+encodeURIComponent(tag),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(action==="hide"?{approved:false,tracking_started_at:null}:{approved:true,tracking_started_at:new Date().toISOString()})});
+   await rest(env,"clans?tag=eq."+encodeURIComponent(tag),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(action==="restore"?{approved:true,tracking_started_at:new Date().toISOString()}:{approved:false,tracking_started_at:null})});
    return json({ok:true});
   }
   throw new Error("Unknown admin action.");
