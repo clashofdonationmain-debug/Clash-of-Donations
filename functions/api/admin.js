@@ -8,15 +8,35 @@ export async function onRequest({request,env}){
  try{
   const user=await verifyAdminToken(request,env);
   if(request.method==="GET"){
-   const [requests,removals,clans]=await Promise.all([
+   const [requests,removals,clans,settings]=await Promise.all([
     rest(env,"clan_requests?status=eq.pending&select=id,tag,leader_player_tag,requested_at&order=requested_at.asc"),
     rest(env,"clan_removal_requests?status=eq.pending&select=id,tag,leader_player_tag,requested_at&order=requested_at.asc"),
-    rest(env,"clans?select=tag,name,approved,category&order=name.asc")
+    rest(env,"clans?select=tag,name,leader_name,approved,category,badge_url&order=name.asc"),
+    rest(env,"cod_site_settings?id=eq.1&select=instagram_url,telegram_url,facebook_url")
    ]);
-   return json({ok:true,requests,removals,clans});
+   return json({ok:true,requests,removals,clans,settings:settings[0]||{instagram_url:"",telegram_url:"",facebook_url:""}});
   }
   if(request.method!=="POST")return json({ok:false,error:"Method not allowed."},405);
   const b=await request.json(),action=String(b.action||""),admin=user.username;
+  if(action==="add-clan"){
+   const tag=String(b.tag||"").trim().toUpperCase(),category=String(b.category||"fair");
+   if(!/^#[0289PYLQGRJCUV]{3,15}$/.test(tag)||!["ac","fair","private"].includes(category))throw new Error("Enter a valid Clan Tag and category.");
+   if(!env.COC_API_TOKEN)throw new Error("Official Clash of Clans API token is not configured.");
+   const existing=await rest(env,"clans?tag=eq."+encodeURIComponent(tag)+"&select=tag");
+   if(existing.length)throw new Error("This clan is already registered.");
+   const cr=await fetch("https://cocproxy.royaleapi.dev/v1/clans/"+encodeURIComponent(tag),{headers:{Authorization:"Bearer "+env.COC_API_TOKEN,Accept:"application/json"}});
+   if(!cr.ok)throw new Error("Official Clash of Clans API could not find this clan (HTTP "+cr.status+").");
+   const clan=await cr.json(),leader=(clan.memberList||[]).find(m=>m.role==="leader");
+   const badge=clan.badgeUrls?.medium||clan.badgeUrls?.large||clan.badgeUrls?.small||null;
+   await rest(env,"clans",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({tag:clan.tag||tag,name:clan.name||tag,leader_name:leader?.name||"",description:clan.description||"",category,approved:true,tracking_started_at:new Date().toISOString(),badge_url:badge})});
+   return json({ok:true,message:"Clan added using official Clash of Clans data.",clan:{tag:clan.tag||tag,name:clan.name||tag}});
+  }
+  if(action==="social-links"){
+   const clean=(v)=>{const value=String(v||"").trim();if(!value)return "";let u;try{u=new URL(value)}catch{throw new Error("Enter valid social media URLs.");}if(u.protocol!=="https:")throw new Error("Social links must use HTTPS.");return u.toString();};
+   const instagram_url=clean(b.instagram_url),telegram_url=clean(b.telegram_url),facebook_url=clean(b.facebook_url);
+   await rest(env,"cod_site_settings?id=eq.1",{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({instagram_url,telegram_url,facebook_url,updated_at:new Date().toISOString()})});
+   return json({ok:true,message:"Social links saved."});
+  }
   if(action==="approve"){
    const id=Number(b.request_id),category=String(b.category||"");
    if(!Number.isSafeInteger(id)||id<1||!["ac","fair","private"].includes(category))throw new Error("Invalid request or clan category.");
