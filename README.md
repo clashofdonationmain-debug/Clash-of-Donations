@@ -33,3 +33,21 @@ The UI can refresh its display on a short interval, but the official game API mu
 
 ## Telegram webhook deployment
 Cloudflare Pages environment secret changes take effect after a new deployment. The Telegram webhook setup endpoint is `/api/telegram-setup`.
+
+
+## Telegram admin bot (current implementation)
+Pages Functions:
+- `POST /api/telegram`: Telegram webhook with secret-header validation.
+- `/api/telegram-setup`: one-time webhook registration page.
+- `POST /api/clan-requests`: stores clan join requests and notifies the admin.
+- Bot commands: `/start`, `/id`, `/help`, `/admin`, `/pending`.
+- Pending requests can be approved/rejected from Telegram inline buttons. Approval records the request decision; it does not fabricate clan metadata or historical donation data.
+
+Required Cloudflare Pages secrets:
+- `TELEGRAM_BOT_TOKEN`
+- `TELEGRAM_WEBHOOK_SECRET`
+- `COD_ADMIN_CHAT_ID`
+- `SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY`
+
+Apply `supabase/schema.sql` in the Supabase SQL Editor before enabling request handling. Never commit or share the service-role key. After adding or changing Pages secrets, trigger a new deployment.
