@@ -4,21 +4,22 @@
 const API_BASE="https://cocproxy.royaleapi.dev/v1";
 const json=(body,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"no-store"}});
 async function apiError(response, resource){
+  let raw="";
+  try{raw=await response.text()}catch{}
   let detail={};
-  try{detail=await response.json()}catch{}
-  const reason=String(detail.reason||detail.message||detail.error||"");
-  if(response.status===401)return new Error("Supercell API rejected COD's Developer API token (HTTP 401). Check the COC_API_TOKEN secret in Cloudflare.");
+  try{detail=raw?JSON.parse(raw):{}}catch{}
+  const reason=String(detail.reason||detail.message||detail.error_description||detail.error||raw||"").replace(/\s+/g," ").slice(0,240);
+  if(response.status===401)return new Error("Supercell/Proxy rejected the COD Developer API key (HTTP 401). The COC_API_TOKEN secret may be invalid, expired, or not the key allowlisted for the proxy.");
   if(response.status===403){
-    if(reason.includes("invalidIp")||reason.toLowerCase().includes("invalid ip"))
-      return new Error("Supercell rejected the proxy IP. Confirm the exact API key used in Cloudflare has Allowed IP 45.79.218.79. If it is listed, update COC_API_TOKEN with the token from that same key and redeploy Production.");
-    if(reason.toLowerCase().includes("accessdenied"))
-      return new Error("Supercell denied this API key (HTTP 403: "+reason+"). Check that the key is active and its Allowed IP list includes 45.79.218.79.");
-    return new Error("Supercell API denied access (HTTP 403). "+(reason?"Reason: "+reason+". ":"")+"Confirm the active COC_API_TOKEN belongs to the key with Allowed IP 45.79.218.79.");
+    const ipMatch=reason.match(/(?:IP|ip address)[^0-9]*([0-9]{1,3}(?:\.[0-9]{1,3}){3})/i);
+    if(/invalidIp|invalid ip|ip.*not.*allow|not.*whitelist/i.test(reason))
+      return new Error("Supercell rejected the request source IP (HTTP 403). Confirm the active COC_API_TOKEN is from the key allowlisting 45.79.218.79. Proxy response: "+reason);
+    return new Error("Proxy/Supercell denied the request (HTTP 403). Confirm COC_API_TOKEN is the newly created key with Allowed IP 45.79.218.79. "+(ipMatch?"Detected IP: "+ipMatch[1]+". ":"")+"Response: "+(reason||"No response details returned."));
   }
-  if(response.status===404)return new Error(resource+" was not found in the official game API. Check the tag.");
-  if(response.status===429)return new Error("Supercell API rate limit reached (HTTP 429). Wait before trying again.");
-  if(response.status>=500)return new Error("Supercell API is temporarily unavailable (HTTP "+response.status+"). Try again later.");
-  return new Error("Supercell "+resource+" lookup failed (HTTP "+response.status+"). "+reason.slice(0,160));
+  if(response.status===404)return new Error(resource+" was not found in the official game API (HTTP 404). Check the tag. "+reason);
+  if(response.status===429)return new Error("Proxy/Supercell rate limit reached (HTTP 429). Wait before trying again. "+reason);
+  if(response.status>=500)return new Error("Proxy/Supercell API is temporarily unavailable (HTTP "+response.status+"). "+reason);
+  return new Error("Supercell "+resource+" lookup failed (HTTP "+response.status+"). "+reason);
 }
 async function verifyLeader(env,tag,leaderTag,leaderApiToken){
   if(!env.COC_API_TOKEN)throw new Error("COD official Clash of Clans Developer API token is not configured in Cloudflare.");
