@@ -1,15 +1,43 @@
-// Cloudflare Pages Function: returns verified clan rows from the COD API worker.
+// Cloudflare Pages Function: read approved COD clans and their latest stored snapshot.
+// Supabase service-role credentials remain server-side in Cloudflare Pages secrets.
 export async function onRequest({ request, env }) {
-  if (!env.COD_API_BASE) {
-    return Response.json({ clans: [], configured: false }, { headers: { "Cache-Control": "no-store" } });
+  const headers = { "Cache-Control": "no-store", "Content-Type": "application/json" };
+  if (request.method !== "GET") {
+    return Response.json({ clans: [], configured: false, error: "Method not allowed" }, { status: 405, headers });
   }
-  const url = new URL("/clans", env.COD_API_BASE);
-  const upstream = await fetch(url.toString(), {
-    headers: { "Accept": "application/json", "Authorization": `Bearer ${env.COD_PUBLIC_READ_TOKEN || ""}` }
-  });
-  const body = await upstream.text();
-  return new Response(body, {
-    status: upstream.status,
-    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }
-  });
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    return Response.json({ clans: [], configured: false, message: "Supabase secrets are not configured." }, { headers });
+  }
+  const base = env.SUPABASE_URL.replace(/\\/$/, "") + "/rest/v1";
+  const url = base + "/clans?approved=eq.true&select=tag,name,leader_name,description,clan_snapshots(donated,received,captured_at)&order=name.asc";
+  try {
+    const upstream = await fetch(url, {
+      headers: {
+        "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
+        "Authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
+        "Accept": "application/json"
+      }
+    });
+    if (!upstream.ok) {
+      return Response.json({ clans: [], configured: true, error: "Supabase query failed." }, { status: 502, headers });
+    }
+    const rows = await upstream.json();
+    const clans = rows.map(row => {
+      const snapshots = Array.isArray(row.clan_snapshots) ? row.clan_snapshots : [];
+      snapshots.sort((a,b) => String(b.captured_at).localeCompare(String(a.captured_at)));
+      const latest = snapshots[0] || {};
+      return {
+        tag: row.tag,
+        name: row.name,
+        leader: row.leader_name || "—",
+        description: row.description || "",
+        donated: Number(latest.donated || 0),
+        received: Number(latest.received || 0),
+        captured_at: latest.captured_at || null
+      };
+    });
+    return Response.json({ clans, configured: true }, { headers });
+  } catch {
+    return Response.json({ clans: [], configured: true, error: "Could not reach Supabase." }, { status: 502, headers });
+  }
 }
