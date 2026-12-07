@@ -69,7 +69,7 @@ export async function onRequest({ request, env }) {
           player_tag: cleanTag(m.tag),
           player_name: String(m.name || ""),
           exp_level: Math.max(0, Number(m.expLevel) || 0),
-          town_hall_level: m.townHallLevel===null || m.townHallLevel===undefined || !Number.isInteger(Number(m.townHallLevel)) || Number(m.townHallLevel)<1 || Number(m.townHallLevel)>18 ? null : Number(m.townHallLevel),
+          town_hall_level: m.townHallLevel===null || m.townHallLevel===undefined || !Number.isInteger(Number(m.townHallLevel)) || Number(m.townHallLevel)<1 || Number(m.townHallLevel)>19 ? null : Number(m.townHallLevel),
           donations: Math.max(0, Number(m.donations) || 0),
           donations_received: Math.max(0, Number(m.donationsReceived) || 0)
         }));
@@ -81,7 +81,7 @@ export async function onRequest({ request, env }) {
           });
           playerSnapshotSaved = playerSave.ok;
         }
-        results.push({tag,ok:true,donated,received,member_count:members.length,player_snapshots_saved:playerSnapshotSaved?playerRows.length:0,player_snapshot_error:playerSnapshotSaved?undefined:"Player snapshots could not be saved"});
+        results.push({tag,ok:playerSnapshotSaved,donated,received,member_count:members.length,player_snapshots_saved:playerSnapshotSaved?playerRows.length:0,player_snapshot_error:playerSnapshotSaved?undefined:"Player snapshots could not be saved"});
       } catch (error) {
         results.push({tag,ok:false,error:String(error?.message||"Fetch failed").slice(0,180)});
       }
