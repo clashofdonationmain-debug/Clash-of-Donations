@@ -44,86 +44,65 @@ export async function onRequest({ request, env }) {
       };
     });
 
-    // Only compare a complete, recent player snapshot with a baseline
-    // immediately before the 10:30 AM IST reset. Never publish partial totals.
+    // Daily totals use each clan's own tracking start, not a global 10:30 reset.
+    // The active 24-hour window is anchored to tracking_started_at.
     if (clans.length) {
       const now = new Date();
-      const ist = new Date(now.getTime() + 330 * 60000);
-      const y = ist.getUTCFullYear(), m = ist.getUTCMonth(), d = ist.getUTCDate();
-      let reset = new Date(Date.UTC(y, m, d, 10, 30) - 330 * 60000);
-      if (now < reset) reset = new Date(reset.getTime() - 86400000);
-      const recentStart = new Date(now.getTime() - 10 * 60000);
-      const baselineStart = new Date(reset.getTime() - 15 * 60000);
-      const tags = clans.map(c => c.tag).filter(Boolean);
-      const filter = "in.(" + tags.join(",") + ")";
-      const query = "/player_snapshots?select=clan_tag,player_tag,donations,donations_received,captured_at&clan_tag=" +
-        encodeURIComponent(filter);
-      const headers = {
-        "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
-        "Authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
-        "Accept": "application/json"
-      };
-      const [currentRes, baselineRes] = await Promise.all([
-        fetch(base + query + "&and=" + encodeURIComponent("(captured_at.gte." + recentStart.toISOString() +
-          ",captured_at.lte." + new Date(now.getTime() + 60000).toISOString() + ")") +
-          "&order=captured_at.desc&limit=10000", { headers }),
-        fetch(base + query + "&and=" + encodeURIComponent("(captured_at.gte." + baselineStart.toISOString() +
-          ",captured_at.lte." + reset.toISOString() + ")") +
-          "&order=captured_at.desc&limit=10000", { headers })
-      ]);
-      if (currentRes.ok && baselineRes.ok) {
+      const active = clans.filter(c => c.tracking_started_at && Number.isFinite(new Date(c.tracking_started_at).getTime()));
+      const totals = await Promise.all(active.map(async clan => {
+        const trackingStart = new Date(clan.tracking_started_at);
+        const elapsed = Math.max(0, now.getTime() - trackingStart.getTime());
+        const windowStart = new Date(trackingStart.getTime() + Math.floor(elapsed / 86400000) * 86400000);
+        const recentStart = new Date(now.getTime() - 10 * 60000);
+        const baselineStart = new Date(windowStart.getTime() - 15 * 60000);
+        const filter = "eq." + encodeURIComponent(clan.tag);
+        const common = "/player_snapshots?select=player_tag,donations,donations_received,captured_at&clan_tag=" + filter;
+        const auth = {
+          "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
+          "Authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
+          "Accept": "application/json"
+        };
+        const [currentRes, baselineRes] = await Promise.all([
+          fetch(base + common + "&captured_at=gte." + encodeURIComponent(recentStart.toISOString()) +
+            "&order=captured_at.desc&limit=10000", { headers: auth }),
+          fetch(base + common + "&captured_at=lte." + encodeURIComponent(windowStart.toISOString()) +
+            "&order=captured_at.desc&limit=10000", { headers: auth })
+        ]);
+        if (!currentRes.ok || !baselineRes.ok) return { tag: clan.tag, complete: false };
         const [currentRows, baselineRows] = await Promise.all([currentRes.json(), baselineRes.json()]);
-        const current = new Map(), baseline = new Map();
-        const keyOf = r => String(r.clan_tag || "") + "|" + String(r.player_tag || "").toUpperCase();
+        const latest = new Map(), baseline = new Map();
         for (const r of currentRows) {
-          const key = keyOf(r), time = new Date(r.captured_at).getTime();
-          if (!key.endsWith("|") && Number.isFinite(time)) {
-            const old = current.get(key);
-            if (!old || time > new Date(old.captured_at).getTime()) current.set(key, r);
-          }
+          const key = String(r.player_tag || "").toUpperCase(), t = new Date(r.captured_at).getTime();
+          if (!key || !Number.isFinite(t) || t > now.getTime() + 60000 || now.getTime() - t > 10 * 60000) continue;
+          if (!latest.has(key)) latest.set(key, r);
         }
         for (const r of baselineRows) {
-          const key = keyOf(r), time = new Date(r.captured_at).getTime();
-          if (!key.endsWith("|") && Number.isFinite(time) && !baseline.has(key)) baseline.set(key, r);
+          const key = String(r.player_tag || "").toUpperCase(), t = new Date(r.captured_at).getTime();
+          if (!key || !Number.isFinite(t)) continue;
+          if (!baseline.has(key)) baseline.set(key, r);
         }
-        const totals = new Map(clans.map(c => [c.tag, { donated: 0, received: 0, players: 0, complete: true }]));
-        for (const [key, latest] of current) {
-          const [clanTag] = key.split("|");
-          const total = totals.get(clanTag);
-          if (!total) continue;
-          const latestTime = new Date(latest.captured_at).getTime();
-          if (!Number.isFinite(latestTime) || now.getTime() - latestTime > 10 * 60000 ||
-              latestTime > now.getTime() + 60000) {
-            total.complete = false;
-            continue;
-          }
-          total.players++;
-          const prior = baseline.get(key);
-          if (!prior) {
-            total.complete = false;
-            continue;
-          }
-          const priorTime = new Date(prior.captured_at).getTime();
-          const donated = Number(latest.donations), oldDonated = Number(prior.donations);
-          const received = Number(latest.donations_received), oldReceived = Number(prior.donations_received);
-          if (!Number.isFinite(priorTime) || priorTime > reset.getTime() ||
-              priorTime < baselineStart.getTime() || priorTime >= latestTime ||
-              !Number.isFinite(donated) || !Number.isFinite(oldDonated) || donated < oldDonated ||
-              !Number.isFinite(received) || !Number.isFinite(oldReceived) || received < oldReceived) {
-            total.complete = false;
-            continue;
-          }
-          total.donated += donated - oldDonated;
-          total.received += received - oldReceived;
+        let donated = 0, received = 0, complete = latest.size > 0;
+        for (const [key, current] of latest) {
+          const before = baseline.get(key);
+          if (!before) { complete = false; break; }
+          const beforeAt = new Date(before.captured_at).getTime();
+          const currentAt = new Date(current.captured_at).getTime();
+          const d = Number(current.donations), bd = Number(before.donations);
+          const r = Number(current.donations_received), br = Number(before.donations_received);
+          if (!Number.isFinite(beforeAt) || beforeAt > windowStart.getTime() ||
+              windowStart.getTime() - beforeAt > 15 * 60000 || beforeAt >= currentAt ||
+              !Number.isFinite(d) || !Number.isFinite(bd) || d < bd ||
+              !Number.isFinite(r) || !Number.isFinite(br) || r < br) { complete = false; break; }
+          donated += d - bd;
+          received += r - br;
         }
-        for (const clan of clans) {
-          const total = totals.get(clan.tag);
-          // Publish only when every currently snapshotted member has a valid
-          // before-reset baseline and a fresh after-reset snapshot.
-          if (total && total.complete && total.players > 0) {
-            clan.daily_donated = total.donated;
-            clan.daily_received = total.received;
-          }
+        return { tag: clan.tag, donated, received, complete };
+      }));
+      for (const total of totals) {
+        const clan = clans.find(c => c.tag === total.tag);
+        if (clan && total.complete) {
+          clan.daily_donated = total.donated;
+          clan.daily_received = total.received;
         }
       }
     }
