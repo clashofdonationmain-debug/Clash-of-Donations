@@ -53,50 +53,35 @@ export async function onRequest({ request, env }) {
         const trackingStart = new Date(clan.tracking_started_at);
         const elapsed = Math.max(0, now.getTime() - trackingStart.getTime());
         const windowStart = new Date(trackingStart.getTime() + Math.floor(elapsed / 86400000) * 86400000);
+        const firstWindow = elapsed < 86400000;
+        const baselineAt = firstWindow ? trackingStart : windowStart;
         const recentStart = new Date(now.getTime() - 10 * 60000);
-        const baselineStart = new Date(windowStart.getTime() - 15 * 60000);
-        const filter = "eq." + encodeURIComponent(clan.tag);
-        const common = "/player_snapshots?select=player_tag,donations,donations_received,captured_at&clan_tag=" + filter;
-        const auth = {
-          "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
-          "Authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
-          "Accept": "application/json"
+        const rpcRes = await fetch(base + "/rpc/cod_daily_clan_totals", {
+          method: "POST",
+          headers: {
+            "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
+            "Authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({
+            p_clan_tag: clan.tag,
+            p_tracking_started_at: trackingStart.toISOString(),
+            p_window_start: windowStart.toISOString(),
+            p_recent_after: recentStart.toISOString(),
+            p_first_window: firstWindow
+          })
+        });
+        if (!rpcRes.ok) return { tag: clan.tag, complete: false };
+        const result = await rpcRes.json();
+        const total = Array.isArray(result) ? result[0] : result;
+        if (!total || total.complete !== true) return { tag: clan.tag, complete: false };
+        return {
+          tag: clan.tag,
+          donated: Number(total.daily_donated),
+          received: Number(total.daily_received),
+          complete: Number.isFinite(Number(total.daily_donated)) && Number.isFinite(Number(total.daily_received))
         };
-        const [currentRes, baselineRes] = await Promise.all([
-          fetch(base + common + "&captured_at=gte." + encodeURIComponent(recentStart.toISOString()) +
-            "&order=captured_at.desc&limit=10000", { headers: auth }),
-          fetch(base + common + "&captured_at=lte." + encodeURIComponent(windowStart.toISOString()) +
-            "&order=captured_at.desc&limit=10000", { headers: auth })
-        ]);
-        if (!currentRes.ok || !baselineRes.ok) return { tag: clan.tag, complete: false };
-        const [currentRows, baselineRows] = await Promise.all([currentRes.json(), baselineRes.json()]);
-        const latest = new Map(), baseline = new Map();
-        for (const r of currentRows) {
-          const key = String(r.player_tag || "").toUpperCase(), t = new Date(r.captured_at).getTime();
-          if (!key || !Number.isFinite(t) || t > now.getTime() + 60000 || now.getTime() - t > 10 * 60000) continue;
-          if (!latest.has(key)) latest.set(key, r);
-        }
-        for (const r of baselineRows) {
-          const key = String(r.player_tag || "").toUpperCase(), t = new Date(r.captured_at).getTime();
-          if (!key || !Number.isFinite(t)) continue;
-          if (!baseline.has(key)) baseline.set(key, r);
-        }
-        let donated = 0, received = 0, complete = latest.size > 0;
-        for (const [key, current] of latest) {
-          const before = baseline.get(key);
-          if (!before) { complete = false; break; }
-          const beforeAt = new Date(before.captured_at).getTime();
-          const currentAt = new Date(current.captured_at).getTime();
-          const d = Number(current.donations), bd = Number(before.donations);
-          const r = Number(current.donations_received), br = Number(before.donations_received);
-          if (!Number.isFinite(beforeAt) || beforeAt > windowStart.getTime() ||
-              windowStart.getTime() - beforeAt > 15 * 60000 || beforeAt >= currentAt ||
-              !Number.isFinite(d) || !Number.isFinite(bd) || d < bd ||
-              !Number.isFinite(r) || !Number.isFinite(br) || r < br) { complete = false; break; }
-          donated += d - bd;
-          received += r - br;
-        }
-        return { tag: clan.tag, donated, received, complete };
       }));
       for (const total of totals) {
         const clan = clans.find(c => c.tag === total.tag);
