@@ -9,7 +9,7 @@ export async function onRequest({ request, env }) {
     return Response.json({ clans: [], configured: false, message: "Supabase secrets are not configured." }, { headers });
   }
   const base = env.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1";
-  const url = base + "/clans?approved=eq.true&select=tag,name,leader_name,description,clan_snapshots(donated,received,captured_at)&order=name.asc";
+  const url = base + "/clans?approved=eq.true&select=tag,name,leader_name,description,category,clan_snapshots(donated,received,captured_at)&order=name.asc";
   try {
     const upstream = await fetch(url, {
       headers: {
@@ -30,7 +30,7 @@ export async function onRequest({ request, env }) {
         tag: row.tag,
         name: row.name,
         leader: row.leader_name || "—",
-        description: row.description || "",
+        description: row.description || "",\n        category: row.category || "ac",
         donated: Number(latest.donated || 0),
         received: Number(latest.received || 0),
         captured_at: latest.captured_at || null
