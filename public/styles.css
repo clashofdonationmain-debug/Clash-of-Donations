@@ -103,3 +103,25 @@
 .player-rank-tab{flex:1;min-height:38px;border:1px solid #29465f;border-radius:8px;background:#0a1724;color:#a9bfd3;font-size:11px;font-weight:800;letter-spacing:.04em;}
 .player-rank-tab.active{background:linear-gradient(135deg,#087fcb,#07558f);border-color:#42c7ff;color:#fff;box-shadow:0 0 12px #16a9ff33;}
 @media(max-width:760px){.player-rank-tabs{padding:10px 10px 5px;gap:6px}.player-rank-tab{min-height:36px;font-size:10px}}
+
+
+/* Top donor player cards: readable on narrow mobile screens */
+.player-clan-badge{display:inline-block;width:27px;height:27px;object-fit:contain;vertical-align:middle;margin:0 5px 3px 0;border-radius:6px;background:#091522;border:1px solid #2c5878}
+.player-clan-badge-placeholder{display:inline-grid;place-items:center;width:27px;height:27px;margin:0 5px 3px 0;border-radius:6px;background:#091522;color:#8298b1}
+.player-level{color:#75d5ff;font-weight:900}
+@media(max-width:760px){
+ #page-players .table-scroll{overflow:visible}
+ #page-players .table-scroll table{display:block;width:100%;min-width:0;table-layout:auto}
+ #page-players .table-scroll thead{display:none}
+ #page-players .table-scroll tbody{display:flex;flex-direction:column;gap:8px;padding:8px}
+ #page-players .table-scroll tr{display:grid;grid-template-columns:48px minmax(0,1fr) 58px;grid-template-areas:"rank clan level" "player player player" "donated donated received";gap:7px 8px;padding:10px;border:1px solid #29435e;border-radius:10px;background:#101e2e}
+ #page-players .table-scroll td{display:block;min-width:0;padding:4px 3px;border:0;white-space:normal;overflow-wrap:anywhere;font-size:10px;line-height:1.35}
+ #page-players .table-scroll td:before{content:attr(data-label);display:block;margin-bottom:3px;color:#8298b1;font-size:7px;letter-spacing:.08em;font-weight:800}
+ #page-players .table-scroll td:nth-child(1){grid-area:rank}
+ #page-players .table-scroll td:nth-child(2){grid-area:clan}
+ #page-players .table-scroll td:nth-child(3){grid-area:player}
+ #page-players .table-scroll td:nth-child(4){grid-area:level}
+ #page-players .table-scroll td:nth-child(5){grid-area:donated}
+ #page-players .table-scroll td:nth-child(6){grid-area:received}
+ #page-players .table-scroll td:nth-child(2) small,#page-players .table-scroll td:nth-child(3) small{display:block;color:#91a8c1;font-size:8px}
+}
