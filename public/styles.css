@@ -270,3 +270,41 @@
  #page-seasons .table-scroll td:nth-child(5):before{text-align:center}
  #page-seasons .table-scroll td:nth-child(6):before{text-align:right}
 }
+
+
+/* Compact premium ranking cards: remove dead space while keeping every field visible */
+@media(max-width:760px){
+ #page-players .table-scroll tr.donor-card{
+  grid-template-columns:34px minmax(72px,.85fr) minmax(86px,1.15fr) 42px;
+  grid-template-areas:"rank clan player level" "donated donated received received";
+  align-items:center;gap:8px 7px;padding:10px 9px;
+  min-height:0;border-radius:12px;
+ }
+ #page-players .table-scroll td{min-width:0;padding:2px 1px}
+ #page-players .table-scroll td:nth-child(1){grid-area:rank}
+ #page-players .table-scroll td:nth-child(2){grid-area:clan;display:flex;align-items:center;min-width:0;gap:0}
+ #page-players .table-scroll td:nth-child(2):before{display:none}
+ #page-players .donor-clan{display:grid;justify-items:start;gap:3px;min-width:0}
+ #page-players .player-clan-badge,#page-players .player-clan-badge-placeholder{width:29px;height:29px;border-radius:8px}
+ #page-players .donor-clan-copy b{font-size:8px;line-height:1.15;max-width:76px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #page-players .donor-clan-copy small{font-size:7px;line-height:1.1}
+ #page-players .table-scroll td:nth-child(3){grid-area:player}
+ #page-players .donor-player b{font-size:11px;line-height:1.2}
+ #page-players .donor-player small{font-size:7px}
+ #page-players .table-scroll td:nth-child(4){grid-area:level;text-align:right}
+ #page-players .xp-level-badge{width:36px;height:36px;font-size:9px}
+ #page-players .table-scroll td:nth-child(5){grid-area:donated}
+ #page-players .table-scroll td:nth-child(6){grid-area:received;text-align:right}
+ #page-players .table-scroll td:nth-child(5):before,#page-players .table-scroll td:nth-child(6):before{margin-bottom:1px}
+ #page-players .donor-total{font-size:12px}
+ #page-players .donor-received{font-size:10px}
+ #page-seasons .season-clan{display:flex;align-items:center;gap:9px;min-width:0}
+ #page-seasons .season-clan-badge{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;object-fit:contain;border-radius:9px;background:#0b1b2b;border:1px solid #315a79;padding:3px}
+ #page-seasons .season-clan-fallback{font-size:10px;font-weight:900;color:#8bdcff;letter-spacing:.03em}
+ #page-seasons .season-clan-copy{display:grid;gap:3px;min-width:0}
+ #page-seasons .season-clan-copy b{font-size:12px;line-height:1.2;overflow-wrap:anywhere}
+ #page-seasons .season-clan-copy small{font-size:8px;color:#91a9c3}
+ #page-seasons .table-scroll tr.season-card{grid-template-columns:38px minmax(0,1fr) minmax(0,1fr);grid-template-areas:"rank clan clan" "leader leader leader" "donated received loss";gap:8px 9px;padding:10px}
+ #page-seasons .table-scroll td:nth-child(2){min-width:0}
+ #page-seasons .table-scroll td:nth-child(3){grid-area:leader}
+}
