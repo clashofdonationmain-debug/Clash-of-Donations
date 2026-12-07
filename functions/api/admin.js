@@ -1,22 +1,12 @@
+import { verifyAdminToken } from "./admin-auth.js";
 const json=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store"}});
-const PUBLISHABLE_KEY="sb_publishable_1PZBuUM8l50Kvr4MCZG5Jg_AG2v911a";
-const ADMIN_EMAIL="reetamkhan888@gmail.com";
 const base=env=>env.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1";
-async function adminUser(request,env){
- const token=(request.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
- if(!token||!env.SUPABASE_URL||!env.SUPABASE_SERVICE_ROLE_KEY)throw new Error("Admin authentication is not configured.");
- const r=await fetch(env.SUPABASE_URL.replace(/\/$/,"")+"/auth/v1/user",{headers:{apikey:PUBLISHABLE_KEY,Authorization:"Bearer "+token}});
- if(!r.ok)throw new Error("Your admin session is invalid or expired. Sign in again.");
- const user=await r.json();
- if(String(user.email||"").toLowerCase()!==ADMIN_EMAIL)throw new Error("This email is not authorized for COD Admin.");
- return user;
-}
 function headers(env,extra={}){const k=env.SUPABASE_SERVICE_ROLE_KEY;return {apikey:k,Authorization:"Bearer "+k,"Content-Type":"application/json",...extra};}
 async function rest(env,path,options={}){const r=await fetch(base(env)+"/"+path,{...options,headers:headers(env,options.headers||{})});const t=await r.text();let d;try{d=t?JSON.parse(t):null}catch{d=t}if(!r.ok)throw new Error(typeof d==="string"?d:(d?.message||"Database operation failed."));return d;}
 async function rpc(env,name,args){return rest(env,"rpc/"+name,{method:"POST",body:JSON.stringify(args)});}
 export async function onRequest({request,env}){
  try{
-  const user=await adminUser(request,env);
+  const user=await verifyAdminToken(request,env);
   if(request.method==="GET"){
    const [requests,removals,clans]=await Promise.all([
     rest(env,"clan_requests?status=eq.pending&select=id,tag,leader_player_tag,requested_at&order=requested_at.asc"),
@@ -26,7 +16,7 @@ export async function onRequest({request,env}){
    return json({ok:true,requests,removals,clans});
   }
   if(request.method!=="POST")return json({ok:false,error:"Method not allowed."},405);
-  const b=await request.json(),action=String(b.action||""),admin=user.email;
+  const b=await request.json(),action=String(b.action||""),admin=user.username;
   if(action==="approve"){
    const id=Number(b.request_id),category=String(b.category||"");
    if(!Number.isSafeInteger(id)||id<1||!["ac","fair","private"].includes(category))throw new Error("Invalid request or clan category.");
