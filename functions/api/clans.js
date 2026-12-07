@@ -30,7 +30,8 @@ export async function onRequest({ request, env }) {
         tag: row.tag,
         name: row.name,
         leader: row.leader_name || "—",
-        description: row.description || "",\n        category: row.category || "ac",
+        description: row.description || "",
+        category: row.category || "ac",
         donated: Number(latest.donated || 0),
         received: Number(latest.received || 0),
         captured_at: latest.captured_at || null
