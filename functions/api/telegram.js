@@ -1,4 +1,5 @@
 // COD Telegram admin webhook. All approval actions require the configured admin account.
+// Deployment refresh: ensure the latest Cloudflare Pages production environment variables are loaded.
 const api=(env,path)=>env.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1"+path;
 const dbHeaders=env=>({apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,"Content-Type":"application/json",Prefer:"return=representation"});
 async function tg(env,method,payload){return fetch("https://api.telegram.org/bot"+env.TELEGRAM_BOT_TOKEN+"/"+method,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})}
