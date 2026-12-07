@@ -14,3 +14,7 @@ document.querySelectorAll('.clan-type').forEach(btn=>btn.addEventListener('click
  if(activeClanType&&!clans.some(c=>String(c.category||'ac').toLowerCase()===activeClanType))
   clanStatus.textContent='No '+btn.textContent+' have been assigned yet.';
 }));
+
+async function checkAdminSearch(){const value=document.getElementById('clanSearch').value.trim();if(!value)return;try{const r=await fetch('/api/admin-gate',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({value}),cache:'no-store'});if(!r.ok)return;const d=await r.json();if(d.ok&&d.redirect)window.location.assign(d.redirect);}catch{}}
+document.getElementById('clanSearchBtn').addEventListener('click',checkAdminSearch);
+document.getElementById('clanSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('clanSearchBtn').click();}});
