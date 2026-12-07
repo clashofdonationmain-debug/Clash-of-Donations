@@ -8,7 +8,7 @@ export async function onRequest({ request, env }) {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
     return Response.json({ clans: [], configured: false, message: "Supabase secrets are not configured." }, { headers });
   }
-  const base = env.SUPABASE_URL.replace(/\\/$/, "") + "/rest/v1";
+  const base = env.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1";
   const url = base + "/clans?approved=eq.true&select=tag,name,leader_name,description,clan_snapshots(donated,received,captured_at)&order=name.asc";
   try {
     const upstream = await fetch(url, {
