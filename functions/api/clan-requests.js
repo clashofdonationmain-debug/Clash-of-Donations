@@ -83,7 +83,7 @@ export async function onRequest({request,env}){
   const tag=String(b.tag||"").trim().toUpperCase(),leader=String(b.leader_player_tag||"").trim().toUpperCase(),token=String(b.leader_api_token||"").trim(),action=String(b.action||"");
   const valid=/^#[0289PYLQGRJCUV]{3,15}$/;
   if(!valid.test(tag)||!valid.test(leader))return json({ok:false,error:"Enter valid clan and leader player tags."},400);
-  if(!token)return json({ok:false,error:"Leader API token is required."},400);
+  if((action==="verify"||action==="verify-remove")&&!token)return json({ok:false,error:"Leader API token is required."},400);
   try{
     let clan;
     if(action==="verify"||action==="verify-remove"){
