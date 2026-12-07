@@ -14,13 +14,13 @@ export async function onRequest({request,env}){
   if(!env.SUPABASE_URL||!env.SUPABASE_SERVICE_ROLE_KEY){await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Database is not configured",show_alert:true});return Response.json({ok:true})}
   const m=/^(clan|clanrem):(approve|reject):(\d+)$/.exec(String(callback.data||""));
   if(!m){await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Unknown action"});return Response.json({ok:true})}
-  const [,kind,decision,id]=m,removal=kind==="clanrem",table=removal?"clan_removal_requests":"clan_requests";
+  const [,kind,decision,id]=m,removal=kind==="clanrem",table="clan_requests";
   if(removal){
    const reviewed=await fetch(api(env,"/rpc/cod_review_clan_removal"),{method:"POST",headers:dbHeaders(env),body:JSON.stringify({p_request_id:Number(id),p_decision:decision,p_admin_id:adminId})});
    if(!reviewed.ok){const detail=await reviewed.text();await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Removal review failed. Check database migration.",show_alert:true});return Response.json({ok:true,error:detail});}
    const result=await reviewed.json();
    await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Removal "+decision+"d"});
-   const note=decision==="approve"?"REMOVAL APPROVED: "+result.tag+"\\nClan is now hidden from the approved COD leaderboard. Existing snapshots are preserved.":"REMOVAL REJECTED: "+result.tag;
+   const note=decision==="approve"?"REMOVAL APPROVED: "+result.tag+"\nClan is now hidden from the approved COD leaderboard. Existing snapshots are preserved.":"REMOVAL REJECTED: "+result.tag;
    await tg(env,"editMessageText",{chat_id:callback.message.chat.id,message_id:callback.message.message_id,text:note});
    return Response.json({ok:true});
   }
@@ -30,10 +30,6 @@ export async function onRequest({request,env}){
   const req=rows[0],status=decision==="approve"?"approved":"rejected";
   const patch=await fetch(api(env,"/"+table+"?id=eq."+id+"&status=eq.pending"),{method:"PATCH",headers:{...dbHeaders(env),Prefer:"return=minimal"},body:JSON.stringify({status,reviewed_at:new Date().toISOString(),reviewed_by:adminId})});
   if(!patch.ok){await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Could not update request",show_alert:true});return Response.json({ok:true})}
-  if(removal&&decision==="approve"){
-   const removed=await fetch(api(env,"/clans?tag=eq."+encodeURIComponent(req.tag)+"&approved=eq.true"),{method:"PATCH",headers:{...dbHeaders(env),Prefer:"return=minimal"},body:JSON.stringify({approved:false,tracking_started_at:null})});
-   if(!removed.ok){await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Request approved, but clan status update failed. Check database.",show_alert:true});return Response.json({ok:true})}
-  }
   await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:removal?"Removal "+decision+"d":"Join request "+decision+"d"});
   const note=removal?(decision==="approve"?"REMOVAL APPROVED: "+req.tag+"\nClan is now hidden from the approved COD leaderboard. Existing snapshots are preserved.":"REMOVAL REJECTED: "+req.tag):(decision==="approve"?"JOIN APPROVED: "+req.tag+"\nLeader player tag: "+req.leader_player_tag+"\nLive tracking still requires the approved-clan data collector.":"JOIN REJECTED: "+req.tag);
   await tg(env,"editMessageText",{chat_id:callback.message.chat.id,message_id:callback.message.message_id,text:note});
