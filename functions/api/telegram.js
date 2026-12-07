@@ -16,27 +16,28 @@ export async function onRequest({request,env}){
   const m=/^(clan|clanrem):(approve|reject):(\d+)(?::(ac|fair|private))?$/.exec(String(callback.data||""));
   if(!m){await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Unknown action"});return Response.json({ok:true})}
   const [,kind,decision,id,category="ac"]=m,removal=kind==="clanrem",table="clan_requests";
+  await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Processing approval…"});
   if(removal){
    const reviewed=await fetch(api(env,"/rpc/cod_review_clan_removal"),{method:"POST",headers:dbHeaders(env),body:JSON.stringify({p_request_id:Number(id),p_decision:decision,p_admin_id:adminId})});
-   if(!reviewed.ok){const detail=await reviewed.text();await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Removal review failed. Check database migration.",show_alert:true});return Response.json({ok:true,error:detail});}
+   if(!reviewed.ok){const detail=await reviewed.text();await tg(env,"editMessageText",{chat_id:callback.message.chat.id,message_id:callback.message.message_id,text:"APPROVAL FAILED — removal review failed. Please retry after admin checks the database."});return Response.json({ok:true,error:detail});}
    const result=await reviewed.json();
-   await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Removal "+decision+"d"});
+   
    const note=decision==="approve"?"REMOVAL APPROVED: "+result.tag+"\nClan is now hidden from the approved COD leaderboard. Existing snapshots are preserved.":"REMOVAL REJECTED: "+result.tag;
    await tg(env,"editMessageText",{chat_id:callback.message.chat.id,message_id:callback.message.message_id,text:note});
    return Response.json({ok:true});
   }
   const rowsRes=await fetch(api(env,"/clan_requests?id=eq."+id+"&status=eq.pending&select=id,tag,leader_player_tag"),{headers:dbHeaders(env)});
-  if(!rowsRes.ok){await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Database error",show_alert:true});return Response.json({ok:true})}
-  const rows=await rowsRes.json();if(!rows.length){await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Request already reviewed or not found",show_alert:true});return Response.json({ok:true})}
+  if(!rowsRes.ok){await tg(env,"editMessageText",{chat_id:callback.message.chat.id,message_id:callback.message.message_id,text:"APPROVAL FAILED — database error. Request was not changed."});return Response.json({ok:true})}
+  const rows=await rowsRes.json();if(!rows.length){await tg(env,"editMessageText",{chat_id:callback.message.chat.id,message_id:callback.message.message_id,text:"This request was already reviewed or no longer exists."});return Response.json({ok:true})}
   const req=rows[0];
   if(decision==="reject"){
    const patch=await fetch(api(env,"/clan_requests?id=eq."+id+"&status=eq.pending"),{method:"PATCH",headers:{...dbHeaders(env),Prefer:"return=minimal"},body:JSON.stringify({status:"rejected",reviewed_at:new Date().toISOString(),reviewed_by:adminId})});
    if(!patch.ok){await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Could not reject request",show_alert:true});return Response.json({ok:true})}
-   await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Join request rejected"});
+   
    await tg(env,"editMessageText",{chat_id:callback.message.chat.id,message_id:callback.message.message_id,text:"JOIN REJECTED: "+req.tag});
    return Response.json({ok:true});
   }
-  if(!env.COC_API_TOKEN){await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Official Clash of Clans API is not configured",show_alert:true});return Response.json({ok:true})}
+  if(!env.COC_API_TOKEN){await tg(env,"editMessageText",{chat_id:callback.message.chat.id,message_id:callback.message.message_id,text:"APPROVAL FAILED — official Clash of Clans API is not configured."});return Response.json({ok:true})}
   let gameClan;
   try{
    const gameRes=await fetch("https://cocproxy.royaleapi.dev/v1/clans/"+encodeURIComponent(req.tag),{headers:{Authorization:"Bearer "+env.COC_API_TOKEN,Accept:"application/json"}});
@@ -45,14 +46,14 @@ export async function onRequest({request,env}){
    const currentLeader=String(gameClan?.memberList?.find(member=>member.role==="leader")?.tag||"").toUpperCase();
    if(currentLeader!==String(req.leader_player_tag||"").toUpperCase())throw new Error("The verified requester is no longer the current clan leader");
   }catch(error){
-   await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:error.message||"Could not verify clan with Supercell",show_alert:true});
+   await tg(env,"editMessageText",{chat_id:callback.message.chat.id,message_id:callback.message.message_id,text:"APPROVAL FAILED — "+(error.message||"Could not verify clan with Supercell")});
    return Response.json({ok:true});
   }
   const leaderName=String(gameClan?.memberList?.find(member=>member.role==="leader")?.name||"");
   const approved=await fetch(api(env,"/rpc/cod_approve_clan_request"),{method:"POST",headers:dbHeaders(env),body:JSON.stringify({p_request_id:Number(id),p_admin_id:adminId,p_clan_name:String(gameClan.name||req.tag),p_leader_name:leaderName,p_description:String(gameClan.description||""),p_category:category})});
-  if(!approved.ok){const detail=await approved.text();await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Approval failed. Check database function and permissions.",show_alert:true});return Response.json({ok:true,error:detail})}
+  if(!approved.ok){const detail=await approved.text();await tg(env,"editMessageText",{chat_id:callback.message.chat.id,message_id:callback.message.message_id,text:"APPROVAL FAILED — database rejected the request. No clan was added. Admin must inspect the RPC error."});return Response.json({ok:true,error:detail})}
   const result=await approved.json();
-  await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Clan approved and added to COD"});
+  
   const categoryLabel={ac:"AC Clans",fair:"Fair Clans",private:"Private Clans"}[result.category||category]||"AC Clans";
   const note="CLAN APPROVED & UPLOADED ✓\n"+String(result.name||gameClan.name||req.tag)+" ("+req.tag+")\nLeader: "+(leaderName||req.leader_player_tag)+"\nCategory: "+categoryLabel+"\nAdded to All Clans and "+categoryLabel+".\nTracking starts now; no earlier history is imported.";
   await tg(env,"editMessageText",{chat_id:callback.message.chat.id,message_id:callback.message.message_id,text:note});
