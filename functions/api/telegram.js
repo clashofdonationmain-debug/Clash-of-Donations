@@ -11,12 +11,12 @@ export async function onRequest({request,env}){
  const callback=update.callback_query;
  if(callback){
   const adminId=String(env.COD_ADMIN_CHAT_ID||"");
-  if(!adminId||String(callback.from?.id)!==adminId){await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Admin access denied",show_alert:true});return Response.json({ok:true})}
+  if(!adminId||(String(callback.from?.id)!==adminId&&String(callback.message?.chat?.id)!==adminId)){await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Admin access denied",show_alert:true});return Response.json({ok:true})}
   if(!env.SUPABASE_URL||!env.SUPABASE_SERVICE_ROLE_KEY){await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Database is not configured",show_alert:true});return Response.json({ok:true})}
   const m=/^(clan|clanrem):(approve|reject):(\d+)(?::(ac|fair|private))?$/.exec(String(callback.data||""));
   if(!m){await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Unknown action"});return Response.json({ok:true})}
   const [,kind,decision,id,category="ac"]=m,removal=kind==="clanrem",table="clan_requests";
-  await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Processing approval…"});
+  try{await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Processing approval…"});}catch{}
   if(removal){
    const reviewed=await fetch(api(env,"/rpc/cod_review_clan_removal"),{method:"POST",headers:dbHeaders(env),body:JSON.stringify({p_request_id:Number(id),p_decision:decision,p_admin_id:adminId})});
    if(!reviewed.ok){const detail=await reviewed.text();await tg(env,"editMessageText",{chat_id:callback.message.chat.id,message_id:callback.message.message_id,text:"APPROVAL FAILED — removal review failed. Please retry after admin checks the database."});return Response.json({ok:true,error:detail});}
@@ -26,7 +26,7 @@ export async function onRequest({request,env}){
    await tg(env,"editMessageText",{chat_id:callback.message.chat.id,message_id:callback.message.message_id,text:note});
    return Response.json({ok:true});
   }
-  const rowsRes=await fetch(api(env,"/clan_requests?id=eq."+id+"&status=eq.pending&select=id,tag,leader_player_tag"),{headers:dbHeaders(env)});
+  let rowsRes;try{rowsRes=await fetch(api(env,"/clan_requests?id=eq."+id+"&status=eq.pending&select=id,tag,leader_player_tag"),{headers:dbHeaders(env)});}catch(error){await tg(env,"editMessageText",{chat_id:callback.message.chat.id,message_id:callback.message.message_id,text:"APPROVAL FAILED — database connection error. No changes were made."});return Response.json({ok:true});}
   if(!rowsRes.ok){await tg(env,"editMessageText",{chat_id:callback.message.chat.id,message_id:callback.message.message_id,text:"APPROVAL FAILED — database error. Request was not changed."});return Response.json({ok:true})}
   const rows=await rowsRes.json();if(!rows.length){await tg(env,"editMessageText",{chat_id:callback.message.chat.id,message_id:callback.message.message_id,text:"This request was already reviewed or no longer exists."});return Response.json({ok:true})}
   const req=rows[0];
@@ -50,7 +50,7 @@ export async function onRequest({request,env}){
    return Response.json({ok:true});
   }
   const leaderName=String(gameClan?.memberList?.find(member=>member.role==="leader")?.name||"");
-  const approved=await fetch(api(env,"/rpc/cod_approve_clan_request"),{method:"POST",headers:dbHeaders(env),body:JSON.stringify({p_request_id:Number(id),p_admin_id:adminId,p_clan_name:String(gameClan.name||req.tag),p_leader_name:leaderName,p_description:String(gameClan.description||""),p_category:category})});
+  let approved;try{approved=await fetch(api(env,"/rpc/cod_approve_clan_request"),{method:"POST",headers:dbHeaders(env),body:JSON.stringify({p_request_id:Number(id),p_admin_id:adminId,p_clan_name:String(gameClan.name||req.tag),p_leader_name:leaderName,p_description:String(gameClan.description||""),p_category:category})});}catch(error){await tg(env,"editMessageText",{chat_id:callback.message.chat.id,message_id:callback.message.message_id,text:"APPROVAL FAILED — database connection error. No clan was uploaded; please retry."});return Response.json({ok:true});}
   if(!approved.ok){const detail=await approved.text();await tg(env,"editMessageText",{chat_id:callback.message.chat.id,message_id:callback.message.message_id,text:"APPROVAL FAILED — database rejected the request. No clan was added. Admin must inspect the RPC error."});return Response.json({ok:true,error:detail})}
   const result=await approved.json();
   
