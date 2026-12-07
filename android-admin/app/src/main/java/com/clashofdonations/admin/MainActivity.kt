@@ -38,6 +38,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = blue, background = bg, surface = panel)) {
                 var token by remember { mutableStateOf(prefs.getString("token", "") ?: "") }
+                var refreshToken by remember { mutableStateOf(prefs.getString("refresh_token", "") ?: "") }
                 var email by remember { mutableStateOf("") }
                 var password by remember { mutableStateOf("") }
                 var message by remember { mutableStateOf("") }
@@ -69,7 +70,39 @@ class MainActivity : ComponentActivity() {
                     refresh()
                 }
 
-                LaunchedEffect(token) { if (token.isNotBlank()) { busy = true; try { refresh() } catch (e: Exception) { message = e.message ?: "Session expired"; token = ""; prefs.edit().remove("token").apply() }; busy = false } }
+                suspend fun renewSession(): String = withContext(Dispatchers.IO) {
+                    if (refreshToken.isBlank()) throw Exception("Please log in again")
+                    val c = URL(SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token").openConnection() as HttpURLConnection
+                    c.requestMethod = "POST"; c.doOutput = true
+                    c.setRequestProperty("Content-Type", "application/json")
+                    c.setRequestProperty("apikey", PUBLIC_KEY)
+                    c.outputStream.use { it.write(JSONObject().put("refresh_token", refreshToken).toString().toByteArray()) }
+                    val code = c.responseCode
+                    val stream = if (code in 200..299) c.inputStream else c.errorStream
+                    val raw = stream.bufferedReader().use { it.readText() }
+                    c.disconnect()
+                    val auth = JSONObject(raw)
+                    val nextAccess = auth.optString("access_token")
+                    val nextRefresh = auth.optString("refresh_token")
+                    if (code !in 200..299 || nextAccess.isBlank() || nextRefresh.isBlank()) throw Exception("Session expired. Please log in again.")
+                    refreshToken = nextRefresh
+                    prefs.edit().putString("token", nextAccess).putString("refresh_token", nextRefresh).apply()
+                    nextAccess
+                }
+
+                LaunchedEffect(token) {
+                    if (token.isNotBlank()) {
+                        busy = true
+                        try {
+                            try { refresh() } catch (_: Exception) { token = renewSession(); refresh() }
+                        } catch (e: Exception) {
+                            message = e.message ?: "Session expired"
+                            token = ""; refreshToken = ""
+                            prefs.edit().remove("token").remove("refresh_token").apply()
+                        }
+                        busy = false
+                    }
+                }
 
                 Surface(Modifier.fillMaxSize(), color = bg) {
                     if (token.isBlank()) {
@@ -95,7 +128,10 @@ class MainActivity : ComponentActivity() {
                                         }
                                         val newToken = auth.optString("access_token")
                                         if (newToken.isBlank()) throw Exception(auth.optString("msg", auth.optString("error_description", "Login failed")))
-                                        token = newToken; prefs.edit().putString("token", newToken).apply(); password = ""
+                                        token = newToken
+                                        refreshToken = auth.optString("refresh_token")
+                                        prefs.edit().putString("token", newToken).putString("refresh_token", refreshToken).apply()
+                                        password = ""
                                     } catch (e: Exception) { message = e.message ?: "Login failed" }
                                     busy = false
                                 }
@@ -132,7 +168,7 @@ class MainActivity : ComponentActivity() {
                         Column(Modifier.fillMaxSize().padding(16.dp)) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Column { Text("COD ADMIN", color = blue, style = MaterialTheme.typography.titleLarge); Text("Control Center", color = Color.LightGray) }
-                                TextButton(onClick = { token = ""; prefs.edit().remove("token").apply() }) { Text("LOG OUT") }
+                                TextButton(onClick = { token = ""; refreshToken = ""; prefs.edit().remove("token").remove("refresh_token").apply() }) { Text("LOG OUT") }
                             }
                             Spacer(Modifier.height(14.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
