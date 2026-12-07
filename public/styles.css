@@ -240,7 +240,7 @@
  #page-players .table-scroll td:nth-child(4){grid-area:level;text-align:right}
  #page-players .table-scroll td:nth-child(5){grid-area:donated}
  #page-players .table-scroll td:nth-child(6){grid-area:received;text-align:right}
- #page-players .player-clan-badge,#page-players .player-clan-badge-placeholder{width:34px;height:34px;margin:0;border-radius:9px}
+ #page-players .player-clan-badge,#page-players .player-clan-badge-placeholder{width:42px;height:42px;margin:0;border-radius:10px;flex:0 0 42px;border-width:2px;box-shadow:0 0 10px #159ce933}
  #page-players .donor-total{font-size:14px}
  #page-players .donor-player b{font-size:13px}
  #page-players .xp-level-badge{width:39px;height:39px;font-size:10px}
