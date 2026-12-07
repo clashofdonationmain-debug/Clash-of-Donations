@@ -13,7 +13,7 @@ export async function onRequest({ request, env }) {
     const players=[];
     const pageSize=1000;
     for(let offset=0;offset<50000;offset+=pageSize){
-      const pageRes=await fetch(base+"/player_snapshots?select=clan_tag,player_tag,player_name,exp_level,town_hall_level,donations,donations_received,captured_at&order=captured_at.desc&limit="+pageSize,{headers:{...h,Range:offset+"-"+(offset+pageSize-1),"Range-Unit":"items"}});
+      const pageRes=await fetch(base+"/player_snapshots?select=id,clan_tag,player_tag,player_name,exp_level,town_hall_level,donations,donations_received,captured_at&order=captured_at.desc,id.desc&limit="+pageSize+"&offset="+offset,{headers:h});
       if(!pageRes.ok)return Response.json({ok:false,error:"Could not load player snapshot page."},{status:502,headers});
       const page=await pageRes.json();
       players.push(...page);
