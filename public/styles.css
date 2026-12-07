@@ -390,3 +390,16 @@
  #page-seasons .season-player-panel li strong{flex:0 0 auto!important;white-space:nowrap!important}
 }
 
+
+
+/* Mobile clan leaderboard: keep long clan names on one line. */
+@media(max-width:760px){
+ #page-clans .table-scroll th:nth-child(1),#page-clans .table-scroll td:nth-child(1){width:5%}
+ #page-clans .table-scroll th:nth-child(2),#page-clans .table-scroll td:nth-child(2){width:27%;padding-left:5px;padding-right:3px}
+ #page-clans .table-scroll th:nth-child(3),#page-clans .table-scroll td:nth-child(3){width:12%;padding-left:2px;padding-right:2px}
+ #page-clans .table-scroll th:nth-child(n+4),#page-clans .table-scroll td:nth-child(n+4){width:14%;padding-left:1px;padding-right:1px}
+ #page-clans .table-scroll td:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #page-clans .table-scroll td:nth-child(2) .clan-badge{width:20px;height:20px;margin-right:2px;vertical-align:middle}
+ #page-clans .table-scroll td:nth-child(2)>b{display:inline-block;max-width:calc(100% - 25px);vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:normal;font-size:9px;line-height:1.2}
+ #page-clans .table-scroll td:nth-child(2)>small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:7px}
+}
