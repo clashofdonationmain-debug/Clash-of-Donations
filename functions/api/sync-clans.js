@@ -81,7 +81,54 @@ export async function onRequest({ request, env }) {
           });
           playerSnapshotSaved = playerSave.ok;
         }
-        results.push({tag,ok:playerSnapshotSaved,donated,received,member_count:members.length,player_snapshots_saved:playerSnapshotSaved?playerRows.length:0,player_snapshot_error:playerSnapshotSaved?undefined:"Player snapshots could not be saved"});
+
+        // Maintain an authoritative current-roster table. A player missing from
+        // the latest official roster is recorded once in the departure ledger,
+        // then removed from current membership so rankings exclude them.
+        let rosterSynced = false;
+        if (playerSnapshotSaved) {
+          const currentRes = await fetch(base+"/cod_current_members?select=clan_tag,player_tag,player_name,exp_level,town_hall_level,donations,donations_received,last_seen_at&clan_tag=eq."+encodeURIComponent(tag), {headers:dbHeaders});
+          if (currentRes.ok) {
+            const previous = await currentRes.json();
+            const present = new Set(playerRows.map(p=>cleanTag(p.player_tag)));
+            const departed = previous.filter(p=>!present.has(cleanTag(p.player_tag)));
+            let departureSave = true;
+            if (departed.length) {
+              const events = departed.map(p=>({
+                clan_tag:tag, player_tag:cleanTag(p.player_tag), player_name:String(p.player_name||""),
+                exp_level:Number(p.exp_level)||0, town_hall_level:p.town_hall_level??null,
+                donations_at_leave:Math.max(0,Number(p.donations)||0),
+                received_at_leave:Math.max(0,Number(p.donations_received)||0),
+                left_at:p.last_seen_at
+              }));
+              const eventRes = await fetch(base+"/cod_departed_members?on_conflict=clan_tag,player_tag,left_at", {
+                method:"POST", headers:{...dbHeaders,Prefer:"resolution=ignore-duplicates,return=minimal"},
+                body:JSON.stringify(events)
+              });
+              departureSave = eventRes.ok;
+            }
+            let currentSave = true;
+            if (playerRows.length) {
+              const rosterRows = playerRows.map(p=>({...p,last_seen_at:new Date().toISOString()}));
+              const rosterRes = await fetch(base+"/cod_current_members?on_conflict=clan_tag,player_tag", {
+                method:"POST", headers:{...dbHeaders,Prefer:"resolution=merge-duplicates,return=minimal"},
+                body:JSON.stringify(rosterRows)
+              });
+              currentSave = rosterRes.ok;
+            }
+            let removalSave = true;
+            if (departureSave && currentSave) {
+              for (const p of departed) {
+                const del = await fetch(base+"/cod_current_members?clan_tag=eq."+encodeURIComponent(tag)+"&player_tag=eq."+encodeURIComponent(cleanTag(p.player_tag)), {
+                  method:"DELETE", headers:{...dbHeaders,Prefer:"return=minimal"}
+                });
+                if (!del.ok) removalSave = false;
+              }
+            } else removalSave = false;
+            rosterSynced = departureSave && currentSave && removalSave;
+          }
+        }
+        results.push({tag,ok:playerSnapshotSaved&&rosterSynced,donated,received,member_count:members.length,player_snapshots_saved:playerSnapshotSaved?playerRows.length:0,departed_detected:rosterSynced?undefined:undefined,roster_synced:rosterSynced,player_snapshot_error:playerSnapshotSaved?undefined:"Player snapshots could not be saved"});
       } catch (error) {
         results.push({tag,ok:false,error:String(error?.message||"Fetch failed").slice(0,180)});
       }
