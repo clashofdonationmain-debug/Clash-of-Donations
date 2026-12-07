@@ -2,22 +2,38 @@
 // Leader API tokens are sent only to Supercell's verification endpoint and never stored.
 const API_BASE="https://api.clashofclans.com/v1";
 const json=(body,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"no-store"}});
+async function apiError(response, resource){
+  let detail={};
+  try{detail=await response.json()}catch{}
+  const reason=String(detail.reason||detail.message||detail.error||"");
+  if(response.status===401)return new Error("Supercell API rejected COD's Developer API token (HTTP 401). Check the COC_API_TOKEN secret in Cloudflare.");
+  if(response.status===403){
+    const ipMatch=reason.match(/(?:IP|ip address)[^0-9]*([0-9]{1,3}(?:\\.[0-9]{1,3}){3})/);
+    return new Error(ipMatch
+      ?"Supercell API denied this server IP ("+ipMatch[1]+"). The Developer API key must allow the server's outbound IP. Cloudflare Pages may not use a fixed outbound IP."
+      :"Supercell API denied access (HTTP 403). Check the API key's allowed IP address and permissions.");
+  }
+  if(response.status===404)return new Error(resource+" was not found in the official game API. Check the tag.");
+  if(response.status===429)return new Error("Supercell API rate limit reached (HTTP 429). Wait before trying again.");
+  if(response.status>=500)return new Error("Supercell API is temporarily unavailable (HTTP "+response.status+"). Try again later.");
+  return new Error("Supercell "+resource+" lookup failed (HTTP "+response.status+"). "+reason.slice(0,160));
+}
 async function verifyLeader(env,tag,leaderTag,leaderApiToken){
-  if(!env.COC_API_TOKEN)throw new Error("COD official Clash of Clans API connection is not configured yet.");
+  if(!env.COC_API_TOKEN)throw new Error("COD official Clash of Clans Developer API token is not configured in Cloudflare.");
   if(!leaderApiToken||leaderApiToken.length>200)throw new Error("Enter the leader API token from in-game Settings.");
   const headers={Authorization:"Bearer "+env.COC_API_TOKEN,Accept:"application/json"};
   const [cr,pr]=await Promise.all([
     fetch(API_BASE+"/clans/"+encodeURIComponent(tag),{headers}),
     fetch(API_BASE+"/players/"+encodeURIComponent(leaderTag),{headers})
   ]);
-  if(!cr.ok)throw new Error(cr.status===404?"Clan tag not found in the official game API.":"Could not verify clan details with Supercell.");
-  if(!pr.ok)throw new Error(pr.status===404?"Leader player tag not found in the official game API.":"Could not verify leader details with Supercell.");
+  if(!cr.ok)throw await apiError(cr,"Clan");
+  if(!pr.ok)throw await apiError(pr,"Leader player");
   const [clan,player]=await Promise.all([cr.json(),pr.json()]);
   const current=String(clan?.memberList?.find(m=>m.role==="leader")?.tag||clan?.leader?.tag||"").toUpperCase();
   if(current!==leaderTag)throw new Error("This player is not the current clan leader.");
   if(String(player?.tag||"").toUpperCase()!==leaderTag)throw new Error("Leader player details do not match.");
   const vr=await fetch(API_BASE+"/players/"+encodeURIComponent(leaderTag)+"/verifytoken",{method:"POST",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({token:leaderApiToken})});
-  if(!vr.ok)throw new Error(vr.status===403?"Supercell rejected this API token. Copy the current token from in-game Settings.":"Supercell token verification is temporarily unavailable.");
+  if(!vr.ok)throw await apiError(vr,"Leader token verification");
   const vd=await vr.json();if(vd.status!=="ok")throw new Error("Supercell could not verify this player token.");
   return clan;
 }
