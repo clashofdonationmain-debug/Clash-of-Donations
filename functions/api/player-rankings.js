@@ -31,7 +31,7 @@ export async function onRequest({ request, env }) {
     const rows=[...latest.values()];
     const updatedAt=rows.reduce((latestTime,row)=>!latestTime||new Date(row.captured_at)>new Date(latestTime)?row.captured_at:latestTime,null);
     const topDonation=[...rows].sort((a,b)=>b.donations-a.donations).slice(0,200);
-    const highestLevel=[...rows].sort((a,b)=>b.exp_level-a.exp_level||b.donations-a.donations).slice(0,100);
+    const highestLevel=[...rows].sort((a,b)=>b.exp_level-a.exp_level||b.donations-a.donations).slice(0,200);
     return Response.json({ok:true,player_count:rows.length,top_donations:topDonation,highest_levels:highestLevel,updated_at:updatedAt},{headers});
   } catch {
     return Response.json({ok:false,error:"Player service could not reach Supabase."},{status:502,headers});
