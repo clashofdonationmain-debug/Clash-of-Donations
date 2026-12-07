@@ -51,8 +51,12 @@ export async function onRequest({ request, env }) {
       const active = clans.filter(c => c.tracking_started_at && Number.isFinite(new Date(c.tracking_started_at).getTime()));
       const totals = await Promise.all(active.map(async clan => {
         const trackingStart = new Date(clan.tracking_started_at);
-        const elapsed = Math.max(0, now.getTime() - trackingStart.getTime());
-        const windowStart = new Date(trackingStart.getTime() + Math.floor(elapsed / 86400000) * 86400000);
+        const ist = new Date(now.getTime() + 330 * 60000);
+        const y = ist.getUTCFullYear(), m = ist.getUTCMonth(), d = ist.getUTCDate();
+        let windowStart = new Date(Date.UTC(y, m, d, 10, 30) - 330 * 60000);
+        if (now < windowStart) windowStart = new Date(windowStart.getTime() - 86400000);
+        const firstWindow = trackingStart.getTime() > windowStart.getTime();
+        const baselineAt = firstWindow ? trackingStart : windowStart;
         const recentStart = new Date(now.getTime() - 10 * 60000);
         const baselineStart = new Date(windowStart.getTime() - 15 * 60000);
         const filter = "eq." + encodeURIComponent(clan.tag);
@@ -62,12 +66,11 @@ export async function onRequest({ request, env }) {
           "Authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
           "Accept": "application/json"
         };
-        const firstWindow = elapsed < 86400000;
         const [currentRes, baselineRes] = await Promise.all([
           fetch(base + common + "&captured_at=gte." + encodeURIComponent(recentStart.toISOString()) +
             "&order=captured_at.desc&limit=10000", { headers: auth }),
           fetch(base + common + (firstWindow
-            ? "&captured_at=gte." + encodeURIComponent(trackingStart.toISOString()) + "&order=captured_at.asc&limit=10000"
+            ? "&captured_at=gte." + encodeURIComponent(baselineAt.toISOString()) + "&order=captured_at.asc&limit=10000"
             : "&captured_at=lte." + encodeURIComponent(windowStart.toISOString()) + "&order=captured_at.desc&limit=10000"), { headers: auth })
         ]);
         if (!currentRes.ok || !baselineRes.ok) return { tag: clan.tag, complete: false };
@@ -92,7 +95,7 @@ export async function onRequest({ request, env }) {
           const d = Number(current.donations), bd = Number(before.donations);
           const r = Number(current.donations_received), br = Number(before.donations_received);
           if (!Number.isFinite(beforeAt) || (firstWindow
-              ? beforeAt < trackingStart.getTime()
+              ? beforeAt < baselineAt.getTime()
               : beforeAt > windowStart.getTime() || windowStart.getTime() - beforeAt > 15 * 60000) ||
               beforeAt >= currentAt ||
               !Number.isFinite(d) || !Number.isFinite(bd) || d < bd ||
