@@ -1,0 +1,75 @@
+// Scheduled COD live-data collector. Invoke only from the trusted scheduler.
+const API_BASE = "https://cocproxy.royaleapi.dev/v1";
+const json = (body, status=200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
+const cleanTag = value => String(value || "").trim().toUpperCase();
+const seasonKey = () => {
+  const d = new Date();
+  return d.getUTCFullYear() + "-" + String(d.getUTCMonth()+1).padStart(2,"0");
+};
+export async function onRequest({ request, env }) {
+  if (request.method !== "POST") return json({ ok:false, error:"Method not allowed" },405);
+  if (!env.COD_SYNC_SECRET || !env.COC_API_TOKEN || !env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    return json({ ok:false, error:"Live sync service is missing one or more required server secrets." },503);
+  }
+  const supplied = request.headers.get("Authorization") || "";
+  if (supplied !== "Bearer " + env.COD_SYNC_SECRET) return json({ ok:false, error:"Unauthorized" },401);
+  const base = env.SUPABASE_URL.replace(/\/$/,"") + "/rest/v1";
+  const dbKey = env.SUPABASE_SERVICE_ROLE_KEY;
+  const dbHeaders = { apikey:dbKey, Authorization:"Bearer "+dbKey, Accept:"application/json", "Content-Type":"application/json" };
+  try {
+    const listRes = await fetch(base + "/clans?select=tag,tracking_started_at&approved=eq.true&removed_at=is.null&tracking_started_at=not.is.null&order=tag.asc", { headers:dbHeaders });
+    if (!listRes.ok) return json({ok:false,error:"Could not load approved clans from Supabase."},502);
+    const approved = await listRes.json();
+    const results = [];
+    for (const row of approved) {
+      const tag = cleanTag(row.tag);
+      if (!/^#[0289PYLQGRJCUV]{3,15}$/.test(tag)) { results.push({tag,ok:false,error:"Invalid clan tag"}); continue; }
+      try {
+        const upstream = await fetch(API_BASE + "/clans/" + encodeURIComponent(tag), {
+          headers: { Authorization:"Bearer "+env.COC_API_TOKEN, Accept:"application/json" }
+        });
+        if (!upstream.ok) {
+          const detail = (await upstream.text()).slice(0,180);
+          results.push({tag,ok:false,error:"Official API returned HTTP "+upstream.status,detail});
+          continue;
+        }
+        const clan = await upstream.json();
+        const members = Array.isArray(clan.memberList) ? clan.memberList : [];
+        const donated = members.reduce((sum,m)=>sum+Math.max(0,Number(m.donations)||0),0);
+        const received = members.reduce((sum,m)=>sum+Math.max(0,Number(m.donationsReceived)||0),0);
+        const leader = members.find(m=>m.role==="leader");
+        const update = {
+          name: String(clan.name || ""),
+          leader_name: String(leader?.name || ""),
+          description: String(clan.description || ""),
+          badge_url: clan.badgeUrls?.medium || clan.badgeUrls?.small || null,
+          approved: true
+        };
+        const patch = await fetch(base+"/clans?tag=eq."+encodeURIComponent(tag), {
+          method:"PATCH", headers:{...dbHeaders,Prefer:"return=minimal"}, body:JSON.stringify(update)
+        });
+        if (!patch.ok) {
+          results.push({tag,ok:false,error:"Could not update clan profile in Supabase."});
+          continue;
+        }
+        const snapshot = await fetch(base+"/clan_snapshots", {
+          method:"POST", headers:{...dbHeaders,Prefer:"return=minimal"},
+          body:JSON.stringify({
+            clan_tag:tag, season_key:seasonKey(), clan_rank:null,
+            donated, received, member_count:Number(clan.members)||members.length
+          })
+        });
+        if (!snapshot.ok) {
+          results.push({tag,ok:false,error:"Clan profile refreshed, but snapshot could not be saved."});
+          continue;
+        }
+        results.push({tag,ok:true,donated,received,member_count:members.length});
+      } catch (error) {
+        results.push({tag,ok:false,error:String(error?.message||"Fetch failed").slice(0,180)});
+      }
+    }
+    return json({ok:results.every(r=>r.ok),checked:approved.length,saved:results.filter(r=>r.ok).length,results,completed_at:new Date().toISOString()});
+  } catch {
+    return json({ok:false,error:"Live sync could not reach Supabase."},502);
+  }
+}
