@@ -24,3 +24,18 @@
   .table-scroll td{line-height:1.35}
   .table-scroll .clan-badge{width:20px;height:20px;margin-right:3px}
 }
+
+
+/* Premium compact mobile clan leaderboard: reclaim oversized rank column */
+@media(max-width:760px){
+  #page-clans .table-scroll table{table-layout:fixed;min-width:0;width:100%}
+  #page-clans .table-scroll th:nth-child(1),#page-clans .table-scroll td:nth-child(1){width:7%;text-align:center;padding-left:2px;padding-right:2px}
+  #page-clans .table-scroll th:nth-child(2),#page-clans .table-scroll td:nth-child(2){width:29%;padding-left:6px;padding-right:4px}
+  #page-clans .table-scroll th:nth-child(3),#page-clans .table-scroll td:nth-child(3){width:16%;padding-left:4px;padding-right:4px}
+  #page-clans .table-scroll th:nth-child(4),#page-clans .table-scroll td:nth-child(4){width:24%;padding-left:3px;padding-right:3px;text-align:center}
+  #page-clans .table-scroll th:nth-child(5),#page-clans .table-scroll td:nth-child(5){width:24%;padding-left:3px;padding-right:3px;text-align:center}
+  #page-clans .table-scroll td:nth-child(2) b{font-size:9px;line-height:1.25}
+  #page-clans .table-scroll td:nth-child(2) small{font-size:7px;color:#8ea3bc}
+  #page-clans .table-scroll td:nth-child(3){font-size:8px;overflow-wrap:anywhere}
+  #page-clans .table-scroll td:nth-child(4),#page-clans .table-scroll td:nth-child(5){font-size:8px;font-variant-numeric:tabular-nums}
+}
