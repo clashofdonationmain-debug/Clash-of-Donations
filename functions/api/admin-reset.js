@@ -5,7 +5,7 @@ function equal(a,b){const x=enc.encode(a),y=enc.encode(b);let d=x.length^y.lengt
 async function hash(password,salt,iterations){const k=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveBits"]);return b64u(await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations,hash:"SHA-256"},k,256));}
 export async function onRequest({request,env}){
  if(request.method!=="POST")return json({ok:false,error:"Method not allowed."},405);
- if(!env.COD_ADMIN_RESET_KEY||!env.SUPABASE_URL||!env.SUPABASE_SERVICE_ROLE_KEY)return json({ok:false,error:"Reset service is not configured."},503);
+ const missing=["COD_ADMIN_RESET_KEY","SUPABASE_URL","SUPABASE_SERVICE_ROLE_KEY"].filter(k=>!env[k]);if(missing.length)return json({ok:false,error:"Cloudflare is not passing these Production secrets to the reset function: "+missing.join(", ")+"."},503);
  let b;try{b=await request.json()}catch{return json({ok:false,error:"Invalid request."},400)}
  const resetKey=String(b.reset_key||""),username=String(b.username||"").trim(),password=String(b.password||"");
  if(!equal(resetKey,env.COD_ADMIN_RESET_KEY))return json({ok:false,error:"Invalid reset code."},401);
