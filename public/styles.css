@@ -81,3 +81,27 @@
     min-width:145px;
   }
 }
+
+
+/* Clan detail XP level badge inspired by the supplied reference */
+.xp-level-badge{
+  display:inline-grid;
+  place-items:center;
+  width:42px;
+  height:42px;
+  color:#f4fbff;
+  font-size:13px;
+  font-weight:900;
+  font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 2px #06345a;
+  background:linear-gradient(145deg,#8ceaff 0%,#28b9ed 45%,#0874c9 100%);
+  border:2px solid #a5efff;
+  clip-path:polygon(50% 0%,62% 9%,77% 4%,83% 19%,98% 27%,91% 42%,100% 55%,88% 68%,91% 84%,73% 86%,63% 100%,49% 91%,34% 100%,25% 86%,8% 82%,12% 65%,0 53%,10% 39%,4% 23%,22% 18%,31% 4%);
+  filter:drop-shadow(0 2px 4px #008bd866);
+}
+.detail-player-table td:first-child{width:70px;text-align:center}
+.detail-player-table td:nth-child(2){min-width:145px}
+@media(max-width:760px){
+  .detail-player-table td:first-child{width:62px}
+  .xp-level-badge{width:36px;height:36px;font-size:11px}
+}
