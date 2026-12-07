@@ -25,7 +25,7 @@ export async function onRequest({ request, env }) {
     }
     const seasons = [...new Set([...groups.values()].map(x=>x.season_key))].sort().reverse();
     const updatedAt=[...groups.values()].reduce((latestTime,row)=>!latestTime||new Date(row.captured_at)>new Date(latestTime)?row.captured_at:latestTime,null);
-    const records = [...groups.values()].map(x=>({...x,total_loss:Math.max(0,x.donated-x.received)}));
+    const records = [...groups.values()];
     for (const season of seasons) {
       const rows=records.filter(x=>x.season_key===season).sort((a,b)=>b.donated-a.donated);
       rows.forEach((x,i)=>{x.rank=x.clan_rank||i+1;});
