@@ -69,7 +69,7 @@ export async function onRequest({ request, env }) {
           player_tag: cleanTag(m.tag),
           player_name: String(m.name || ""),
           exp_level: Math.max(0, Number(m.expLevel) || 0),
-          town_hall_level: Number.isFinite(Number(m.townHallLevel)) ? Number(m.townHallLevel) : null,
+          town_hall_level: m.townHallLevel===null || m.townHallLevel===undefined || !Number.isInteger(Number(m.townHallLevel)) || Number(m.townHallLevel)<1 || Number(m.townHallLevel)>18 ? null : Number(m.townHallLevel),
           donations: Math.max(0, Number(m.donations) || 0),
           donations_received: Math.max(0, Number(m.donationsReceived) || 0)
         }));
