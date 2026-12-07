@@ -39,7 +39,7 @@ export async function onRequest({request,env}){
   if(!env.COC_API_TOKEN){await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Official Clash of Clans API is not configured",show_alert:true});return Response.json({ok:true})}
   let gameClan;
   try{
-   const gameRes=await fetch("https://api.clashofclans.com/v1/clans/"+encodeURIComponent(req.tag),{headers:{Authorization:"Bearer "+env.COC_API_TOKEN,Accept:"application/json"}});
+   const gameRes=await fetch("https://cocproxy.royaleapi.dev/v1/clans/"+encodeURIComponent(req.tag),{headers:{Authorization:"Bearer "+env.COC_API_TOKEN,Accept:"application/json"}});
    if(!gameRes.ok)throw new Error("Official clan lookup failed");
    gameClan=await gameRes.json();
    const currentLeader=String(gameClan?.memberList?.find(member=>member.role==="leader")?.tag||"").toUpperCase();
