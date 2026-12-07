@@ -69,6 +69,7 @@ export async function onRequest({ request, env }) {
           player_tag: cleanTag(m.tag),
           player_name: String(m.name || ""),
           exp_level: Math.max(0, Number(m.expLevel) || 0),
+          town_hall_level: Number.isFinite(Number(m.townHallLevel)) ? Number(m.townHallLevel) : null,
           donations: Math.max(0, Number(m.donations) || 0),
           donations_received: Math.max(0, Number(m.donationsReceived) || 0)
         }));
