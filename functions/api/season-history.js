@@ -24,7 +24,7 @@ export async function onRequest({ request, env }) {
       if (!old || new Date(s.captured_at)>new Date(old.captured_at)) groups.set(groupKey,{season_key:key,captured_at:s.captured_at,clan_tag:s.clan_tag,name:clan.name||"Unknown Clan",leader:clan.leader_name||"—",donated:Number(s.donated)||0,received:Number(s.received)||0,clan_rank:s.clan_rank});
     }
     const seasons = [...new Set([...groups.values()].map(x=>x.season_key))].sort().reverse();
-    const records = [...groups.values()].map(x=>({...x,total_loss:x.donated-x.received}));
+    const records = [...groups.values()].map(x=>({...x,total_loss:Math.max(0,x.donated-x.received)}));
     for (const season of seasons) {
       const rows=records.filter(x=>x.season_key===season).sort((a,b)=>b.donated-a.donated);
       rows.forEach((x,i)=>{x.rank=x.clan_rank||i+1;});
