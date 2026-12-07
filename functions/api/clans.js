@@ -51,11 +51,9 @@ export async function onRequest({ request, env }) {
       const active = clans.filter(c => c.tracking_started_at && Number.isFinite(new Date(c.tracking_started_at).getTime()));
       const totals = await Promise.all(active.map(async clan => {
         const trackingStart = new Date(clan.tracking_started_at);
-        const ist = new Date(now.getTime() + 330 * 60000);
-        const y = ist.getUTCFullYear(), m = ist.getUTCMonth(), d = ist.getUTCDate();
-        let windowStart = new Date(Date.UTC(y, m, d, 10, 30) - 330 * 60000);
-        if (now < windowStart) windowStart = new Date(windowStart.getTime() - 86400000);
-        const firstWindow = trackingStart.getTime() > windowStart.getTime();
+        const elapsed = Math.max(0, now.getTime() - trackingStart.getTime());
+        const windowStart = new Date(trackingStart.getTime() + Math.floor(elapsed / 86400000) * 86400000);
+        const firstWindow = elapsed < 86400000;
         const baselineAt = firstWindow ? trackingStart : windowStart;
         const recentStart = new Date(now.getTime() - 10 * 60000);
         const baselineStart = new Date(windowStart.getTime() - 15 * 60000);
