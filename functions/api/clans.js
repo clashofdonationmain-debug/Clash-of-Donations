@@ -22,7 +22,9 @@ export async function onRequest({ request, env }) {
       return Response.json({ clans: [], configured: true, error: "Supabase query failed." }, { status: 502, headers });
     }
     const rows = await upstream.json();
-    const activeRows = rows.filter(row => row.approved === true);\n    const banned = rows.filter(row => row.removed_at && row.approved !== true).map(row => ({tag:row.tag,name:row.name,badge_url:row.badge_url||null,removed_at:row.removed_at}));\n    const clans = activeRows.map(row => {
+    const activeRows = rows.filter(row => row.approved === true); 
+    const banned = rows.filter(row => row.removed_at && row.approved !== true).map(row => ({tag:row.tag,name:row.name,badge_url:row.badge_url||null,removed_at:row.removed_at}));
+    const clans = activeRows.map(row => {
       const snapshots = Array.isArray(row.clan_snapshots) ? row.clan_snapshots : [];
       snapshots.sort((a,b) => String(b.captured_at).localeCompare(String(a.captured_at)));
       const latest = snapshots[0] || {};
