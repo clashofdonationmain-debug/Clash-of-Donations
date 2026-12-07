@@ -13,7 +13,7 @@ export async function onRequest({request,env}){
   const adminId=String(env.COD_ADMIN_CHAT_ID||"");
   if(!adminId||String(callback.from?.id)!==adminId){await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Admin access denied",show_alert:true});return Response.json({ok:true})}
   if(!env.SUPABASE_URL||!env.SUPABASE_SERVICE_ROLE_KEY){await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Database is not configured",show_alert:true});return Response.json({ok:true})}
-  const m=/^(clan|clanrem):(approve|reject):(\d+)$/.exec(String(callback.data||""));
+  const m=/^(clan|clanrem):(approve|reject):(\d+)(?::(ac|fair|private))?$/.exec(String(callback.data||""));
   if(!m){await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Unknown action"});return Response.json({ok:true})}
   const [,kind,decision,id,category="ac"]=m,removal=kind==="clanrem",table="clan_requests";
   if(removal){
@@ -53,7 +53,8 @@ export async function onRequest({request,env}){
   if(!approved.ok){const detail=await approved.text();await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Approval failed. Check database function and permissions.",show_alert:true});return Response.json({ok:true,error:detail})}
   const result=await approved.json();
   await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Clan approved and added to COD"});
-  const note="JOIN APPROVED — CLAN ADDED TO COD\n"+String(result.name||gameClan.name||req.tag)+" ("+req.tag+")\nLeader: "+(leaderName||req.leader_player_tag)+"\nTracking starts now. No earlier history is imported.";
+  const categoryLabel={ac:"AC Clans",fair:"Fair Clans",private:"Private Clans"}[result.category||category]||"AC Clans";
+  const note="CLAN APPROVED & UPLOADED ✓\n"+String(result.name||gameClan.name||req.tag)+" ("+req.tag+")\nLeader: "+(leaderName||req.leader_player_tag)+"\nCategory: "+categoryLabel+"\nAdded to All Clans and "+categoryLabel+".\nTracking starts now; no earlier history is imported.";
   await tg(env,"editMessageText",{chat_id:callback.message.chat.id,message_id:callback.message.message_id,text:note});
   return Response.json({ok:true});
  }
