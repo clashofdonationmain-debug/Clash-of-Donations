@@ -23,7 +23,7 @@ async function verifyLeader(env,tag,leaderTag,leaderApiToken){
 }
 async function sendAdmin(env,text,buttons){
   if(!env.TELEGRAM_BOT_TOKEN||!env.COD_ADMIN_CHAT_ID)return;
-  await fetch("https://api.telegram.org/bot"+env.TELEGRAM_BOT_TOKEN+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:env.COD_ADMIN_CHAT_ID,text,reply_markup:{inline_keyboard:[buttons]}}});
+  await fetch("https://api.telegram.org/bot"+env.TELEGRAM_BOT_TOKEN+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:env.COD_ADMIN_CHAT_ID,text,reply_markup:{inline_keyboard:[buttons]}})});
 }
 export async function onRequest({request,env}){
   if(request.method!=="POST")return json({ok:false,error:"Method not allowed"},405);
