@@ -64,11 +64,11 @@ export async function onRequest({ request, env }) {
         "Accept": "application/json"
       };
       const [currentRes, baselineRes] = await Promise.all([
-        fetch(base + query + "&captured_at=gte." + encodeURIComponent(recentStart.toISOString()) +
-          "&captured_at=lte." + encodeURIComponent(new Date(now.getTime() + 60000).toISOString()) +
+        fetch(base + query + "&and=" + encodeURIComponent("(captured_at.gte." + recentStart.toISOString() +
+          ",captured_at.lte." + new Date(now.getTime() + 60000).toISOString() + ")") +
           "&order=captured_at.desc&limit=10000", { headers }),
-        fetch(base + query + "&captured_at=gte." + encodeURIComponent(baselineStart.toISOString()) +
-          "&captured_at=lte." + encodeURIComponent(reset.toISOString()) +
+        fetch(base + query + "&and=" + encodeURIComponent("(captured_at.gte." + baselineStart.toISOString() +
+          ",captured_at.lte." + reset.toISOString() + ")") +
           "&order=captured_at.desc&limit=10000", { headers })
       ]);
       if (currentRes.ok && baselineRes.ok) {
