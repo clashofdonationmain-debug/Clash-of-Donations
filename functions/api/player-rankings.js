@@ -22,9 +22,10 @@ export async function onRequest({ request, env }) {
       if(!latest.has(tag))latest.set(tag,{player_tag:tag,player_name:p.player_name,exp_level:Number(p.exp_level)||0,donations:Number(p.donations)||0,donations_received:Number(p.donations_received)||0,clan_tag:p.clan_tag,clan_name:clan.name,captured_at:p.captured_at});
     }
     const rows=[...latest.values()];
+    const updatedAt=rows.reduce((latestTime,row)=>!latestTime||new Date(row.captured_at)>new Date(latestTime)?row.captured_at:latestTime,null);
     const topDonation=[...rows].sort((a,b)=>b.donations-a.donations).slice(0,100);
     const highestLevel=[...rows].sort((a,b)=>b.exp_level-a.exp_level||b.donations-a.donations).slice(0,100);
-    return Response.json({ok:true,player_count:rows.length,top_donations:topDonation,highest_levels:highestLevel,updated_at:new Date().toISOString()},{headers});
+    return Response.json({ok:true,player_count:rows.length,top_donations:topDonation,highest_levels:highestLevel,updated_at:updatedAt},{headers});
   } catch {
     return Response.json({ok:false,error:"Player service could not reach Supabase."},{status:502,headers});
   }
