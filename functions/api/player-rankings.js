@@ -9,20 +9,24 @@ export async function onRequest({ request, env }) {
     const clansRes=await fetch(base+"/clans?select=tag,name,badge_url,approved,tracking_started_at,removed_at",{headers:h});
     if(!clansRes.ok)return Response.json({ok:false,error:"Could not load clan records."},{status:502,headers});
     const clans=await clansRes.json();
-    // Rankings are based on the latest verified current-roster table.
-    // Departed players remain in the audit ledger but are excluded immediately
-    // from COD's active donation and level rankings.
-    const rosterRes=await fetch(base+"/cod_current_members?select=clan_tag,player_tag,player_name,exp_level,town_hall_level,donations,donations_received,last_seen_at&order=donations.desc&limit=50000",{headers:h});
-    if(!rosterRes.ok)return Response.json({ok:false,error:"Could not load current clan members."},{status:502,headers});
-    const roster=await rosterRes.json();
+    // Read all snapshot pages; a single 10,000-row request can silently omit older players.
+    const players=[];
+    const pageSize=1000;
+    for(let offset=0;offset<50000;offset+=pageSize){
+      const pageRes=await fetch(base+"/player_snapshots?select=id,clan_tag,player_tag,player_name,exp_level,town_hall_level,donations,donations_received,captured_at&order=captured_at.desc,id.desc&limit="+pageSize+"&offset="+offset,{headers:h});
+      if(!pageRes.ok)return Response.json({ok:false,error:"Could not load player snapshot page."},{status:502,headers});
+      const page=await pageRes.json();
+      players.push(...page);
+      if(page.length<pageSize)break;
+    }
     const byTag=new Map(clans.map(c=>[String(c.tag).toUpperCase(),c]));
     const latest=new Map();
-    for(const p of roster){
+    for(const p of players){
       const clan=byTag.get(String(p.clan_tag).toUpperCase());
-      if(!clan||!clan.approved||clan.removed_at||!clan.tracking_started_at||new Date(p.last_seen_at)<new Date(clan.tracking_started_at))continue;
+      if(!clan||!clan.approved||clan.removed_at||!clan.tracking_started_at||new Date(p.captured_at)<new Date(clan.tracking_started_at))continue;
       const tag=String(p.player_tag||"").toUpperCase();
       if(!tag)continue;
-      latest.set(tag,{player_tag:tag,player_name:p.player_name,exp_level:Number(p.exp_level)||0,town_hall_level:p.town_hall_level===null||p.town_hall_level===undefined||!Number.isInteger(Number(p.town_hall_level))||Number(p.town_hall_level)<1||Number(p.town_hall_level)>19?null:Number(p.town_hall_level),donations:Number(p.donations)||0,donations_received:Number(p.donations_received)||0,clan_tag:p.clan_tag,clan_name:clan.name,clan_badge_url:clan.badge_url||null,captured_at:p.last_seen_at});
+      if(!latest.has(tag))latest.set(tag,{player_tag:tag,player_name:p.player_name,exp_level:Number(p.exp_level)||0,town_hall_level:p.town_hall_level===null||p.town_hall_level===undefined||!Number.isInteger(Number(p.town_hall_level))||Number(p.town_hall_level)<1||Number(p.town_hall_level)>19?null:Number(p.town_hall_level),donations:Number(p.donations)||0,donations_received:Number(p.donations_received)||0,clan_tag:p.clan_tag,clan_name:clan.name,clan_badge_url:clan.badge_url||null,captured_at:p.captured_at});
     }
     const rows=[...latest.values()];
     const updatedAt=rows.reduce((latestTime,row)=>!latestTime||new Date(row.captured_at)>new Date(latestTime)?row.captured_at:latestTime,null);
