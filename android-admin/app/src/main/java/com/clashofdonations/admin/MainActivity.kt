@@ -1,7 +1,10 @@
 package com.clashofdonations.admin
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import androidx.fragment.app.FragmentActivity
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import androidx.core.content.ContextCompat
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -31,7 +34,7 @@ private val bg = Color(0xFF070B12)
 private val panel = Color(0xFF111A27)
 private val blue = Color(0xFF28B8FF)
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val prefs = getSharedPreferences("cod_admin", MODE_PRIVATE)
@@ -45,6 +48,7 @@ class MainActivity : ComponentActivity() {
                 var busy by remember { mutableStateOf(false) }
                 var tab by remember { mutableStateOf("Requests") }
                 var data by remember { mutableStateOf(JSONObject()) }
+                var deviceUnlocked by remember { mutableStateOf(false) }
 
                 suspend fun request(path: String, body: JSONObject? = null, bearer: String? = null): JSONObject = withContext(Dispatchers.IO) {
                     val conn = (URL(path).openConnection() as HttpURLConnection)
@@ -105,7 +109,31 @@ class MainActivity : ComponentActivity() {
                 }
 
                 Surface(Modifier.fillMaxSize(), color = bg) {
-                    if (token.isBlank()) {
+                    if (token.isNotBlank() && !deviceUnlocked) {
+                        Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
+                            Text("CLASH OF DONATIONS", color = blue, style = MaterialTheme.typography.titleLarge)
+                            Text("ADMIN DEVICE UNLOCK", color = Color.White, style = MaterialTheme.typography.headlineMedium)
+                            Spacer(Modifier.height(18.dp))
+                            Text("Unlock with fingerprint, face, or screen lock. Your admin session remains protected.", color = Color.LightGray)
+                            Spacer(Modifier.height(18.dp))
+                            Button(enabled = !busy, onClick = {
+                                val authenticators = BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.DEVICE_CREDENTIAL
+                                val availability = BiometricManager.from(this@MainActivity).canAuthenticate(authenticators)
+                                if (availability != BiometricManager.BIOMETRIC_SUCCESS) {
+                                    message = "Set up fingerprint, face unlock, or a secure screen lock in Android Settings first."
+                                } else {
+                                    val prompt = BiometricPrompt(this@MainActivity, ContextCompat.getMainExecutor(this@MainActivity), object : BiometricPrompt.AuthenticationCallback() {
+                                        override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) { deviceUnlocked = true; message = "" }
+                                        override fun onAuthenticationError(errorCode: Int, errString: CharSequence) { message = errString.toString() }
+                                        override fun onAuthenticationFailed() { message = "Could not verify. Try again." }
+                                    })
+                                    val info = BiometricPrompt.PromptInfo.Builder().setTitle("Unlock COD Admin").setSubtitle("Verify your identity to open the admin panel").setAllowedAuthenticators(authenticators).build()
+                                    prompt.authenticate(info)
+                                }
+                            }, modifier = Modifier.fillMaxWidth()) { Text("UNLOCK WITH DEVICE SECURITY") }
+                            if (message.isNotBlank()) Text(message, color = Color(0xFFFF7777))
+                        }
+                    } else if (token.isBlank()) {
                         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
                             Text("CLASH OF DONATIONS", color = blue, style = MaterialTheme.typography.titleLarge)
                             Text("ADMIN CONTROL APP", color = Color.White, style = MaterialTheme.typography.headlineMedium)
@@ -168,7 +196,7 @@ class MainActivity : ComponentActivity() {
                         Column(Modifier.fillMaxSize().padding(16.dp)) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Column { Text("COD ADMIN", color = blue, style = MaterialTheme.typography.titleLarge); Text("Control Center", color = Color.LightGray) }
-                                TextButton(onClick = { token = ""; refreshToken = ""; prefs.edit().remove("token").remove("refresh_token").apply() }) { Text("LOG OUT") }
+                                TextButton(onClick = { token = ""; refreshToken = ""; deviceUnlocked = false; prefs.edit().remove("token").remove("refresh_token").apply() }) { Text("LOG OUT") }
                             }
                             Spacer(Modifier.height(14.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
