@@ -97,3 +97,9 @@
 @media(max-width:760px){
  #page-clan-details .xp-level-badge{width:38px;height:38px;font-size:10px}
 }
+
+/* Clan player ranking tabs: Hourly, Daily, Total */
+.player-rank-tabs{display:flex;gap:8px;padding:12px 15px 4px;}
+.player-rank-tab{flex:1;min-height:38px;border:1px solid #29465f;border-radius:8px;background:#0a1724;color:#a9bfd3;font-size:11px;font-weight:800;letter-spacing:.04em;}
+.player-rank-tab.active{background:linear-gradient(135deg,#087fcb,#07558f);border-color:#42c7ff;color:#fff;box-shadow:0 0 12px #16a9ff33;}
+@media(max-width:760px){.player-rank-tabs{padding:10px 10px 5px;gap:6px}.player-rank-tab{min-height:36px;font-size:10px}}
