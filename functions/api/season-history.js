@@ -8,7 +8,7 @@ export async function onRequest({ request, env }) {
   try {
     const [snapRes, clanRes] = await Promise.all([
       fetch(base+"/clan_snapshots?select=clan_tag,season_key,captured_at,clan_rank,donated,received&order=captured_at.desc&limit=5000",{headers:h}),
-      fetch(base+"/clans?select=tag,name,leader_name,tracking_started_at,approved,removed_at",{headers:h})
+      fetch(base+"/clans?select=tag,name,leader_name,badge_url,tracking_started_at,approved,removed_at",{headers:h})
     ]);
     if (!snapRes.ok || !clanRes.ok) return Response.json({ok:false,error:"Could not load COD history."},{status:502,headers});
     const [snapshots, clans] = await Promise.all([snapRes.json(),clanRes.json()]);
@@ -21,7 +21,7 @@ export async function onRequest({ request, env }) {
       if (!key) continue;
       const groupKey = key+"|"+String(s.clan_tag).toUpperCase();
       const old = groups.get(groupKey);
-      if (!old || new Date(s.captured_at)>new Date(old.captured_at)) groups.set(groupKey,{season_key:key,captured_at:s.captured_at,clan_tag:s.clan_tag,name:clan.name||"Unknown Clan",leader:clan.leader_name||"—",donated:Number(s.donated)||0,received:Number(s.received)||0,clan_rank:s.clan_rank});
+      if (!old || new Date(s.captured_at)>new Date(old.captured_at)) groups.set(groupKey,{season_key:key,captured_at:s.captured_at,clan_tag:s.clan_tag,name:clan.name||"Unknown Clan",clan_badge_url:clan.badge_url||null,leader:clan.leader_name||"—",donated:Number(s.donated)||0,received:Number(s.received)||0,clan_rank:s.clan_rank});
     }
     const seasons = [...new Set([...groups.values()].map(x=>x.season_key))].sort().reverse();
     const updatedAt=[...groups.values()].reduce((latestTime,row)=>!latestTime||new Date(row.captured_at)>new Date(latestTime)?row.captured_at:latestTime,null);
