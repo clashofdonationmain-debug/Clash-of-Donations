@@ -1,20 +1,38 @@
-// Cloudflare Worker starter. Configure secrets with `wrangler secret put`.
-// Never put the Supercell API token in public website JavaScript.
+// COD API Worker: serves health checks and runs the trusted live-data collector.
+const SYNC_URL = "https://clash-of-donations.pages.dev/api/sync-clans";
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === "/health") return Response.json({ ok: true, service: "cod-api" });
-    if (url.pathname === "/clans" && request.method === "GET") {
-      if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
-        return Response.json({ clans: [], configured: false }, { status: 503 });
-      }
-      // TODO: query approved clan snapshots from Supabase using server-side credentials.
-      return Response.json({ clans: [], configured: false, message: "Database query not configured yet." });
+    if (url.pathname === "/health") {
+      return Response.json({ ok: true, service: "cod-api", scheduler: "1-minute" });
     }
     return Response.json({ error: "Not found" }, { status: 404 });
   },
-  async scheduled(event, env, ctx) {
-    // TODO: poll only approved clan tags at a safe interval, respecting official API limits.
-    // Do not attempt a 10-second scheduled poll: Cloudflare Cron Triggers have minute-level schedules.
+
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil((async () => {
+      if (!env.COD_SYNC_SECRET) {
+        console.error("COD live sync skipped: COD_SYNC_SECRET is not configured on this Worker.");
+        return;
+      }
+      try {
+        const response = await fetch(SYNC_URL, {
+          method: "POST",
+          headers: {
+            Authorization: "Bearer " + env.COD_SYNC_SECRET,
+            Accept: "application/json"
+          }
+        });
+        const body = await response.text();
+        if (!response.ok) {
+          console.error("COD live sync failed:", response.status, body.slice(0, 500));
+          return;
+        }
+        console.log("COD live sync completed:", body.slice(0, 1000));
+      } catch (error) {
+        console.error("COD live sync request failed:", String(error?.message || error));
+      }
+    })());
   }
 };
