@@ -72,10 +72,6 @@ async function getCurrentClan(env,tag,leaderTag){
   if(String(player?.tag||"").toUpperCase()!==leaderTag)throw new Error("Leader player details do not match.");
   return clan;
 }
-async function sendAdmin(env,text,buttons){
-  if(!env.TELEGRAM_BOT_TOKEN||!env.COD_ADMIN_CHAT_ID)return;
-  await fetch("https://api.telegram.org/bot"+env.TELEGRAM_BOT_TOKEN+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:env.COD_ADMIN_CHAT_ID,text,reply_markup:{inline_keyboard:[buttons]}})});
-}
 export async function onRequest({request,env}){
   if(request.method!=="POST")return json({ok:false,error:"Method not allowed"},405);
   if(!env.SUPABASE_URL||!env.SUPABASE_SERVICE_ROLE_KEY)return json({ok:false,error:"COD request database is not configured."},503);
@@ -99,8 +95,7 @@ export async function onRequest({request,env}){
       const res=await fetch(base+"/clan_requests",{method:"POST",headers,body:JSON.stringify({tag,leader_player_tag:leader,status:"pending"})});
       if(!res.ok)return json({ok:false,error:"Could not save the join request. Check database setup."},502);
       const rows=await res.json(),id=rows?.[0]?.id;
-      if(id)await sendAdmin(env,"NEW VERIFIED COD CLAN REQUEST\\nClan: "+String(clan.name||tag)+" ("+tag+")\\nCurrent leader: "+leader+"\\nRequest #"+id+"\\nChoose its list before approving:",[{text:"Approve → AC",callback_data:"clan:approve:"+id+":ac"},{text:"Approve → Fair",callback_data:"clan:approve:"+id+":fair"},{text:"Approve → Private",callback_data:"clan:approve:"+id+":private"},{text:"Reject",callback_data:"clan:reject:"+id}]);
-      return json({ok:true,message:"Verified clan join request sent to COD Admin for approval."});
+      return json({ok:true,message:"Verified clan join request saved for review in the upcoming COD Admin App."});
     }
     if(action==="remove"){
       const check=await fetch(base+"/clans?tag=eq."+encodeURIComponent(tag)+"&approved=eq.true&select=tag,name&limit=1",{headers});
@@ -109,8 +104,7 @@ export async function onRequest({request,env}){
       const ins=await fetch(base+"/clan_removal_requests",{method:"POST",headers,body:JSON.stringify({tag,leader_player_tag:leader,status:"pending"})});
       if(!ins.ok)return json({ok:false,error:"Could not save removal request. The removal database migration may not be applied yet."},502);
       const rows=await ins.json(),id=rows?.[0]?.id;
-      if(id)await sendAdmin(env,"VERIFIED COD CLAN REMOVAL REQUEST\nClan: "+String(found[0].name||tag)+" ("+tag+")\nCurrent leader: "+leader+"\nRequest #"+id,[{text:"Approve removal",callback_data:"clanrem:approve:"+id},{text:"Reject",callback_data:"clanrem:reject:"+id}]);
-      return json({ok:true,message:"Verified removal request sent to COD Admin. The clan stays listed until approval."});
+      return json({ok:true,message:"Verified clan removal request saved for review in the upcoming COD Admin App. The clan stays listed until admin review."});
     }
     return json({ok:false,error:"Unknown request action."},400);
   }catch(e){return json({ok:false,error:e.message||"Official API verification failed."},400)}
