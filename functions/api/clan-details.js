@@ -29,8 +29,12 @@ export async function onRequest({request,env}){
    get("/player_snapshots?select=player_tag,donations,donations_received,captured_at&clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=gt."+enc(p.hourly)+"&order=captured_at.asc&limit=10000"),
    get("/player_snapshots?select=player_tag,donations,donations_received,captured_at&clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=gt."+enc(p.daily)+"&order=captured_at.asc&limit=10000")
   ]);
-  if(!cur.ok||!hr.ok||!dr.ok||!hf.ok||!df.ok)return json({ok:false,error:"Could not load verified player snapshots"},502);
-  const [currentRows,hourRows,dayRows,hourFirstRows,dayFirstRows]=await Promise.all([cur.json(),hr.json(),dr.json(),hf.json(),df.json()]);
+  // Player snapshots enrich the live roster with hourly/daily deltas, but a
+  // delayed or unavailable snapshot query must not blank the verified clan profile.
+  const readRows=async response=>response.ok?response.json():[];
+  const [currentRows,hourRows,dayRows,hourFirstRows,dayFirstRows]=await Promise.all([
+   readRows(cur),readRows(hr),readRows(dr),readRows(hf),readRows(df)
+  ]);
   const freshCurrentRows=currentRows.filter(r=>{const t=new Date(r.captured_at).getTime();return activeTags.has(clean(r.player_tag))&&Number.isFinite(t)&&t>=p.trackingStart.getTime()&&now.getTime()-t<=15*60000&&t<=now.getTime()+60000;});
   const afterTracking=rows=>rows.filter(r=>new Date(r.captured_at)>=p.trackingStart);
   const current=byPlayer(freshCurrentRows),hourBase=byPlayer(afterTracking(hourRows)),dayBase=byPlayer(afterTracking(dayRows)),hourFirst=firstByPlayer(afterTracking(hourFirstRows)),dayFirst=firstByPlayer(afterTracking(dayFirstRows));
