@@ -15,7 +15,7 @@ export async function onRequest({request,env}){
   if(!env.SUPABASE_URL||!env.SUPABASE_SERVICE_ROLE_KEY){await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Database is not configured",show_alert:true});return Response.json({ok:true})}
   const m=/^(clan|clanrem):(approve|reject):(\d+)$/.exec(String(callback.data||""));
   if(!m){await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Unknown action"});return Response.json({ok:true})}
-  const [,kind,decision,id]=m,removal=kind==="clanrem",table="clan_requests";
+  const [,kind,decision,id,category="ac"]=m,removal=kind==="clanrem",table="clan_requests";
   if(removal){
    const reviewed=await fetch(api(env,"/rpc/cod_review_clan_removal"),{method:"POST",headers:dbHeaders(env),body:JSON.stringify({p_request_id:Number(id),p_decision:decision,p_admin_id:adminId})});
    if(!reviewed.ok){const detail=await reviewed.text();await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Removal review failed. Check database migration.",show_alert:true});return Response.json({ok:true,error:detail});}
@@ -49,7 +49,7 @@ export async function onRequest({request,env}){
    return Response.json({ok:true});
   }
   const leaderName=String(gameClan?.memberList?.find(member=>member.role==="leader")?.name||"");
-  const approved=await fetch(api(env,"/rpc/cod_approve_clan_request"),{method:"POST",headers:dbHeaders(env),body:JSON.stringify({p_request_id:Number(id),p_admin_id:adminId,p_clan_name:String(gameClan.name||req.tag),p_leader_name:leaderName,p_description:String(gameClan.description||"")})});
+  const approved=await fetch(api(env,"/rpc/cod_approve_clan_request"),{method:"POST",headers:dbHeaders(env),body:JSON.stringify({p_request_id:Number(id),p_admin_id:adminId,p_clan_name:String(gameClan.name||req.tag),p_leader_name:leaderName,p_description:String(gameClan.description||""),p_category:category})});
   if(!approved.ok){const detail=await approved.text();await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Approval failed. Check database function and permissions.",show_alert:true});return Response.json({ok:true,error:detail})}
   const result=await approved.json();
   await tg(env,"answerCallbackQuery",{callback_query_id:callback.id,text:"Clan approved and added to COD"});
@@ -73,11 +73,22 @@ export async function onRequest({request,env}){
    if(!res.ok)reply="Could not read requests from database.";
    else{const rows=await res.json();if(!rows.length)reply=removal?"No pending clan removal requests.":"No pending clan join requests.";
     else{await tg(env,"sendMessage",{chat_id:chatId,text:"Pending "+(removal?"clan removal":"clan join")+" requests: "+rows.length});
-     for(const row of rows)await tg(env,"sendMessage",{chat_id:chatId,text:"Request #"+row.id+"\nClan tag: "+row.tag+"\nVerified leader: "+row.leader_player_tag,reply_markup:{inline_keyboard:[[{text:removal?"Approve removal":"Approve",callback_data:(removal?"clanrem":"clan")+":approve:"+row.id},{text:"Reject",callback_data:(removal?"clanrem":"clan")+":reject:"+row.id}]]}});
+     for(const row of rows)await tg(env,"sendMessage",{chat_id:chatId,text:"Request #"+row.id+"\\nClan tag: "+row.tag+"\\nVerified leader: "+row.leader_player_tag,reply_markup:{inline_keyboard:removal?[[{text:"Approve removal",callback_data:"clanrem:approve:"+row.id},{text:"Reject",callback_data:"clanrem:reject:"+row.id}]]:[[{text:"Approve → AC",callback_data:"clan:approve:"+row.id+":ac"},{text:"Approve → Fair",callback_data:"clan:approve:"+row.id+":fair"}],[{text:"Approve → Private",callback_data:"clan:approve:"+row.id+":private"},{text:"Reject",callback_data:"clan:reject:"+row.id}]]}});
      return Response.json({ok:true});
     }
    }
   }
- }else reply=isAdmin?"Admin verified. Use /admin, /pending or /removals.":"I received your message. Use /help.";
+ }else if(command==="/move"){
+  if(!isAdmin)reply="Access denied.";
+  else{
+   const parts=String(msg.text||"").trim().split(/\\s+/),tag=String(parts[1]||"").toUpperCase(),category=String(parts[2]||"").toLowerCase();
+   if(!/^#[0289PYLQGRJCUV]{3,15}$/.test(tag)||!["ac","fair","private"].includes(category))reply="Usage: /move #CLANTAG ac|fair|private";
+   else{
+    const moved=await fetch(api(env,"/clans?tag=eq."+encodeURIComponent(tag)+"&approved=eq.true"),{method:"PATCH",headers:{...dbHeaders(env),Prefer:"return=representation"},body:JSON.stringify({category})});
+    if(!moved.ok)reply="Could not move clan. Check database response.";
+    else{const rows=await moved.json();reply=rows.length?"CLAN CATEGORY UPDATED ✓\\n"+tag+" moved to "+({ac:"AC Clans",fair:"Fair Clans",private:"Private Clans"}[category])+".\\nIt remains in All Clans.":"Approved clan not found.";}
+   }
+  }
+ }else reply=isAdmin?"Admin verified. Use /admin, /pending, /removals or /move.":"I received your message. Use /help.";
  await tg(env,"sendMessage",{chat_id:chatId,text:reply});return Response.json({ok:true});
 }
