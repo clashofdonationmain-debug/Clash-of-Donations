@@ -6,12 +6,19 @@ export async function onRequest({ request, env }) {
   const base=env.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1";
   const h={apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,Accept:"application/json"};
   try {
-    const [playersRes,clansRes]=await Promise.all([
-      fetch(base+"/player_snapshots?select=clan_tag,player_tag,player_name,exp_level,town_hall_level,donations,donations_received,captured_at&order=captured_at.desc&limit=10000",{headers:h}),
-      fetch(base+"/clans?select=tag,name,badge_url,approved,tracking_started_at,removed_at",{headers:h})
-    ]);
-    if(!playersRes.ok||!clansRes.ok)return Response.json({ok:false,error:"Could not load player records."},{status:502,headers});
-    const [players,clans]=await Promise.all([playersRes.json(),clansRes.json()]);
+    const clansRes=await fetch(base+"/clans?select=tag,name,badge_url,approved,tracking_started_at,removed_at",{headers:h});
+    if(!clansRes.ok)return Response.json({ok:false,error:"Could not load clan records."},{status:502,headers});
+    const clans=await clansRes.json();
+    // Read all snapshot pages; a single 10,000-row request can silently omit older players.
+    const players=[];
+    const pageSize=1000;
+    for(let offset=0;offset<50000;offset+=pageSize){
+      const pageRes=await fetch(base+"/player_snapshots?select=clan_tag,player_tag,player_name,exp_level,town_hall_level,donations,donations_received,captured_at&order=captured_at.desc&limit="+pageSize,{headers:{...h,Range:offset+"-"+(offset+pageSize-1),"Range-Unit":"items"}});
+      if(!pageRes.ok)return Response.json({ok:false,error:"Could not load player snapshot page."},{status:502,headers});
+      const page=await pageRes.json();
+      players.push(...page);
+      if(page.length<pageSize)break;
+    }
     const byTag=new Map(clans.map(c=>[String(c.tag).toUpperCase(),c]));
     const latest=new Map();
     for(const p of players){
@@ -23,7 +30,7 @@ export async function onRequest({ request, env }) {
     }
     const rows=[...latest.values()];
     const updatedAt=rows.reduce((latestTime,row)=>!latestTime||new Date(row.captured_at)>new Date(latestTime)?row.captured_at:latestTime,null);
-    const topDonation=[...rows].sort((a,b)=>b.donations-a.donations).slice(0,100);
+    const topDonation=[...rows].sort((a,b)=>b.donations-a.donations).slice(0,200);
     const highestLevel=[...rows].sort((a,b)=>b.exp_level-a.exp_level||b.donations-a.donations).slice(0,100);
     return Response.json({ok:true,player_count:rows.length,top_donations:topDonation,highest_levels:highestLevel,updated_at:updatedAt},{headers});
   } catch {
