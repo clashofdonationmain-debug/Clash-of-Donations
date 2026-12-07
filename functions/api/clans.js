@@ -52,8 +52,8 @@ export async function onRequest({ request, env }) {
       const y = ist.getUTCFullYear(), m = ist.getUTCMonth(), d = ist.getUTCDate();
       let reset = new Date(Date.UTC(y, m, d, 10, 30) - 330 * 60000);
       if (now < reset) reset = new Date(reset.getTime() - 86400000);
-      const recentStart = new Date(now.getTime() - 5 * 60000);
-      const baselineStart = new Date(reset.getTime() - 3 * 60000);
+      const recentStart = new Date(now.getTime() - 10 * 60000);
+      const baselineStart = new Date(reset.getTime() - 15 * 60000);
       const tags = clans.map(c => c.tag).filter(Boolean);
       const filter = "in.(" + tags.join(",") + ")";
       const query = "/player_snapshots?select=clan_tag,player_tag,donations,donations_received,captured_at&clan_tag=" +
@@ -92,7 +92,7 @@ export async function onRequest({ request, env }) {
           const total = totals.get(clanTag);
           if (!total) continue;
           const latestTime = new Date(latest.captured_at).getTime();
-          if (!Number.isFinite(latestTime) || now.getTime() - latestTime > 5 * 60000 ||
+          if (!Number.isFinite(latestTime) || now.getTime() - latestTime > 10 * 60000 ||
               latestTime > now.getTime() + 60000) {
             total.complete = false;
             continue;
