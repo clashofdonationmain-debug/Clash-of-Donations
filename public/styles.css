@@ -56,30 +56,24 @@
 .clan-row{cursor:pointer}.clan-row:hover,.clan-row:focus{background:#10263a;outline:1px solid #168bdb}.clan-detail-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px}.detail-updated{font-size:10px;color:#91a8c1}.clan-profile-card{padding:18px}.clan-profile-head{display:flex;align-items:center;gap:13px}.detail-badge{width:62px;height:62px;object-fit:contain;border-radius:12px;background:#091522;border:1px solid #254765;padding:5px}.clan-profile-head h2{margin:5px 0;font-size:22px}.clan-profile-head p{margin:0;color:#72cfff;font-size:12px}.clan-description{margin:16px 0;color:#b6c9dc;font-size:12px;line-height:1.65;white-space:pre-wrap}.clan-profile-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border-top:1px solid var(--line);padding-top:13px}.clan-profile-meta div,.detail-stat{display:grid;gap:6px;min-width:0}.clan-profile-meta small,.detail-stat small{font-size:9px;color:#8298b1;letter-spacing:.08em}.clan-profile-meta b{font-size:12px;overflow-wrap:anywhere}.detail-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.detail-stat{padding:15px;border:1px solid #24415c;border-radius:10px;background:#0d1927}.detail-stat b{font-size:21px;color:#55c8ff;font-variant-numeric:tabular-nums}.detail-player-table{min-width:900px}.detail-player-table td,.detail-player-table th{white-space:nowrap}.detail-player-table td:first-child{white-space:normal;min-width:140px}.detail-player-table small{color:#8298b1;font-size:9px}@media(max-width:760px){.clan-profile-card{padding:13px}.clan-profile-meta{grid-template-columns:1fr 1fr}.detail-stats-grid{gap:8px}.detail-stat{padding:12px}.detail-stat b{font-size:18px}.clan-detail-toolbar{align-items:flex-start;flex-direction:column}.detail-player-table{min-width:850px}.detail-player-table th,.detail-player-table td{font-size:9px;white-space:nowrap}.detail-player-table td:first-child{white-space:normal}}
 
 
-/* Clan player breakdown: allow horizontal swipe on narrow screens instead of clipping columns */
+/* Mobile Clan Details: fit every player field without horizontal scrolling */
 @media(max-width:760px){
-  #page-clan-details .table-scroll{
-    overflow-x:auto;
-    overflow-y:visible;
-    -webkit-overflow-scrolling:touch;
-  }
-  #page-clan-details .detail-player-table{
-    width:900px;
-    min-width:900px;
-    table-layout:auto;
-  }
-  #page-clan-details .detail-player-table th,
-  #page-clan-details .detail-player-table td{
-    white-space:nowrap;
-    overflow-wrap:normal;
-    word-break:normal;
-    padding:10px 9px;
-    font-size:9px;
-  }
-  #page-clan-details .detail-player-table td:first-child{
-    white-space:normal;
-    min-width:145px;
-  }
+  #page-clan-details .table-scroll{width:100%;max-width:100%;overflow-x:hidden;overflow-y:visible}
+  #page-clan-details .detail-player-table{width:100%;min-width:0;table-layout:fixed;border-collapse:separate;border-spacing:0}
+  #page-clan-details .detail-player-table thead{display:none}
+  #page-clan-details .detail-player-table tbody{display:block;width:100%}
+  #page-clan-details .detail-player-table tr{display:grid;grid-template-columns:42px 48px minmax(0,1fr) minmax(0,1fr);gap:8px;padding:12px 10px;border-bottom:1px solid var(--line)}
+  #page-clan-details .detail-player-table td{display:flex;min-width:0;flex-direction:column;justify-content:center;gap:4px;padding:5px 2px;border:0;white-space:normal;overflow-wrap:anywhere;word-break:break-word;font-size:9px}
+  #page-clan-details .detail-player-table td::before{content:attr(data-label);color:#8298b1;font-size:7px;letter-spacing:.04em;line-height:1.25}
+  #page-clan-details .detail-player-table td:nth-child(1){grid-column:1;grid-row:1;align-items:center}
+  #page-clan-details .detail-player-table td:nth-child(2){grid-column:2;grid-row:1;align-items:center}
+  #page-clan-details .detail-player-table td:nth-child(3){grid-column:3 / 5;grid-row:1}
+  #page-clan-details .detail-player-table td:nth-child(n+4){grid-column:span 2}
+  #page-clan-details .detail-player-table td:nth-child(3) b{font-size:11px}
+  #page-clan-details .detail-player-table td:nth-child(3) small{font-size:8px}
+  #page-clan-details .detail-player-table .empty{grid-column:1 / -1}
+  #page-clan-details .xp-level-badge{width:34px;height:34px;font-size:10px}
+  #page-clan-details .player-rank{font-size:11px;color:#55c8ff}
 }
 
 
@@ -110,3 +104,6 @@
 /* Inline single-page clan details view: no navigation/reload and no leaderboard behind it */
 body.clan-details-open #page-clans>*{display:none!important}
 body.clan-details-open #page-clan-details{display:block!important}
+
+/* Rank marker in the Clan Details player list */
+.player-rank{color:#55c8ff;font-weight:900;font-variant-numeric:tabular-nums}
