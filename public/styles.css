@@ -13,3 +13,14 @@
 
 /* Reference-style Add Clan verification panel */
 .request-tabs{display:grid;grid-template-columns:1fr 1fr;background:#17283a;border:1px solid #30445d;border-radius:9px;padding:4px;margin:10px 0 16px}.request-tab{height:42px;border:0;border-radius:7px;background:transparent;color:#9eb4ca;font-weight:750}.request-tab.active{background:#087ee0;color:#fff;box-shadow:0 5px 14px #087ee044}.request-tab:disabled{opacity:1;cursor:not-allowed}.terms-check{display:flex;align-items:flex-start;gap:12px;padding:14px;margin:14px 0;background:#0a1724;border:1px solid #2b4058;border-radius:9px;color:#dce9f7;font-size:12px;line-height:1.6}.terms-check input{width:19px;height:19px;flex:0 0 19px;margin:2px 0 0;accent-color:#168bff}.verify-add-btn{width:100%;height:46px;font-size:12px}.add-clan-panel .field input{height:45px;font-size:13px}.add-clan-panel .form-note{line-height:1.6}.add-clan-panel .verification-state{font-size:11px}
+
+
+/* Mobile: keep leaderboard tables inside the screen; no horizontal table scrolling */
+@media(max-width:760px){
+  .table-scroll{width:100%;max-width:100%;overflow-x:hidden;overflow-y:visible;-webkit-overflow-scrolling:auto}
+  .table-scroll table{width:100%;min-width:0;table-layout:fixed}
+  .table-scroll th,.table-scroll td{padding:8px 4px;font-size:8px;white-space:normal;overflow-wrap:anywhere;word-break:break-word;}
+  .table-scroll th{font-size:7px;letter-spacing:0;padding:8px 3px}
+  .table-scroll td{line-height:1.35}
+  .table-scroll .clan-badge{width:20px;height:20px;margin-right:3px}
+}
