@@ -29,10 +29,11 @@ export async function onRequest({ request, env }) {
         "Accept": "application/json"
       }
     });
-    if (!rosterRes.ok) {
-      return Response.json({ clans: [], configured: true, error: "Active clan roster query failed." }, { status: 502, headers });
-    }
-    const rosterRows = await rosterRes.json();
+    // Keep the public leaderboard available while the first active-roster sync
+    // is pending or if the roster table is temporarily unavailable. Once roster
+    // rows exist, they become the source of truth for minus-donation totals.
+    const rosterRows = rosterRes.ok ? await rosterRes.json() : [];
+    const hasActiveRoster = Array.isArray(rosterRows) && rosterRows.length > 0;
     const activeTotals = new Map();
     for (const member of rosterRows) {
       const current = activeTotals.get(member.clan_tag) || { donated: 0, received: 0, members: 0 };
@@ -58,9 +59,10 @@ export async function onRequest({ request, env }) {
         tracking_started_at: row.tracking_started_at || null,
         // Current totals are summed only from the approved clan's active roster.
         // Departed members are removed from cod_current_members by the sync process.
-        donated: roster ? roster.donated : 0,
-        received: roster ? roster.received : 0,
+        donated: hasActiveRoster ? (roster ? roster.donated : 0) : Number(latest.donated || 0),
+        received: hasActiveRoster ? (roster ? roster.received : 0) : Number(latest.received || 0),
         active_member_count: roster ? roster.members : 0,
+        totals_source: hasActiveRoster ? "active_roster" : "latest_clan_snapshot",
         daily_donated: null,
         daily_received: null,
         captured_at: latest.captured_at || null
