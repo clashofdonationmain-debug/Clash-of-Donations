@@ -99,7 +99,7 @@ export async function onRequest({request,env}){
       const res=await fetch(base+"/clan_requests",{method:"POST",headers,body:JSON.stringify({tag,leader_player_tag:leader,status:"pending"})});
       if(!res.ok)return json({ok:false,error:"Could not save the join request. Check database setup."},502);
       const rows=await res.json(),id=rows?.[0]?.id;
-      if(id)await sendAdmin(env,"New VERIFIED COD clan join request\nClan: "+String(clan.name||tag)+" ("+tag+")\nCurrent leader: "+leader+"\nRequest #"+id,[{text:"Approve",callback_data:"clan:approve:"+id},{text:"Reject",callback_data:"clan:reject:"+id}]);
+      if(id)await sendAdmin(env,"NEW VERIFIED COD CLAN REQUEST\\nClan: "+String(clan.name||tag)+" ("+tag+")\\nCurrent leader: "+leader+"\\nRequest #"+id+"\\nChoose its list before approving:",[{text:"Approve → AC",callback_data:"clan:approve:"+id+":ac"},{text:"Approve → Fair",callback_data:"clan:approve:"+id+":fair"},{text:"Approve → Private",callback_data:"clan:approve:"+id+":private"},{text:"Reject",callback_data:"clan:reject:"+id}]);
       return json({ok:true,message:"Verified clan join request sent to COD Admin for approval."});
     }
     if(action==="remove"){
