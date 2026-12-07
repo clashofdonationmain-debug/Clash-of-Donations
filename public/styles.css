@@ -125,3 +125,74 @@
  #page-players .table-scroll td:nth-child(6){grid-area:received}
  #page-players .table-scroll td:nth-child(2) small,#page-players .table-scroll td:nth-child(3) small{display:block;color:#91a8c1;font-size:8px}
 }
+
+
+/* Mobile compact redesign: rankings, player cards and COD history */
+@media(max-width:760px){
+  #page-players .control-row{padding:8px 10px;margin:0 0 8px;gap:7px}
+  #page-players .control-row .control-right{display:grid;grid-template-columns:minmax(0,1fr) 24px;align-items:center;gap:7px}
+  #page-players .control-right select{height:38px;font-size:11px}
+  #page-players .remember{font-size:0;justify-content:center}
+  #page-players .remember input{width:18px;height:18px;margin:0}
+  #page-players .table-card{padding:7px;margin-bottom:10px}
+  #page-players .table-scroll tbody{gap:7px;padding:2px}
+  #page-players .table-scroll tr{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:"rank level" "clan player" "donated received";
+    grid-template-rows:auto auto auto;
+    align-content:start;align-items:start;gap:7px 10px;
+    padding:9px 10px;border-radius:10px;
+  }
+  #page-players .table-scroll td{padding:2px 1px;font-size:11px;line-height:1.25}
+  #page-players .table-scroll td:before{font-size:7px;margin-bottom:2px}
+  #page-players .table-scroll td:nth-child(1){grid-area:rank}
+  #page-players .table-scroll td:nth-child(2){grid-area:clan;display:grid;grid-template-columns:25px minmax(0,1fr);align-items:center;column-gap:6px}
+  #page-players .table-scroll td:nth-child(2):before{grid-column:1/-1}
+  #page-players .table-scroll td:nth-child(2) .player-clan-badge,
+  #page-players .table-scroll td:nth-child(2) .player-clan-badge-placeholder{grid-row:2/4;width:24px;height:24px;margin:0}
+  #page-players .table-scroll td:nth-child(2) small{grid-column:2;font-size:7px}
+  #page-players .table-scroll td:nth-child(2) span:not(.player-clan-badge-placeholder){min-width:0;overflow-wrap:anywhere}
+  #page-players .table-scroll td:nth-child(3){grid-area:player}
+  #page-players .table-scroll td:nth-child(4){grid-area:level;text-align:right}
+  #page-players .table-scroll td:nth-child(5){grid-area:donated}
+  #page-players .table-scroll td:nth-child(6){grid-area:received;text-align:right}
+  #page-levels .filter-panel{padding:10px;gap:7px;margin-bottom:9px}
+  #page-levels .filter-panel .field{padding:0}
+  #page-levels .filter-panel input{height:40px}
+  #page-levels .filter-panel>.primary-btn{height:38px}
+  #page-levels .table-card{padding:7px;margin-bottom:10px}
+  #page-levels .table-title{padding:10px 11px 9px}
+  #page-levels .table-title h2{font-size:15px}
+  #page-levels .table-scroll{overflow:visible}
+  #page-levels .table-scroll table{display:block;width:100%;min-width:0}
+  #page-levels .table-scroll thead{display:none}
+  #page-levels .table-scroll tbody{display:flex;flex-direction:column;gap:6px;padding:2px}
+  #page-levels .table-scroll tr{display:grid;grid-template-columns:42px minmax(0,1fr) 48px;grid-template-areas:"rank player level" "town player clan";align-items:center;gap:4px 7px;padding:8px 9px;border:1px solid #29435e;border-radius:9px;background:#101e2e}
+  #page-levels .table-scroll td{display:block;min-width:0;padding:2px;border:0;white-space:normal;overflow-wrap:anywhere;font-size:10px;line-height:1.25}
+  #page-levels .table-scroll td:before{display:block;margin-bottom:2px;color:#8298b1;font-size:7px;letter-spacing:.06em;font-weight:800}
+  #page-levels .table-scroll td:nth-child(1){grid-area:rank}
+  #page-levels .table-scroll td:nth-child(2){grid-area:town}
+  #page-levels .table-scroll td:nth-child(3){grid-area:player}
+  #page-levels .table-scroll td:nth-child(4){grid-area:level;text-align:right}
+  #page-levels .table-scroll td:nth-child(5){grid-area:clan;text-align:right;font-size:9px}
+  #page-seasons .season-history{padding:8px;margin-bottom:10px}
+  #page-seasons .table-title{padding:8px 10px}
+  #page-seasons .season-select-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 2px}
+  #page-seasons .season-select-row label{min-width:0;font-size:9px}
+  #page-seasons .season-select-row select,
+  #page-seasons .season-select-row input{height:39px;min-width:0;width:100%;padding:0 9px;font-size:10px}
+  #page-seasons .season-select-row .primary-btn{grid-column:1/-1;height:37px;width:100%;margin:0}
+  #page-seasons .table-scroll{overflow:visible}
+  #page-seasons .table-scroll table{display:block;width:100%;min-width:0}
+  #page-seasons .table-scroll thead{display:none}
+  #page-seasons .table-scroll tbody{display:flex;flex-direction:column;gap:6px;padding:2px}
+  #page-seasons .table-scroll tr{display:grid;grid-template-columns:38px minmax(0,1fr) minmax(0,1fr);grid-template-areas:"rank clan clan" "leader donated received" "loss loss loss";gap:5px 8px;padding:8px 9px;border:1px solid #29435e;border-radius:9px;background:#101e2e}
+  #page-seasons .table-scroll td{display:block;min-width:0;padding:2px;border:0;white-space:normal;overflow-wrap:anywhere;font-size:10px;line-height:1.25}
+  #page-seasons .table-scroll td:before{display:block;margin-bottom:2px;color:#8298b1;font-size:7px;letter-spacing:.06em;font-weight:800}
+  #page-seasons .table-scroll td:nth-child(1){grid-area:rank}
+  #page-seasons .table-scroll td:nth-child(2){grid-area:clan}
+  #page-seasons .table-scroll td:nth-child(3){grid-area:leader}
+  #page-seasons .table-scroll td:nth-child(4){grid-area:donated}
+  #page-seasons .table-scroll td:nth-child(5){grid-area:received;text-align:right}
+  #page-seasons .table-scroll td:nth-child(6){grid-area:loss}
+}
