@@ -22,12 +22,32 @@ export async function onRequest({ request, env }) {
       return Response.json({ clans: [], configured: true, error: "Supabase query failed." }, { status: 502, headers });
     }
     const rows = await upstream.json();
+    const rosterRes = await fetch(base + "/cod_current_members?select=clan_tag,donations,donations_received", {
+      headers: {
+        "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
+        "Authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
+        "Accept": "application/json"
+      }
+    });
+    if (!rosterRes.ok) {
+      return Response.json({ clans: [], configured: true, error: "Active clan roster query failed." }, { status: 502, headers });
+    }
+    const rosterRows = await rosterRes.json();
+    const activeTotals = new Map();
+    for (const member of rosterRows) {
+      const current = activeTotals.get(member.clan_tag) || { donated: 0, received: 0, members: 0 };
+      current.donated += Number(member.donations) || 0;
+      current.received += Number(member.donations_received) || 0;
+      current.members += 1;
+      activeTotals.set(member.clan_tag, current);
+    }
     const activeRows = rows.filter(row => row.approved === true); 
     const banned = rows.filter(row => row.removed_at && row.approved !== true).map(row => ({tag:row.tag,name:row.name,badge_url:row.badge_url||null,removed_at:row.removed_at}));
     const clans = activeRows.map(row => {
       const snapshots = Array.isArray(row.clan_snapshots) ? row.clan_snapshots : [];
       snapshots.sort((a,b) => String(b.captured_at).localeCompare(String(a.captured_at)));
       const latest = snapshots[0] || {};
+      const roster = activeTotals.get(row.tag);
       return {
         tag: row.tag,
         badge_url: row.badge_url || null,
@@ -36,8 +56,11 @@ export async function onRequest({ request, env }) {
         description: row.description || "",
         category: row.category || "ac",
         tracking_started_at: row.tracking_started_at || null,
-        donated: Number(latest.donated || 0),
-        received: Number(latest.received || 0),
+        // Current totals are summed only from the approved clan's active roster.
+        // Departed members are removed from cod_current_members by the sync process.
+        donated: roster ? roster.donated : 0,
+        received: roster ? roster.received : 0,
+        active_member_count: roster ? roster.members : 0,
         daily_donated: null,
         daily_received: null,
         captured_at: latest.captured_at || null
