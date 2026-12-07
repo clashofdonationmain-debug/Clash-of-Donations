@@ -403,3 +403,12 @@
  #page-clans .table-scroll td:nth-child(2)>b{display:inline-block;max-width:calc(100% - 25px);vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:normal;font-size:9px;line-height:1.2}
  #page-clans .table-scroll td:nth-child(2)>small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:7px}
 }
+
+
+/* Mobile clan leaderboard: keep leader names on one line too. */
+@media(max-width:760px){
+ #page-clans .table-scroll th:nth-child(2),#page-clans .table-scroll td:nth-child(2){width:25%}
+ #page-clans .table-scroll th:nth-child(3),#page-clans .table-scroll td:nth-child(3){width:18%}
+ #page-clans .table-scroll th:nth-child(n+4),#page-clans .table-scroll td:nth-child(n+4){width:13%}
+ #page-clans .table-scroll td:nth-child(3){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:normal;font-size:8px}
+}
