@@ -55,7 +55,7 @@ export async function onRequest({request,env}){
   if(action==="category"){
    const tag=String(b.tag||"").toUpperCase(),category=String(b.category||"");
    if(!/^#[0289PYLQGRJCUV]{3,15}$/.test(tag)||!["ac","fair","private"].includes(category))throw new Error("Invalid clan tag or category.");
-   const rows=await rest("".replace("",env),"clans?tag=eq."+encodeURIComponent(tag)+"&select=tag");
+   const rows=await rest(env,"clans?tag=eq."+encodeURIComponent(tag)+"&select=tag");
    if(!rows.length)throw new Error("Clan not found.");
    await rest(env,"clans?tag=eq."+encodeURIComponent(tag),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({category})});
    return json({ok:true});
