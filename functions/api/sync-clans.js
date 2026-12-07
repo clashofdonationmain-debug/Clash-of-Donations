@@ -128,7 +128,7 @@ export async function onRequest({ request, env }) {
             rosterSynced = departureSave && currentSave && removalSave;
           }
         }
-        results.push({tag,ok:playerSnapshotSaved&&rosterSynced,donated,received,member_count:members.length,player_snapshots_saved:playerSnapshotSaved?playerRows.length:0,departed_detected:rosterSynced?undefined:undefined,roster_synced:rosterSynced,player_snapshot_error:playerSnapshotSaved?undefined:"Player snapshots could not be saved"});
+        results.push({tag,ok:playerSnapshotSaved&&rosterSynced,donated,received,member_count:members.length,player_snapshots_saved:playerSnapshotSaved?playerRows.length:0,roster_synced:rosterSynced,player_snapshot_error:playerSnapshotSaved?undefined:"Player snapshots could not be saved"});
       } catch (error) {
         results.push({tag,ok:false,error:String(error?.message||"Fetch failed").slice(0,180)});
       }
