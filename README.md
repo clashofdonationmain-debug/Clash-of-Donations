@@ -29,3 +29,7 @@ The UI can refresh its display on a short interval, but the official game API mu
 - No pre-launch historical data is invented.
 - A clan starts accumulating COD history only after approval and tracking start.
 - Season history is generated from snapshots collected by COD after tracking begins.
+
+
+## Telegram webhook deployment
+Cloudflare Pages environment secret changes take effect after a new deployment. The Telegram webhook setup endpoint is `/api/telegram-setup`.
