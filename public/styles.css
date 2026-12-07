@@ -39,3 +39,15 @@
   #page-clans .table-scroll td:nth-child(3){font-size:8px;overflow-wrap:anywhere}
   #page-clans .table-scroll td:nth-child(4),#page-clans .table-scroll td:nth-child(5){font-size:8px;font-variant-numeric:tabular-nums}
 }
+
+/* Two-part responsive player XP calculator */
+.xp-calculator-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:1000px;margin:14px auto 0;align-items:stretch}
+.xp-calculator-grid .tool-card{width:100%;max-width:none;margin:0;display:flex;flex-direction:column}
+.xp-calculator-grid .field input{width:100%;height:42px;background:#091522;color:#e9f5ff;border:1px solid #2b4058;border-radius:7px;padding:0 12px;font-size:13px}
+.xp-calc-btn{width:100%;margin-top:13px;height:40px}
+.xp-calculator-grid .xp-answer{min-height:72px;margin:15px 0 0;gap:12px}
+.xp-calculator-grid .xp-answer b{font-size:18px;text-align:right;overflow-wrap:anywhere}
+.xp-range-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.xp-range-fields .field{margin-top:0}
+.xp-method-note{max-width:1000px;margin:12px auto;color:#8298b1;font-size:10px;line-height:1.6}
+@media(max-width:760px){.xp-calculator-grid{grid-template-columns:1fr;gap:10px;margin-top:10px}.xp-calculator-grid .tool-card{padding:18px}.xp-range-fields{gap:8px}.xp-calculator-grid .xp-answer b{font-size:16px}}
