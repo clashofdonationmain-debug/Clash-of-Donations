@@ -1,3 +1,6 @@
 name = "cod-api"
 main = "workers/api-worker.js"
 compatibility_date = "2026-12-07"
+
+[triggers]
+crons = ["* * * * *"]
