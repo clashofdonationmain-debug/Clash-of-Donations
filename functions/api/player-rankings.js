@@ -7,7 +7,7 @@ export async function onRequest({ request, env }) {
   const h={apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,Accept:"application/json"};
   try {
     const [playersRes,clansRes]=await Promise.all([
-      fetch(base+"/player_snapshots?select=clan_tag,player_tag,player_name,exp_level,donations,donations_received,captured_at&order=captured_at.desc&limit=10000",{headers:h}),
+      fetch(base+"/player_snapshots?select=clan_tag,player_tag,player_name,exp_level,town_hall_level,donations,donations_received,captured_at&order=captured_at.desc&limit=10000",{headers:h}),
       fetch(base+"/clans?select=tag,name,approved,tracking_started_at,removed_at",{headers:h})
     ]);
     if(!playersRes.ok||!clansRes.ok)return Response.json({ok:false,error:"Could not load player records."},{status:502,headers});
@@ -19,7 +19,7 @@ export async function onRequest({ request, env }) {
       if(!clan||!clan.approved||clan.removed_at||!clan.tracking_started_at||new Date(p.captured_at)<new Date(clan.tracking_started_at))continue;
       const tag=String(p.player_tag||"").toUpperCase();
       if(!tag)continue;
-      if(!latest.has(tag))latest.set(tag,{player_tag:tag,player_name:p.player_name,exp_level:Number(p.exp_level)||0,donations:Number(p.donations)||0,donations_received:Number(p.donations_received)||0,clan_tag:p.clan_tag,clan_name:clan.name,captured_at:p.captured_at});
+      if(!latest.has(tag))latest.set(tag,{player_tag:tag,player_name:p.player_name,exp_level:Number(p.exp_level)||0,town_hall_level:p.town_hall_level===null||p.town_hall_level===undefined?null:Number(p.town_hall_level),donations:Number(p.donations)||0,donations_received:Number(p.donations_received)||0,clan_tag:p.clan_tag,clan_name:clan.name,captured_at:p.captured_at});
     }
     const rows=[...latest.values()];
     const updatedAt=rows.reduce((latestTime,row)=>!latestTime||new Date(row.captured_at)>new Date(latestTime)?row.captured_at:latestTime,null);
