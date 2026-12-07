@@ -1,6 +1,6 @@
 const json=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store","Pragma":"no-cache"}});
 const enc=new TextEncoder();
-const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"");
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replaceAll("+","-").replaceAll("/","_").replaceAll("=","");
 function equal(a,b){const x=enc.encode(a),y=enc.encode(b);let d=x.length^y.length;for(let i=0;i<Math.max(x.length,y.length);i++)d|=(x[i]||0)^(y[i]||0);return d===0;}
 async function hash(password,salt,iterations){const k=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveBits"]);return b64u(await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations,hash:"SHA-256"},k,256));}
 export async function onRequest({request,env}){
@@ -12,7 +12,7 @@ export async function onRequest({request,env}){
  if(!/^[A-Za-z0-9_.-]{3,32}$/.test(username))return json({ok:false,error:"Username must be 3–32 characters."},400);
  if(password.length<14||password.length>200)return json({ok:false,error:"Password must be at least 14 characters."},400);
  try{
-  const base=env.SUPABASE_URL.replace(/\\/$/,"")+"/rest/v1/cod_admin_credentials";
+  const base=(env.SUPABASE_URL.endsWith("/")?env.SUPABASE_URL.slice(0,-1):env.SUPABASE_URL)+"/rest/v1/cod_admin_credentials";
   const headers={apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,"Content-Type":"application/json"};
   const check=await fetch(base+"?id=eq.1&select=id",{headers});
   if(!check.ok)return json({ok:false,error:"Could not access admin credential store."},503);
