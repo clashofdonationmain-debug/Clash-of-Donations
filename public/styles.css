@@ -1010,3 +1010,62 @@ body.minus-modal-open { overflow: hidden !important; }
   #page-clans .table-card[data-leaderboard-metric="minus"] .table-scroll td:nth-child(5) {font-variant-numeric:tabular-nums;white-space:nowrap!important}
   #page-clans .table-card[data-leaderboard-metric] .table-scroll td::before {display:none!important;content:none!important}
 }
+
+
+/* Final override: restore the selected metric columns on narrow screens.
+   Earlier legacy nth-child rules were hiding the active metric and Minus columns. */
+@media (max-width:760px) {
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll table {
+    display:table!important;width:100%!important;min-width:0!important;
+    max-width:100%!important;table-layout:fixed!important;
+  }
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll thead,
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll tbody {display:table-row-group!important}
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll thead {display:table-header-group!important}
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll tr {display:table-row!important}
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll th,
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll td {
+    display:table-cell!important;box-sizing:border-box!important;min-width:0!important;
+    padding:8px 3px!important;font-size:8px!important;line-height:1.25!important;
+    white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;
+    text-align:center!important;vertical-align:middle!important;
+  }
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll th:nth-child(1),
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(1) {width:8%!important}
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll th:nth-child(2),
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(2) {width:38%!important;text-align:left!important}
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll th:nth-child(3),
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(3) {width:24%!important}
+  /* Normal metric modes: Rank + Clan + Leader + exactly the selected value. */
+  #page-clans .table-card[data-leaderboard-metric]:not([data-leaderboard-metric="minus"]) .table-scroll th:nth-child(n+4),
+  #page-clans .table-card[data-leaderboard-metric]:not([data-leaderboard-metric="minus"]) .table-scroll td:nth-child(n+4) {display:none!important}
+  #page-clans .table-card[data-leaderboard-metric="daily_donated"] .table-scroll th:nth-child(4),
+  #page-clans .table-card[data-leaderboard-metric="daily_donated"] .table-scroll td:nth-child(4),
+  #page-clans .table-card[data-leaderboard-metric="daily_received"] .table-scroll th:nth-child(5),
+  #page-clans .table-card[data-leaderboard-metric="daily_received"] .table-scroll td:nth-child(5),
+  #page-clans .table-card[data-leaderboard-metric="donated"] .table-scroll th:nth-child(6),
+  #page-clans .table-card[data-leaderboard-metric="donated"] .table-scroll td:nth-child(6),
+  #page-clans .table-card[data-leaderboard-metric="received"] .table-scroll th:nth-child(7),
+  #page-clans .table-card[data-leaderboard-metric="received"] .table-scroll td:nth-child(7) {
+    display:table-cell!important;width:30%!important;text-align:right!important;white-space:nowrap!important;
+  }
+  /* Minus mode renders its own five-cell rows; explicitly undo legacy hidden-column rules. */
+  #page-clans .table-card[data-leaderboard-metric="minus"] .table-scroll th:nth-child(4),
+  #page-clans .table-card[data-leaderboard-metric="minus"] .table-scroll td:nth-child(4),
+  #page-clans .table-card[data-leaderboard-metric="minus"] .table-scroll th:nth-child(5),
+  #page-clans .table-card[data-leaderboard-metric="minus"] .table-scroll td:nth-child(5) {
+    display:table-cell!important;width:15%!important;text-align:center!important;white-space:normal!important;
+  }
+  #page-clans .table-card[data-leaderboard-metric="minus"] .table-scroll th:nth-child(1),
+  #page-clans .table-card[data-leaderboard-metric="minus"] .table-scroll td:nth-child(1) {width:7%!important}
+  #page-clans .table-card[data-leaderboard-metric="minus"] .table-scroll th:nth-child(2),
+  #page-clans .table-card[data-leaderboard-metric="minus"] .table-scroll td:nth-child(2) {width:34%!important}
+  #page-clans .table-card[data-leaderboard-metric="minus"] .table-scroll th:nth-child(3),
+  #page-clans .table-card[data-leaderboard-metric="minus"] .table-scroll td:nth-child(3) {width:29%!important}
+  #page-clans .table-card[data-leaderboard-metric="minus"] .table-scroll td:nth-child(2) .clan-badge {
+    width:22px!important;height:22px!important;object-fit:contain;vertical-align:middle;
+  }
+  #page-clans .table-card[data-leaderboard-metric="minus"] .table-scroll td:nth-child(2) b {font-size:8px!important}
+  #page-clans .table-card[data-leaderboard-metric="minus"] .table-scroll td:nth-child(2) small {font-size:6px!important;color:#8ea3bc}
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll td::before {display:none!important;content:none!important}
+}
