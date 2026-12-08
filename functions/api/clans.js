@@ -104,8 +104,15 @@ export async function onRequest({ request, env }) {
             p_first_window:firstWindow
           })
         });
-        const cacheUrl=base+"/cod_daily_clan_totals_cache?select=daily_donated,daily_received,calculated_at&clan_tag=eq."+encodeURIComponent(clan.tag)+"&window_start=eq."+encodeURIComponent(baselineAt.toISOString())+"&limit=1";
-        const readCache=async()=>{const cacheRes=await fetch(cacheUrl,{headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,Accept:"application/json"}});if(!cacheRes.ok)return null;const rows=await cacheRes.json();return rows[0]||null;};
+        const cacheHeaders={apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,Accept:"application/json"};
+        // First prefer this reset-window's verified cache. If no fresh complete
+        // total exists yet, fall back to the most recently verified value for
+        // this clan instead of replacing a previously displayed number with —.
+        const cacheUrl=base+"/cod_daily_clan_totals_cache?select=daily_donated,daily_received,calculated_at,window_start&clan_tag=eq."+encodeURIComponent(clan.tag)+"&window_start=eq."+encodeURIComponent(baselineAt.toISOString())+"&limit=1";
+        const latestCacheUrl=base+"/cod_daily_clan_totals_cache?select=daily_donated,daily_received,calculated_at,window_start&clan_tag=eq."+encodeURIComponent(clan.tag)+"&order=calculated_at.desc&limit=1";
+        const readRows=async url=>{const cacheRes=await fetch(url,{headers:cacheHeaders});if(!cacheRes.ok)return null;const rows=await cacheRes.json();return rows[0]||null;};
+        const readCache=async()=>await readRows(cacheUrl);
+        const readLatestCache=async()=>await readRows(latestCacheUrl);
         if (rpcRes.ok) {
           const result=await rpcRes.json();
           const total=Array.isArray(result)?result[0]:result;
@@ -119,8 +126,18 @@ export async function onRequest({ request, env }) {
             return {tag:clan.tag,donated:Number(total.daily_donated),received:Number(total.daily_received),complete:true,stale:false};
           }
         }
-        const cached=await readCache();
-        if(cached)return {tag:clan.tag,donated:Number(cached.daily_donated),received:Number(cached.daily_received),complete:true,stale:true};
+        const cached=await readCache() || await readLatestCache();
+        if(cached && Number.isFinite(Number(cached.daily_donated)) && Number.isFinite(Number(cached.daily_received))) {
+          return {
+            tag:clan.tag,
+            donated:Number(cached.daily_donated),
+            received:Number(cached.daily_received),
+            complete:true,
+            stale:true,
+            cached_window_start:cached.window_start||null,
+            cached_at:cached.calculated_at||null
+          };
+        }
         return {tag:clan.tag,complete:false};
       }));
       for (const total of totals) {
