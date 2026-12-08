@@ -16,8 +16,11 @@ export async function onRequest({request,env,next}) {
   const url = new URL(request.url);
   const path = url.pathname;
 
+  // Public crawler files must bypass site-access middleware and be served as their original file types.
+  if (path === "/sitemap.xml" || path === "/robots.txt") return next();
+
   // The private admin page and its static assets must remain reachable while locked.
-  if (path === ADMIN_PATH || STATIC_EXT.test(path) || path === "/favicon.ico" || path === "/robots.txt") return next();
+  if (path === ADMIN_PATH || STATIC_EXT.test(path) || path === "/favicon.ico") return next();
 
   // Keep the login endpoint reachable so the administrator can authenticate.
   if (path === "/api/admin-auth") return next();
