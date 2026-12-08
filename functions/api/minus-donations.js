@@ -16,20 +16,17 @@ export async function onRequest({request,env}){
     const res=await fetch(base+"/cod_departed_members?select=player_tag,player_name,exp_level,donations_at_leave,received_at_leave,left_at&clan_tag=eq."+encodeURIComponent(tag)+"&order=left_at.desc&limit=10000",{headers});
     if(!res.ok)return json({ok:false,error:"Could not load Minus Donation history"},502);
     const rows=await res.json();
-    // Keep one latest leave record per player; legacy syncs may have inserted duplicates.
-    const latestByPlayer=new Map();
+    // Sum distinct leave sessions for each player. Rejoining starts a fresh active session.
+    const byPlayer=new Map();
     for(const p of rows){
-      const playerTag=clean(p.player_tag),old=latestByPlayer.get(playerTag);
+      const playerTag=clean(p.player_tag);
       if(!playerTag||!(Number(p.donations_at_leave)>0))continue;
-      if(!old||new Date(p.left_at)>new Date(old.left_at))latestByPlayer.set(playerTag,p);
+      const current=byPlayer.get(playerTag)||{player_tag:p.player_tag,player_name:p.player_name,exp_level:Number(p.exp_level)||0,minus_donated:0,left_at:p.left_at};
+      current.minus_donated+=Math.max(0,Number(p.donations_at_leave)||0);
+      if(new Date(p.left_at)>new Date(current.left_at)){current.left_at=p.left_at;current.player_name=p.player_name;current.exp_level=Number(p.exp_level)||current.exp_level;}
+      byPlayer.set(playerTag,current);
     }
-    const players=[...latestByPlayer.values()].map(p=>({
-      player_tag:p.player_tag,
-      player_name:p.player_name,
-      exp_level:Number(p.exp_level)||0,
-      minus_donated:Math.max(0,Number(p.donations_at_leave)||0),
-      left_at:p.left_at
-    }));
+    const players=[...byPlayer.values()];
     return json({
       ok:true,
       clan:{tag:clan.tag,name:clan.name},
