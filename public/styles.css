@@ -583,3 +583,50 @@
   #page-clans .table-scroll tbody td:nth-child(3){word-break:break-word}
   #page-clans .minus-d-btn{min-width:0!important;padding:5px 4px!important;font-size:9px!important;white-space:nowrap}
 }
+
+
+/* Final mobile table fit: no sideways scrolling; Minus Donation opens its own modal. */
+@media(max-width:760px){
+  #page-clans .table-scroll{width:100%;max-width:100%;overflow-x:hidden!important;overflow-y:visible!important}
+  #page-clans .table-scroll table{width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important}
+  #page-clans .table-scroll thead{display:table-header-group!important}
+  #page-clans .table-scroll tbody{display:table-row-group!important}
+  #page-clans .table-scroll thead tr,#page-clans .table-scroll tbody tr.clan-row{display:table-row!important}
+  #page-clans .table-scroll th,#page-clans .table-scroll td{box-sizing:border-box!important;min-width:0!important}
+  #page-clans .table-scroll th{padding:8px 2px!important;font-size:7px!important;line-height:1.2!important;letter-spacing:0!important}
+  #page-clans .table-scroll td{padding:9px 2px!important;font-size:8px!important;line-height:1.25!important;overflow-wrap:anywhere!important}
+  #page-clans .table-scroll td::before{display:none!important;content:none!important}
+  /* Keep only the key four leaderboard fields plus the Minus button visible. */
+  #page-clans .table-scroll th:nth-child(4),#page-clans .table-scroll td:nth-child(4),
+  #page-clans .table-scroll th:nth-child(5),#page-clans .table-scroll td:nth-child(5),
+  #page-clans .table-scroll th:nth-child(7),#page-clans .table-scroll td:nth-child(7){display:none!important}
+  #page-clans .table-scroll th:nth-child(1),#page-clans .table-scroll td:nth-child(1){width:7%!important;text-align:center!important}
+  #page-clans .table-scroll th:nth-child(2),#page-clans .table-scroll td:nth-child(2){width:34%!important;text-align:left!important}
+  #page-clans .table-scroll th:nth-child(3),#page-clans .table-scroll td:nth-child(3){width:21%!important;text-align:center!important}
+  #page-clans .table-scroll th:nth-child(6),#page-clans .table-scroll td:nth-child(6){width:20%!important;text-align:right!important}
+  #page-clans .table-scroll th:nth-child(8),#page-clans .table-scroll td:nth-child(8){width:18%!important;text-align:center!important}
+  #page-clans .table-scroll td:nth-child(2) .mobile-clan-name{gap:4px;min-width:0}
+  #page-clans .table-scroll td:nth-child(2) .clan-badge{width:24px!important;height:24px!important;flex:0 0 24px!important}
+  #page-clans .table-scroll td:nth-child(2) .mobile-clan-name>span{min-width:0;overflow:hidden}
+  #page-clans .table-scroll td:nth-child(2) b{font-size:8px!important;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #page-clans .table-scroll td:nth-child(2) small{font-size:6px!important;white-space:nowrap}
+  #page-clans .minus-d-btn{width:100%!important;min-width:0!important;padding:5px 1px!important;font-size:8px!important;white-space:nowrap}
+}
+/* Dedicated Minus Donation dialog, separate from Clan Details. */
+#minusDonationModal{z-index:9999!important;position:fixed!important;inset:0!important;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,7,15,.82)!important;backdrop-filter:blur(7px)}
+#minusDonationModal[hidden]{display:none!important}
+#minusDonationModal .minus-modal{display:block;width:min(620px,100%);max-height:82vh;overflow:hidden;padding:18px;border:1px solid #347aa0;border-radius:18px;background:#0d1a2a;box-shadow:0 22px 70px rgba(0,0,0,.65)}
+#minusDonationModal .modal-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:13px;border-bottom:1px solid #29445c}
+#minusDonationModal .modal-heading h2{margin:5px 0 7px;color:#eef8ff}
+#minusDonationModal .modal-heading p{color:#9bb4ca;line-height:1.5}
+#minusDonationModal .table-scroll{max-height:55vh;overflow:auto}
+#minusDonationModal table{width:100%;min-width:0!important;table-layout:fixed;border-collapse:collapse}
+#minusDonationModal th,#minusDonationModal td{padding:11px 5px;border-bottom:1px solid #29435a;font-size:10px;overflow-wrap:anywhere}
+#minusDonationModal th{color:#7fd6ff;font-size:8px;letter-spacing:.06em}
+#minusDonationModal .minus-value{color:#ff9bad;font-weight:800;font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+ #minusDonationModal{padding:12px}
+ #minusDonationModal .minus-modal{width:100%;max-height:78vh;padding:13px;border-radius:16px}
+ #minusDonationModal th,#minusDonationModal td{padding:9px 3px;font-size:9px}
+ #minusDonationModal th{font-size:7px}
+}
