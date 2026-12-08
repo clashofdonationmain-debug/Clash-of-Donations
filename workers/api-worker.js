@@ -28,7 +28,8 @@ export default {
         let result = null;
         try { result = JSON.parse(body); } catch {}
         if (!response.ok || result?.ok !== true) {
-          console.error("COD live sync did not fully succeed:", response.status, body.slice(0, 1000));
+          const failed = Array.isArray(result?.results) ? result.results.filter(item => item.ok !== true).map(item => ({ tag:item.tag, error:item.error, http_status:item.http_status })) : [];
+          console.error("COD live sync did not fully succeed:", JSON.stringify({ http_status:response.status, checked:result?.checked, saved:result?.saved, failed, error:result?.error }));
           return;
         }
         console.log("COD live sync completed:", JSON.stringify({
