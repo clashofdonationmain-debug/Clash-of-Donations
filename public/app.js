@@ -184,3 +184,35 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
  renderClans=function(){if(metric==='minus'){renderMinus();return}originalRender();decorateMetric()};
  select(switcher.value||metric);
 })();
+
+(()=>{
+ const title=document.getElementById("seasonClockTitle");
+ const note=document.getElementById("seasonClockNote");
+ const count=document.getElementById("seasonClockCount");
+ if(!title||!note||!count)return;
+ let endAt=null,seasonKey="COD";
+ const pad=n=>String(n).padStart(2,"0");
+ function tick(){
+  if(!endAt){count.innerHTML="";title.textContent="New COD season is live";note.textContent="Admin: set the next season end time to activate the countdown.";return;}
+  const remaining=endAt-Date.now();
+  if(remaining<=0){count.innerHTML="";title.textContent="Season completed · New season started";note.textContent="The next season is collecting data. Admin can now set its end time.";endAt=null;return;}
+  const total=Math.floor(remaining/1000),days=Math.floor(total/86400),hours=Math.floor(total%86400/3600),minutes=Math.floor(total%3600/60),seconds=total%60;
+  title.textContent=seasonKey+" · Time remaining";
+  count.innerHTML='<div class="season-clock-unit"><b>'+days+'</b><small>DAYS</small></div><div class="season-clock-unit"><b>'+pad(hours)+'</b><small>HOURS</small></div><div class="season-clock-unit"><b>'+pad(minutes)+'</b><small>MIN</small></div><div class="season-clock-unit"><b>'+pad(seconds)+'</b><small>SEC</small></div>';
+  note.textContent="Season ends "+new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"}).format(endAt)+" IST · Live 24/7";
+ }
+ async function refresh(){
+  try{
+   const r=await fetch("/api/season-clock",{cache:"no-store"});
+   const d=await r.json();
+   if(!r.ok||!d.ok)throw Error(d.error||"Unavailable");
+   seasonKey=d.season_key||"COD";
+   endAt=d.season_end_at?new Date(d.season_end_at).getTime():null;
+   if(endAt!==null&&!Number.isFinite(endAt))endAt=null;
+   tick();
+  }catch{title.textContent="COD Season";note.textContent="Season timer temporarily unavailable.";count.innerHTML="";}
+ }
+ refresh();
+ setInterval(tick,1000);
+ setInterval(refresh,60000);
+})();
