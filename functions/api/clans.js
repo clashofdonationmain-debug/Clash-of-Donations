@@ -35,15 +35,9 @@ export async function onRequest({ request, env }) {
       if (!departedRes.ok) return Response.json({ clans: [], configured: true, error: "Could not load departed player records." }, { status: 502, headers });
       departedRows = await departedRes.json();
     }
-    const latestDeparted = new Map();
+    const minusByClan = new Map();
     for (const player of departedRows) {
       if (!(Number(player.donations_at_leave) > 0)) continue;
-      const key = String(player.clan_tag) + "|" + String(player.player_tag).toUpperCase();
-      const old = latestDeparted.get(key);
-      if (!old || new Date(player.left_at) > new Date(old.left_at)) latestDeparted.set(key, player);
-    }
-    const minusByClan = new Map();
-    for (const player of latestDeparted.values()) {
       const tag = player.clan_tag;
       const totals = minusByClan.get(tag) || { donated: 0, players: [] };
       totals.donated += Math.max(0, Number(player.donations_at_leave) || 0);
