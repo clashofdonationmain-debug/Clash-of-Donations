@@ -289,7 +289,14 @@ export async function onRequest({ request, env }) {
             return;
           }
         }
-        await recordResult({tag,ok:playerSnapshotSaved,donated,received,member_count:members.length,player_snapshots_saved:playerSnapshotSaved?snapshotRows.length:0,current_members_saved:playerRows.length,departed_members_saved:departed.length,snapshot_rows_skipped:playerRows.length-snapshotRows.length});
+        // Retain detailed player/clan snapshots for the latest 90 days only.
+        const retentionCutoff=new Date(Date.now()-90*24*60*60*1000).toISOString();
+        const [playerCleanup,clanCleanup]=await Promise.all([
+          fetch(base+"/player_snapshots?clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=lt."+encodeURIComponent(retentionCutoff),{method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}}),
+          fetch(base+"/clan_snapshots?clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=lt."+encodeURIComponent(retentionCutoff),{method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}})
+        ]);
+        const retentionCleanupOk=playerCleanup.ok&&clanCleanup.ok;
+        await recordResult({tag,ok:playerSnapshotSaved,donated,received,member_count:members.length,player_snapshots_saved:playerSnapshotSaved?snapshotRows.length:0,current_members_saved:playerRows.length,departed_members_saved:departed.length,snapshot_rows_skipped:playerRows.length-snapshotRows.length,retention_cleanup_ok:retentionCleanupOk});
       } catch (error) {
         await recordResult({tag,ok:false,error:String(error?.message||"Fetch failed").slice(0,180),detail:String(error?.stack||"").slice(0,1200)});
       }
