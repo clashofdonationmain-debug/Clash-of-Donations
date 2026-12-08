@@ -1,5 +1,5 @@
 // Verified clan detail endpoint. Donation deltas use stored cumulative player snapshots only.
-const json=(body,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"no-store","Content-Type":"application/json"}});
+const json=(body,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"public, max-age=5, s-maxage=15, stale-while-revalidate=30","Content-Type":"application/json"}});
 const clean=v=>String(v||"").trim().toUpperCase();
 const parts=d=>{const out={};for(const p of new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(d))if(p.type!=="literal")out[p.type]=Number(p.value);return out;};
 const localTime=(p,h,m)=>new Date(Date.UTC(p.year,p.month-1,p.day,h,m)-330*60000);
