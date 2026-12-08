@@ -47,10 +47,55 @@ export async function onRequest({ request, env }) {
     const listRes = await fetch(base + "/clans?select=tag,tracking_started_at&approved=eq.true&removed_at=is.null&tracking_started_at=not.is.null&order=tag.asc", { headers:dbHeaders });
     if (!listRes.ok) return json({ok:false,error:"Could not load approved clans from Supabase."},502);
     const approved = await listRes.json();
-    // Keep each Pages Function invocation safely below Cloudflare Free's
-    // 50 external-subrequest limit. The scheduled Worker calls each batch.
+    // Backward-compatible orchestrator: the already-deployed Cron Worker calls
+    // this endpoint without a batch parameter. Fan out into small independent
+    // Pages Function invocations so each stays below the Free subrequest cap.
+    const requestUrl = new URL(request.url);
     const batchSize = 2;
-    const requestedBatch = Number(new URL(request.url).searchParams.get("batch") || 0);
+    const batchParam = requestUrl.searchParams.get("batch");
+    if (batchParam === null) {
+      const batchCount = Math.ceil(approved.length / batchSize);
+      const combined = { checked:0, saved:0, results:[] };
+      for (let batch=0; batch<batchCount; batch++) {
+        const childUrl = new URL(request.url);
+        childUrl.searchParams.set("batch", String(batch));
+        const child = await fetch(childUrl.toString(), {
+          method:"POST",
+          headers:{
+            Authorization:supplied,
+            Accept:"application/json"
+          }
+        });
+        const body = await child.text();
+        let payload = null;
+        try { payload = JSON.parse(body); } catch {}
+        if (!child.ok || !payload || !Array.isArray(payload.results)) {
+          return json({
+            ok:false,
+            error:"A COD sync batch invocation failed.",
+            batch,
+            http_status:child.status,
+            detail:body.slice(0,500),
+            checked:combined.checked,
+            saved:combined.saved,
+            results:combined.results
+          },502);
+        }
+        combined.checked += Number(payload.checked)||0;
+        combined.saved += Number(payload.saved)||0;
+        combined.results.push(...payload.results);
+      }
+      return json({
+        ok:combined.results.every(item=>item.ok===true),
+        checked:combined.checked,
+        total:approved.length,
+        saved:combined.saved,
+        batches:batchCount,
+        results:combined.results,
+        completed_at:new Date().toISOString()
+      });
+    }
+    const requestedBatch = Number(batchParam);
     const batchIndex = Number.isInteger(requestedBatch) && requestedBatch >= 0 ? requestedBatch : 0;
     const selected = approved.slice(batchIndex * batchSize, (batchIndex + 1) * batchSize);
     const results = [];
