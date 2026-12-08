@@ -16,12 +16,18 @@ export async function onRequest({request,env}){
     const res=await fetch(base+"/cod_departed_members?select=player_tag,player_name,exp_level,donations_at_leave,received_at_leave,left_at&clan_tag=eq."+encodeURIComponent(tag)+"&order=left_at.desc&limit=10000",{headers});
     if(!res.ok)return json({ok:false,error:"Could not load Minus Donation history"},502);
     const rows=await res.json();
-    const players=rows.map(p=>({
+    // Keep one latest leave record per player; legacy syncs may have inserted duplicates.
+    const latestByPlayer=new Map();
+    for(const p of rows){
+      const playerTag=clean(p.player_tag),old=latestByPlayer.get(playerTag);
+      if(!playerTag||!(Number(p.donations_at_leave)>0))continue;
+      if(!old||new Date(p.left_at)>new Date(old.left_at))latestByPlayer.set(playerTag,p);
+    }
+    const players=[...latestByPlayer.values()].map(p=>({
       player_tag:p.player_tag,
       player_name:p.player_name,
       exp_level:Number(p.exp_level)||0,
       minus_donated:Math.max(0,Number(p.donations_at_leave)||0),
-      minus_received:Math.max(0,Number(p.received_at_leave)||0),
       left_at:p.left_at
     }));
     return json({
@@ -29,7 +35,6 @@ export async function onRequest({request,env}){
       clan:{tag:clan.tag,name:clan.name},
       players,
       minus_donated:players.reduce((n,p)=>n+p.minus_donated,0),
-      minus_received:players.reduce((n,p)=>n+p.minus_received,0),
       player_count:players.length
     });
   }catch{return json({ok:false,error:"Minus Donation service could not reach database"},502);}
