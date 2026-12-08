@@ -1222,3 +1222,23 @@ body.minus-modal-open { overflow: hidden !important; }
   #page-clan-details .detail-player-table td:nth-child(9){color:#e0edfa}
   #page-clan-details .detail-player-table tbody tr:after{display:none}
 }
+
+/* Final grid balance: full-width player identity, three equal metric columns */
+@media(max-width:760px){
+ #page-clan-details .detail-player-table tbody tr{
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  grid-template-areas:"rank level player player player player"
+   "hourlyDon hourlyDon hourlyRec hourlyRec dailyDon dailyDon"
+   "dailyRec dailyRec totalDon totalDon totalRec totalRec";
+  gap:8px 6px;
+ }
+ #page-clan-details .detail-player-table td:nth-child(1){grid-area:rank}
+ #page-clan-details .detail-player-table td:nth-child(2){grid-area:level}
+ #page-clan-details .detail-player-table td:nth-child(3){grid-area:player}
+ #page-clan-details .detail-player-table td:nth-child(4){grid-area:hourlyDon}
+ #page-clan-details .detail-player-table td:nth-child(5){grid-area:hourlyRec}
+ #page-clan-details .detail-player-table td:nth-child(6){grid-area:dailyDon}
+ #page-clan-details .detail-player-table td:nth-child(7){grid-area:dailyRec}
+ #page-clan-details .detail-player-table td:nth-child(8){grid-area:totalDon}
+ #page-clan-details .detail-player-table td:nth-child(9){grid-area:totalRec}
+}
