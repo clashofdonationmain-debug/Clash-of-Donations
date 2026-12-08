@@ -127,19 +127,27 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
   const totals=await Promise.all(source.map(async c=>{try{const d=await getMinus(c.tag);return {clan:c,total:Number(d.minus_donated)||0,ok:true}}catch{return {clan:c,total:null,ok:false}}}));
   if(token!==minusRenderToken||metric!=='minus')return;
   totals.sort((a,b)=>{if(a.total===null)return b.total===null?0:1;if(b.total===null)return -1;return b.total-a.total});
-  clanRows.innerHTML=totals.map((item,i)=>'<tr class="cod-minus-row" data-minus-clan="'+esc(item.clan.tag)+'" tabindex="0" role="button" aria-label="Open Minus Details for '+esc(item.clan.name)+'"><td><b>'+(i+1)+'</b></td><td>'+(item.clan.badge_url?'<img class="clan-badge" src="'+esc(item.clan.badge_url)+'" alt="">':'')+'<b>'+esc(item.clan.name)+'</b><br><small>'+esc(item.clan.tag)+'</small></td><td>'+esc(item.clan.leader||'—')+'</td><td class="cod-minus-value">'+(item.ok?'− '+safeNum(item.total):'—')+'</td></tr>').join('');
+  head.innerHTML='<th>RANK</th><th>CLAN DETAILS</th><th>LEADER NAME</th><th>DETAILS · MINUS DONATION</th>';
+  clanRows.innerHTML=totals.map((item,i)=>'<tr class="cod-minus-row" data-minus-clan="'+esc(item.clan.tag)+'" tabindex="0" role="button" aria-label="Open Minus Details for '+esc(item.clan.name)+'"><td><b>'+(i+1)+'</b></td><td>'+(item.clan.badge_url?'<img class="clan-badge" src="'+esc(item.clan.badge_url)+'" alt="">':'')+'<b>'+esc(item.clan.name)+'</b><br><small>'+esc(item.clan.tag)+'</small></td><td>'+esc(item.clan.leader||'—')+'</td><td class="cod-selected-detail"><small class="cod-detail-label">Minus Donation</small><b class="cod-detail-value">'+(item.ok?'− '+safeNum(item.total):'—')+'</b></td></tr>').join('');
   document.getElementById('clanStatus').textContent='Minus Donation mode · ranked by verified total minus donated · '+source.length+' clans';
  }
  function decorateMetric(){
-  if(metric==='minus')return;
+  if(metric==='minus'){
+   head.innerHTML='<th>RANK</th><th>CLAN DETAILS</th><th>LEADER NAME</th><th>DETAILS · MINUS DONATION</th>';
+   return;
+  }
   const label=labels[metric]||'Selected Metric';
+  const valueIndex={daily_donated:3,daily_received:4,donated:5,received:6}[metric];
+  head.innerHTML='<th>RANK</th><th>CLAN DETAILS</th><th>LEADER NAME</th><th>DETAILS · '+label.toUpperCase()+'</th>';
   clanRows.querySelectorAll('tr[data-clan-tag]').forEach(row=>{
-   const clan=clans.find(c=>String(c.tag||'').toUpperCase()===String(row.dataset.clanTag||'').toUpperCase());
-   const cell=row.children[2];if(!cell||!clan)return;
-   cell.querySelector('.cod-leader-metric')?.remove();
-   const note=document.createElement('small');note.className='cod-leader-metric';
-   note.textContent=label+' · '+safeNum(clan[metric]);
-   cell.appendChild(note);
+   const cells=[...row.children];if(cells.length<7)return;
+   const value=cells[valueIndex]?.textContent?.trim()||'—';
+   row.innerHTML='';
+   row.append(cells[0],cells[1],cells[2]);
+   const detail=document.createElement('td');detail.className='cod-selected-detail';
+   const caption=document.createElement('small');caption.className='cod-detail-label';caption.textContent=label;
+   const amount=document.createElement('b');amount.className='cod-detail-value';amount.textContent=value;
+   detail.append(caption,amount);row.append(detail);
   });
  }
  function select(next){
