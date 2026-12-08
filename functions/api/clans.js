@@ -51,7 +51,6 @@ export async function onRequest({ request, env }) {
       snapshots.sort((a,b) => String(b.captured_at).localeCompare(String(a.captured_at)));
       const latest = snapshots[0] || {};
       const minus = minusByClan.get(row.tag) || { donated: 0, received: 0, players: [] };
-      const activeTotals = activeByClan.get(row.tag);
       return {
         tag: row.tag,
         badge_url: row.badge_url || null,
