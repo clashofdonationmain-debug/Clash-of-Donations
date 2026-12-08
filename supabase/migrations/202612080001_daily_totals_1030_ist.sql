@@ -17,7 +17,7 @@ RETURNS TABLE(
 )
 LANGUAGE sql
 STABLE
-SECURITY DEFINER
+SECURITY INVOKER
 SET search_path TO 'public'
 AS $function$
 WITH current_clan AS (
@@ -98,3 +98,6 @@ SELECT
   t.matched_count
 FROM totals t;
 $function$;
+
+REVOKE ALL ON FUNCTION public.cod_daily_clan_totals(text,timestamptz,timestamptz,timestamptz,boolean) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.cod_daily_clan_totals(text,timestamptz,timestamptz,timestamptz,boolean) TO service_role;
