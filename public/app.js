@@ -172,4 +172,5 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
  clanRows.addEventListener('keydown',e=>{if(metric!=='minus'||!['Enter',' '].includes(e.key))return;const row=e.target.closest('tr[data-minus-clan]');if(row){e.preventDefault();openDetails(row.dataset.minusClan)}},true);
  const originalRender=renderClans;
  renderClans=function(){if(metric==='minus'){renderMinus();return}originalRender();decorateMetric()};
+ decorateMetric();
 })();

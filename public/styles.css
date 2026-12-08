@@ -1069,3 +1069,8 @@ body.minus-modal-open { overflow: hidden !important; }
   #page-clans .table-card[data-leaderboard-metric="minus"] .table-scroll td:nth-child(2) small {font-size:6px!important;color:#8ea3bc}
   #page-clans .table-card[data-leaderboard-metric] .table-scroll td::before {display:none!important;content:none!important}
 }
+
+
+/* Selected leaderboard metric shown directly beneath the clan leader. */
+#page-clans .cod-leader-metric{display:block;margin-top:3px;color:#8fdcff;font-size:10px;line-height:1.25;font-weight:700;white-space:normal}
+@media(max-width:760px){#page-clans .cod-leader-metric{font-size:7px;margin-top:2px;line-height:1.2}}
