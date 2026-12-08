@@ -30,7 +30,7 @@ export async function onRequest({ request, env }) {
       const rows=records.filter(x=>x.season_key===season).sort((a,b)=>b.donated-a.donated);
       rows.forEach((x,i)=>{x.rank=x.clan_rank||i+1;});
     }
-    return Response.json({ok:true,seasons,records,period_label:"COD monthly tracking period",updated_at:updatedAt},{headers});
+    return Response.json({ok:true,seasons,records,period_label:"Admin-controlled COD season period",updated_at:updatedAt},{headers});
   } catch {
     return Response.json({ok:false,error:"History service could not reach Supabase."},{status:502,headers});
   }
