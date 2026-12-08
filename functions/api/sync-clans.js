@@ -81,12 +81,15 @@ export async function onRequest({ request, env }) {
           last_seen_at: new Date().toISOString()
         }));
         // Maintain a current roster and preserve the final counters of players who leave.
-        const currentRes = await fetch(base+"/cod_current_members?select=player_tag,player_name,exp_level,town_hall_level,donations,donations_received&clan_tag=eq."+encodeURIComponent(tag)+"&limit=100", {headers:dbHeaders});
+        const currentRes = await fetch(base+"/cod_current_members?select=player_tag,player_name,exp_level,town_hall_level,donations,donations_received,joined_at&clan_tag=eq."+encodeURIComponent(tag)+"&limit=100", {headers:dbHeaders});
         if (!currentRes.ok) {
           results.push({tag,ok:false,error:"Could not read the previous member roster; roster history was not changed."});
           return;
         }
         const previousMembers = await currentRes.json();
+        const previousByTag = new Map(previousMembers.map(m=>[cleanTag(m.player_tag),m]));
+        const joinedAt = new Date().toISOString();
+        for (const member of playerRows) member.joined_at = previousByTag.get(member.player_tag)?.joined_at || joinedAt;
         const presentTags = new Set(playerRows.map(m=>m.player_tag));
         const departed = previousMembers.filter(m=>!presentTags.has(cleanTag(m.player_tag))).map(m=>({
           clan_tag:tag, player_tag:cleanTag(m.player_tag), player_name:String(m.player_name||""),
