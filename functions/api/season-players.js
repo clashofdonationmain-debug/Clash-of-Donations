@@ -4,7 +4,7 @@ export async function onRequest({ request, env }) {
   if (request.method !== "GET") return Response.json({ok:false,error:"Method not allowed"},{status:405,headers});
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return Response.json({ok:false,error:"Player history service is not configured"},{status:503,headers});
   const url=new URL(request.url);
-  const season=String(url.searchParams.get("season")||"");
+  const season=String(url.searchParams.get("season")||"").trim().replace(/^COD[-_]/i,"");
   const clanTag=String(url.searchParams.get("clan_tag")||"").toUpperCase();
   if(!/^\d{4}-\d{2}$/.test(season)||!/^#[A-Z0-9]+$/.test(clanTag)) return Response.json({ok:false,error:"A valid COD month and clan tag are required."},{status:400,headers});
   const [year,month]=season.split("-").map(Number);
