@@ -1056,3 +1056,71 @@ body.minus-modal-open { overflow: hidden !important; }
 .season-bar .cod-season-picker{flex:1;max-width:230px}
 .season-select-row .cod-season-picker{flex:1}
 @media(max-width:620px){.season-bar .cod-season-picker{max-width:none;min-width:0}.season-bar{flex-wrap:wrap}.season-bar .cod-season-picker{order:3;flex-basis:100%}.season-bar #showSeason{flex:1}.season-select-row{flex-wrap:wrap}.season-select-row .cod-season-picker{flex-basis:100%}}
+
+/* Clan details: compact premium player cards for mobile */
+@media(max-width:760px){
+  #page-clan-details .table-card:has(.detail-player-table){padding:8px;margin-bottom:12px}
+  #page-clan-details .table-card:has(.detail-player-table) .table-title{padding:10px 11px 8px}
+  #page-clan-details .table-card:has(.detail-player-table) .table-title h2{font-size:16px}
+  #page-clan-details .table-card:has(.detail-player-table) .table-title p{font-size:9px;line-height:1.45}
+  #page-clan-details .player-rank-tabs{padding:8px 2px 7px;gap:6px}
+  #page-clan-details .player-rank-tab{min-height:34px;border-radius:9px;font-size:10px}
+  #page-clan-details .table-scroll{overflow:visible}
+  #page-clan-details .detail-player-table{display:block;width:100%;min-width:0;table-layout:auto}
+  #page-clan-details .detail-player-table thead{display:none}
+  #page-clan-details .detail-player-table tbody{display:flex;flex-direction:column;gap:8px;padding:2px}
+  #page-clan-details .detail-player-table tbody tr{
+    display:grid;
+    grid-template-columns:34px 48px minmax(0,1fr);
+    grid-template-areas:"rank level player" "hourlyDon hourlyRec dailyDon" "dailyRec totalDon totalRec";
+    gap:8px 7px;
+    align-items:center;
+    padding:10px 10px 11px;
+    border:1px solid #294b68;
+    border-left:3px solid #19a9f3;
+    border-radius:12px;
+    background:linear-gradient(145deg,#14263a 0%,#0d1928 100%);
+    box-shadow:0 5px 14px #0003,inset 0 1px #ffffff08;
+  }
+  #page-clan-details .detail-player-table td{
+    display:block;min-width:0;padding:2px 1px;border:0;
+    white-space:normal;overflow-wrap:anywhere;font-size:11px;line-height:1.25;
+  }
+  #page-clan-details .detail-player-table td:before{
+    content:attr(data-label);display:block;margin-bottom:4px;
+    color:#7fabc9;font-size:6.5px;letter-spacing:.1em;font-weight:850;line-height:1.2;
+  }
+  #page-clan-details .detail-player-table td:nth-child(1){grid-area:rank}
+  #page-clan-details .detail-player-table td:nth-child(2){grid-area:level;text-align:center}
+  #page-clan-details .detail-player-table td:nth-child(2):before{text-align:center}
+  #page-clan-details .detail-player-table td:nth-child(2) .xp-level-badge{
+    width:39px;height:39px;font-size:10px;margin:auto;
+  }
+  #page-clan-details .detail-player-table td:nth-child(3){grid-area:player;min-width:0}
+  #page-clan-details .detail-player-table td:nth-child(3) b{
+    display:block;font-size:12px;line-height:1.2;color:#e8f5ff;
+    overflow-wrap:anywhere;
+  }
+  #page-clan-details .detail-player-table td:nth-child(3) small{
+    display:block;margin-top:4px;color:#8ea9c2;font-size:8px;
+  }
+  #page-clan-details .detail-player-table td:nth-child(4){grid-area:hourlyDon}
+  #page-clan-details .detail-player-table td:nth-child(5){grid-area:hourlyRec}
+  #page-clan-details .detail-player-table td:nth-child(6){grid-area:dailyDon}
+  #page-clan-details .detail-player-table td:nth-child(7){grid-area:dailyRec}
+  #page-clan-details .detail-player-table td:nth-child(8){grid-area:totalDon}
+  #page-clan-details .detail-player-table td:nth-child(9){grid-area:totalRec}
+  #page-clan-details .detail-player-table td:nth-child(n+4){
+    padding:7px 6px;border:1px solid #203c55;border-radius:8px;
+    background:#091725;color:#dceeff;font-size:10px;font-weight:750;
+  }
+  #page-clan-details .detail-player-table td:nth-child(n+4):before{
+    font-size:6px;letter-spacing:.06em;color:#80b6d8;
+  }
+  #page-clan-details .detail-player-table td:nth-child(4),
+  #page-clan-details .detail-player-table td:nth-child(6),
+  #page-clan-details .detail-player-table td:nth-child(8){color:#79d5ff}
+  #page-clan-details .detail-player-table td:nth-child(5),
+  #page-clan-details .detail-player-table td:nth-child(7),
+  #page-clan-details .detail-player-table td:nth-child(9){color:#d8e8f8}
+}
