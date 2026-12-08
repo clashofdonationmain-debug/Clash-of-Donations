@@ -39,6 +39,18 @@ export async function onRequest({request,env}){
   const [currentRows,hourRows,dayRows,hourFirstRows,dayFirstRows]=await Promise.all([cur.json(),hr.json(),dr.json(),hf.json(),df.json()]);
   const afterTracking=rows=>rows.filter(r=>new Date(r.captured_at)>=p.trackingStart);
   const current=byPlayer(currentRows.filter(r=>activePlayerTags.has(clean(r.player_tag))&&new Date(r.captured_at)<=now));
+  // Rejoined/current members can appear in the live roster before their next player snapshot is stored.
+  // Keep them visible using the latest successful roster row; period deltas remain unknown until a baseline exists.
+  for(const member of activeMembers){
+   const playerTag=clean(member.player_tag);
+   if(!playerTag||current.has(playerTag))continue;
+   current.set(playerTag,{
+    clan_tag:tag,player_tag:playerTag,player_name:member.player_name,
+    exp_level:member.exp_level,donations:member.donations,
+    donations_received:member.donations_received,
+    captured_at:member.last_seen_at
+   });
+  }
   const hourBase=byPlayer(afterTracking(hourRows)),dayBase=byPlayer(afterTracking(dayRows)),hourFirst=firstByPlayer(afterTracking(hourFirstRows)),dayFirst=firstByPlayer(afterTracking(dayFirstRows));
   const change=(a,b,field,periodStart,isFirstAfterStart=false)=>{if(!a||!b)return null;const at=new Date(a.captured_at),bt=new Date(b.captured_at),start=new Date(periodStart);if(!Number.isFinite(+at)||!Number.isFinite(+bt)||!Number.isFinite(+start)||now-at>15*60000||at<=bt)return null;if(isFirstAfterStart){if(bt<start||bt-start>15*60000)return null;}else if(bt>start||start-bt>15*60000)return null;const x=Number(a[field]),y=Number(b[field]);return Number.isFinite(x)&&Number.isFinite(y)&&x>=y?x-y:null;};
   const dailyBaseline=p.dailyFirst?p.trackingStart:p.daily;
