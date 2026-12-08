@@ -26,13 +26,8 @@ export async function onRequest({request,env}){
   if(!departedRes.ok)return json({ok:false,error:"Could not load departed player records"},502);
   const departedRows=await departedRes.json();
   // One latest leave event per player: rejoining restores active status without erasing the previous minus record.
-  const latestLeaveByPlayer=new Map();
-  for(const row of departedRows){
-   const playerTag=clean(row.player_tag),old=latestLeaveByPlayer.get(playerTag);
-   if(playerTag&&(!old||new Date(row.left_at)>new Date(old.left_at)))latestLeaveByPlayer.set(playerTag,row);
-  }
-  const minusDonated=[...latestLeaveByPlayer.values()].reduce((sum,r)=>sum+Math.max(0,Number(r.donations_at_leave)||0),0);
-  const minusReceived=[...latestLeaveByPlayer.values()].reduce((sum,r)=>sum+Math.max(0,Number(r.received_at_leave)||0),0);
+  const minusDonated=departedRows.reduce((sum,r)=>sum+Math.max(0,Number(r.donations_at_leave)||0),0);
+  const minusReceived=departedRows.reduce((sum,r)=>sum+Math.max(0,Number(r.received_at_leave)||0),0);
   const [cur,hr,dr,hf,df]=await Promise.all([
    get("/player_snapshots?select=clan_tag,player_tag,player_name,exp_level,donations,donations_received,captured_at&clan_tag=eq."+encodeURIComponent(tag)+"&order=captured_at.desc&limit=750"),
    get("/player_snapshots?select=player_tag,donations,donations_received,captured_at&clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=lte."+enc(p.hourly)+"&order=captured_at.desc&limit=750"),
