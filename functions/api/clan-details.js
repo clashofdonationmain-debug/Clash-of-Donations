@@ -17,20 +17,16 @@ export async function onRequest({request,env}){
   const cr=await get("/clans?select=tag,name,leader_name,leader_player_tag,description,badge_url,approved,removed_at,tracking_started_at,clan_snapshots(donated,received,member_count,captured_at)&clan_snapshots.order=captured_at.desc&clan_snapshots.limit=1&tag=eq."+encodeURIComponent(tag)+"&limit=1");
   if(!cr.ok)return json({ok:false,error:"Could not load clan profile"},502);
   const clan=(await cr.json())[0];if(!clan||!clan.approved||clan.removed_at)return json({ok:false,error:"This clan is not currently approved for tracking"},404);const p=periods(now,clan.tracking_started_at);const clanSnaps=Array.isArray(clan.clan_snapshots)?clan.clan_snapshots:[];clanSnaps.sort((a,b)=>new Date(b.captured_at)-new Date(a.captured_at));const clanLatest=clanSnaps[0]||{};
-  // Current roster rows are the last successfully synced roster. Do not discard them just
-  // because the next scheduled sync is delayed; they are the last-known-good fallback.
+  // Last successfully synced roster remains the fallback during a short upstream sync delay.
   const activeRes=await get("/cod_current_members?select=player_tag,donations,donations_received,player_name,exp_level,town_hall_level,last_seen_at&clan_tag=eq."+encodeURIComponent(tag)+"&order=last_seen_at.desc&limit=100");
   if(!activeRes.ok)return json({ok:false,error:"Could not load saved clan roster"},502);
   const activeMembers=await activeRes.json();
   const departedRes=await get("/cod_departed_members?select=player_tag,donations_at_leave,received_at_leave&clan_tag=eq."+encodeURIComponent(tag)+"&limit=10000");
   if(!departedRes.ok)return json({ok:false,error:"Could not load departed player records"},502);
-  const departedRows=await departedRes.json();
-  const departedTags=new Set(departedRows.map(r=>clean(r.player_tag)));
+  const departedRows=await departedRes.json(),departedTags=new Set(departedRows.map(r=>clean(r.player_tag)));
   const minusDonated=departedRows.reduce((sum,r)=>sum+Math.max(0,Number(r.donations_at_leave)||0),0);
   const minusReceived=departedRows.reduce((sum,r)=>sum+Math.max(0,Number(r.received_at_leave)||0),0);
   const [cur,hr,dr,hf,df]=await Promise.all([
-   // Fetch the latest known snapshot for each player, not only snapshots from this reset window.
-   // This keeps the Total tab and roster visible while a new API sync is temporarily unavailable.
    get("/player_snapshots?select=clan_tag,player_tag,player_name,exp_level,donations,donations_received,captured_at&clan_tag=eq."+encodeURIComponent(tag)+"&order=captured_at.desc&limit=750"),
    get("/player_snapshots?select=player_tag,donations,donations_received,captured_at&clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=lte."+enc(p.hourly)+"&order=captured_at.desc&limit=750"),
    get("/player_snapshots?select=player_tag,donations,donations_received,captured_at&clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=lte."+enc(p.daily)+"&order=captured_at.desc&limit=750"),
@@ -42,7 +38,7 @@ export async function onRequest({request,env}){
   const afterTracking=rows=>rows.filter(r=>new Date(r.captured_at)>=p.trackingStart);
   const current=byPlayer(currentRows.filter(r=>!departedTags.has(clean(r.player_tag))&&new Date(r.captured_at)<=now));
   const hourBase=byPlayer(afterTracking(hourRows)),dayBase=byPlayer(afterTracking(dayRows)),hourFirst=firstByPlayer(afterTracking(hourFirstRows)),dayFirst=firstByPlayer(afterTracking(dayFirstRows));
-  const change=(a,b,field,periodStart,isFirstAfterStart=false)=>{if(!a||!b)return null;const at=new Date(a.captured_at),bt=new Date(b.captured_at),start=new Date(periodStart);if(!Number.isFinite(+at)||!Number.isFinite(+bt)||!Number.isFinite(+start)||at<=bt)return null;if(isFirstAfterStart){if(bt<start||bt-start>15*60000)return null;}else if(bt>start||start-bt>15*60000)return null;const x=Number(a[field]),y=Number(b[field]);return Number.isFinite(x)&&Number.isFinite(y)&&x>=y?x-y:null;};
+  const change=(a,b,field,periodStart,isFirstAfterStart=false)=>{if(!a||!b)return null;const at=new Date(a.captured_at),bt=new Date(b.captured_at),start=new Date(periodStart);if(!Number.isFinite(+at)||!Number.isFinite(+bt)||!Number.isFinite(+start)||now-at>15*60000||at<=bt)return null;if(isFirstAfterStart){if(bt<start||bt-start>15*60000)return null;}else if(bt>start||start-bt>15*60000)return null;const x=Number(a[field]),y=Number(b[field]);return Number.isFinite(x)&&Number.isFinite(y)&&x>=y?x-y:null;};
   const dailyBaseline=p.dailyFirst?p.trackingStart:p.daily;
   const players=[...current.entries()].map(([playerTag,r])=>{const h=hourBase.get(playerTag)||hourFirst.get(playerTag),d=dayBase.get(playerTag)||dayFirst.get(playerTag);const hFirst=p.hourlyFirst||!hourBase.has(playerTag),dFirst=p.dailyFirst||!dayBase.has(playerTag);return {player_tag:playerTag,player_name:r.player_name,exp_level:Number(r.exp_level)||0,total_donated:Number(r.donations)||0,total_received:Number(r.donations_received)||0,hourly_donated:change(r,h,"donations",p.hourly,hFirst),hourly_received:change(r,h,"donations_received",p.hourly,hFirst),daily_donated:change(r,d,"donations",dailyBaseline,dFirst),daily_received:change(r,d,"donations_received",dailyBaseline,dFirst),captured_at:r.captured_at};}).sort((a,b)=>b.total_donated-a.total_donated);
   const updated=players.reduce((v,r)=>!v||new Date(r.captured_at)>new Date(v)?r.captured_at:v,null);
