@@ -1074,3 +1074,9 @@ body.minus-modal-open { overflow: hidden !important; }
 /* Selected leaderboard metric shown directly beneath the clan leader. */
 #page-clans .cod-leader-metric{display:block;margin-top:3px;color:#8fdcff;font-size:10px;line-height:1.25;font-weight:700;white-space:normal}
 @media(max-width:760px){#page-clans .cod-leader-metric{font-size:7px;margin-top:2px;line-height:1.2}}
+
+
+/* Make the clan leader's identity easier to scan on phones and desktop. */
+#page-clans #clanRows td:nth-child(3){font-size:13px;font-weight:800;color:#f1f8ff;line-height:1.45;min-width:112px}
+#page-clans #clanRows td:nth-child(3) .cod-leader-metric{font-size:10px;font-weight:700;color:#8fdcff;line-height:1.35;margin-top:4px}
+@media(max-width:760px){#page-clans #clanRows td:nth-child(3){font-size:12px!important;min-width:0!important;line-height:1.4!important;white-space:normal!important;overflow-wrap:anywhere!important}#page-clans #clanRows td:nth-child(3) .cod-leader-metric{font-size:8px!important;margin-top:4px!important}}
