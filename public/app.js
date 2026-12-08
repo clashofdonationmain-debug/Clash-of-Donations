@@ -100,6 +100,9 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
  const head=document.querySelector('#page-clans thead tr');
  const originalHead=head.innerHTML;
  let metric='daily_donated';
+ const clanTable=document.querySelector('#page-clans .table-card');
+ function setMetricLayout(value){clanTable?.setAttribute('data-leaderboard-metric',value);}
+ setMetricLayout('daily_donated');
  const minusCache=new Map();
  const overlay=document.getElementById('codMinusOverlay');
  const close=document.getElementById('codMinusClose');
@@ -125,6 +128,7 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
  }
  function select(next){
   metric=next;
+  setMetricLayout(metric);
   switcher.querySelectorAll('[data-metric]').forEach(b=>{const on=b.dataset.metric===metric;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
   if(metric==='minus'){renderMinus();return}
   head.innerHTML=originalHead;
