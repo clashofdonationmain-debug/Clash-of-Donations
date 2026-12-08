@@ -14,6 +14,9 @@ const apiRequest = async (url, token) => {
     const response = await fetch(url, {
       headers: { Authorization:"Bearer "+token, Accept:"application/json" }
     });
+    // A 503 maintenance response is not a token/rate-limit failure.
+    // Do not sleep/retry here: return immediately so later clans are still checked.
+    if (response.status === 503) return response;
     if (response.status !== 429 && response.status < 500) return response;
     if (attempt === 2) return response;
     const retryHeader = Number(response.headers.get("retry-after"));
@@ -21,9 +24,9 @@ const apiRequest = async (url, token) => {
     const delayMs = response.status === 429
       ? (Number.isFinite(retryHeader) && retryHeader > 0 ? retryHeader*1000
         : Number.isFinite(proxyRetryUs) && proxyRetryUs > 0 ? Math.ceil(proxyRetryUs/1000) : 5000)
-      : (response.status === 503 ? 5000 * (attempt+1) : 2000 * (attempt+1));
-    blockedUntil = Math.max(blockedUntil, Date.now()+Math.min(60000,delayMs));
-    await wait(Math.min(60000,delayMs));
+      : 1500 * (attempt+1);
+    blockedUntil = Math.max(blockedUntil, Date.now()+Math.min(15000,delayMs));
+    await wait(Math.min(15000,delayMs));
   }
 };
 const seasonKey = () => {
