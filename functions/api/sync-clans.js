@@ -56,6 +56,9 @@ export async function onRequest({ request, env }) {
           ok: result.ok === true,
           error_code: result.http_status || null,
           error_message: result.ok === true ? null : String(result.error || "Unknown sync error").slice(0,500),
+          error_detail: result.ok === true ? null : String(result.detail || "").slice(0,1500) || null,
+          rate_limit_limit: result.rate_limit_limit == null ? null : String(result.rate_limit_limit),
+          rate_limit_remaining: result.rate_limit_remaining == null ? null : String(result.rate_limit_remaining),
           checked_at: new Date().toISOString(),
           member_count: result.member_count || 0,
           player_snapshots_saved: result.player_snapshots_saved || 0
