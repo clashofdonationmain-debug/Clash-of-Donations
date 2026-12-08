@@ -18,7 +18,8 @@ export async function onRequest({request,env}){
   const cr=await get("/clans?select=tag,name,leader_name,leader_player_tag,description,badge_url,approved,removed_at,tracking_started_at,clan_snapshots(donated,received,member_count,captured_at)&clan_snapshots.order=captured_at.desc&clan_snapshots.limit=1&tag=eq."+encodeURIComponent(tag)+"&limit=1");
   if(!cr.ok)return json({ok:false,error:"Could not load clan profile"},502);
   const clan=(await cr.json())[0];if(!clan||!clan.approved||clan.removed_at)return json({ok:false,error:"This clan is not currently approved for tracking"},404);const p=periods(now,clan.tracking_started_at);const clanSnaps=Array.isArray(clan.clan_snapshots)?clan.clan_snapshots:[];clanSnaps.sort((a,b)=>new Date(b.captured_at)-new Date(a.captured_at));const clanLatest=clanSnaps[0]||{};
-  const activeRes=await get("/cod_current_members?select=player_tag,donations,donations_received,player_name,exp_level,town_hall_level&clan_tag=eq."+encodeURIComponent(tag)+"&limit=100");
+  const rosterFreshAfter=new Date(now.getTime()-10*60000).toISOString();
+  const activeRes=await get("/cod_current_members?select=player_tag,donations,donations_received,player_name,exp_level,town_hall_level,last_seen_at&clan_tag=eq."+encodeURIComponent(tag)+"&last_seen_at=gte."+encodeURIComponent(rosterFreshAfter)+"&limit=100");
   if(!activeRes.ok)return json({ok:false,error:"Could not load active clan roster"},502);
   const activeMembers=await activeRes.json();
   const activeDonated=activeMembers.reduce((sum,r)=>sum+Math.max(0,Number(r.donations)||0),0);
