@@ -412,3 +412,538 @@
  #page-clans .table-scroll th:nth-child(n+4),#page-clans .table-scroll td:nth-child(n+4){width:13%}
  #page-clans .table-scroll td:nth-child(3){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:normal;font-size:8px}
 }
+
+
+/* Minus Donation leaderboard and departed-player detail */
+.minus-d-btn{display:inline-flex;align-items:center;justify-content:center;min-width:72px;padding:7px 9px;border:1px solid #a34d65;border-radius:8px;background:#301725;color:#ff9bad;font-weight:800;font-size:11px;font-variant-numeric:tabular-nums;cursor:pointer}
+.minus-d-btn:active{transform:scale(.97)}
+.modal-overlay#minusDonationModal{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;background:#020812d9;backdrop-filter:blur(7px)}
+.modal-overlay#minusDonationModal[hidden]{display:none!important}
+#minusDonationModal .minus-modal{width:min(760px,100%);max-height:min(82vh,760px);overflow:auto;padding:18px;border:1px solid #315b7b;border-radius:18px;background:linear-gradient(145deg,#132337,#091522);box-shadow:0 24px 70px #0009}
+#minusDonationModal .modal-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+#minusDonationModal .modal-heading h2{margin:5px 0;color:#effaff;font-size:20px}
+#minusDonationModal .modal-heading p{margin:0;color:#9cb4ca;font-size:11px;line-height:1.5}
+#minusDonationModal .table-scroll{overflow:auto}
+#minusDonationModal table{width:100%;min-width:480px;border-collapse:collapse}
+#minusDonationModal th,#minusDonationModal td{padding:11px 9px;border-bottom:1px solid #29435a;text-align:left;font-size:11px}
+#minusDonationModal th{color:#8fc5e8;font-size:9px;letter-spacing:.1em}
+#minusDonationModal .minus-value{color:#ff9bad;font-weight:800;font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+ #page-clans .table-scroll table{min-width:690px}
+ #page-clans .table-scroll th:last-child,#page-clans .table-scroll td:last-child{min-width:78px;text-align:center}
+ #minusDonationModal .minus-modal{padding:13px;border-radius:14px}
+ #minusDonationModal th,#minusDonationModal td{padding:9px 7px;font-size:10px}
+}
+
+
+/* Mobile-first clan leaderboard cards: keep every metric visible without horizontal scrolling. */
+.mobile-clan-name{display:flex;align-items:center;gap:9px;min-width:0}
+.mobile-clan-name>span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:760px){
+  #page-clans .table-scroll{overflow:visible}
+  #page-clans .table-scroll table{width:100%;min-width:0;table-layout:fixed}
+  #page-clans .table-scroll thead{display:none}
+  #page-clans .table-scroll tbody{display:grid;gap:9px;padding:10px}
+  #page-clans .table-scroll tbody tr.clan-row{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;
+    padding:10px 12px;border:1px solid #29425c;border-radius:11px;
+    background:linear-gradient(145deg,#142337,#0d1927);cursor:pointer;
+  }
+  #page-clans .table-scroll tbody tr.clan-row:nth-child(even){background:linear-gradient(145deg,#142337,#0d1927)}
+  #page-clans .table-scroll tbody tr.clan-row td{
+    display:flex;min-width:0;align-items:center;justify-content:space-between;gap:7px;
+    padding:9px 2px;border:0;border-bottom:1px solid #25394e;
+    font-size:11px;text-align:right;overflow-wrap:anywhere;
+  }
+  #page-clans .table-scroll tbody tr.clan-row td::before{
+    content:attr(data-label);flex:0 1 auto;max-width:58%;
+    color:#8ea8c1;font-size:8px;font-weight:800;letter-spacing:.055em;text-align:left;
+  }
+  #page-clans .table-scroll tbody tr.clan-row td[data-label="RANK"]{
+    grid-column:1/-1;justify-content:flex-start;border-bottom:1px solid #31506c;
+    color:#8fdcff;font-weight:800;
+  }
+  #page-clans .table-scroll tbody tr.clan-row td[data-label="CLAN"]{
+    grid-column:1/-1;justify-content:flex-start;text-align:left;min-height:48px;
+  }
+  #page-clans .table-scroll tbody tr.clan-row td[data-label="CLAN"]::before{content:none}
+  #page-clans .table-scroll tbody tr.clan-row td[data-label="CLAN"] .clan-badge{flex:0 0 34px}
+  #page-clans .table-scroll tbody tr.clan-row td[data-label="MINUS DONATION"]{
+    grid-column:1/-1;border-bottom:0;padding-top:11px;
+  }
+  #page-clans .table-scroll tbody tr.clan-row td[data-label="MINUS DONATION"]::before{max-width:none}
+  #page-clans .minus-d-btn{min-width:90px}
+  #page-clans .table-bottom{padding:12px}
+}
+
+
+/* Mobile clan cards: single-column metric rows prevent labels and values colliding. */
+@media(max-width:760px){
+  #page-clans .table-scroll tbody tr.clan-row{
+    grid-template-columns:minmax(0,1fr);
+    padding:10px 14px;
+    gap:0;
+  }
+  #page-clans .table-scroll tbody tr.clan-row td{
+    grid-column:1/-1;
+    width:100%;
+    min-height:38px;
+    padding:8px 2px;
+    justify-content:space-between;
+    text-align:right;
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+  #page-clans .table-scroll tbody tr.clan-row td::before{
+    content:attr(data-label);
+    display:block;
+    flex:0 0 44%;
+    max-width:44%;
+    white-space:normal;
+    overflow-wrap:normal;
+    word-break:normal;
+    line-height:1.35;
+    font-size:9px;
+    letter-spacing:.04em;
+  }
+  #page-clans .table-scroll tbody tr.clan-row td[data-label="RANK"]{
+    min-height:30px;
+    justify-content:flex-start;
+    white-space:nowrap;
+  }
+  #page-clans .table-scroll tbody tr.clan-row td[data-label="RANK"]::before{
+    content:"RANK";
+    flex:0 0 auto;
+    max-width:none;
+    margin-right:10px;
+  }
+  #page-clans .table-scroll tbody tr.clan-row td[data-label="CLAN"]{
+    justify-content:flex-start;
+    min-height:58px;
+    text-align:left;
+  }
+  #page-clans .table-scroll tbody tr.clan-row td[data-label="CLAN"]::before{content:none}
+  #page-clans .table-scroll tbody tr.clan-row td[data-label="MINUS DONATION"]{
+    justify-content:space-between;
+    min-height:52px;
+  }
+  #page-clans .table-scroll tbody tr.clan-row td[data-label="MINUS DONATION"]::before{
+    flex:1 1 auto;
+    max-width:none;
+  }
+  #page-clans .table-scroll tbody tr.clan-row td:not([data-label="RANK"]):not([data-label="CLAN"])>*{
+    min-width:0;
+  }
+  #page-clans .table-scroll tbody tr.clan-row td:not([data-label="RANK"]):not([data-label="CLAN"]){
+    font-variant-numeric:tabular-nums;
+  }
+}
+
+
+/* COD mobile compact leaderboard table, inspired by the supplied TRC video.
+   Keep COD colors and identity; never convert leaderboard rows into cards. */
+@media(max-width:760px){
+  #page-clans .table-scroll{overflow-x:auto;overflow-y:visible;-webkit-overflow-scrolling:touch}
+  #page-clans .table-scroll table{display:table!important;width:100%!important;min-width:0!important;table-layout:fixed!important;border-collapse:separate}
+  #page-clans .table-scroll thead{display:table-header-group!important}
+  #page-clans .table-scroll tbody{display:table-row-group!important;padding:0!important}
+  #page-clans .table-scroll thead tr{display:table-row!important}
+  #page-clans .table-scroll thead th{display:table-cell!important;padding:9px 3px!important;font-size:8px!important;line-height:1.2;white-space:normal!important;text-align:center!important;overflow-wrap:normal!important}
+  #page-clans .table-scroll tbody tr.clan-row{
+    display:table-row!important;padding:0!important;border:0!important;border-radius:0!important;
+    background:transparent!important;cursor:pointer
+  }
+  #page-clans .table-scroll tbody tr.clan-row td{
+    display:table-cell!important;min-height:0!important;width:auto!important;
+    padding:10px 3px!important;border:0!important;border-bottom:1px solid #29415a!important;
+    font-size:9px!important;line-height:1.3!important;text-align:center!important;
+    vertical-align:middle!important;white-space:normal!important;overflow-wrap:anywhere!important;
+  }
+  #page-clans .table-scroll tbody tr.clan-row td::before{content:none!important;display:none!important}
+  /* Rank, Clan, Leader, Total Donated and Minus Donation stay visible like the reference video. */
+  #page-clans .table-scroll thead th:nth-child(4),
+  #page-clans .table-scroll tbody td:nth-child(4),
+  #page-clans .table-scroll thead th:nth-child(5),
+  #page-clans .table-scroll tbody td:nth-child(5),
+  #page-clans .table-scroll thead th:nth-child(7),
+  #page-clans .table-scroll tbody td:nth-child(7){display:none!important}
+  #page-clans .table-scroll thead th:nth-child(1),
+  #page-clans .table-scroll tbody td:nth-child(1){width:7%!important}
+  #page-clans .table-scroll thead th:nth-child(2),
+  #page-clans .table-scroll tbody td:nth-child(2){width:30%!important;text-align:left!important}
+  #page-clans .table-scroll thead th:nth-child(3),
+  #page-clans .table-scroll tbody td:nth-child(3){width:20%!important}
+  #page-clans .table-scroll thead th:nth-child(6),
+  #page-clans .table-scroll tbody td:nth-child(6){width:23%!important}
+  #page-clans .table-scroll thead th:nth-child(8),
+  #page-clans .table-scroll tbody td:nth-child(8){width:20%!important}
+  #page-clans .table-scroll tbody td:nth-child(2) .mobile-clan-name{gap:5px;align-items:center}
+  #page-clans .table-scroll tbody td:nth-child(2) .clan-badge{width:27px!important;height:27px!important;flex:0 0 27px}
+  #page-clans .table-scroll tbody td:nth-child(2) small{font-size:7px!important}
+  #page-clans .table-scroll tbody td:nth-child(3){word-break:break-word}
+  #page-clans .minus-d-btn{min-width:0!important;padding:5px 4px!important;font-size:9px!important;white-space:nowrap}
+}
+
+
+/* Final mobile table fit: no sideways scrolling; Minus Donation opens its own modal. */
+@media(max-width:760px){
+  #page-clans .table-scroll{width:100%;max-width:100%;overflow-x:hidden!important;overflow-y:visible!important}
+  #page-clans .table-scroll table{width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important}
+  #page-clans .table-scroll thead{display:table-header-group!important}
+  #page-clans .table-scroll tbody{display:table-row-group!important}
+  #page-clans .table-scroll thead tr,#page-clans .table-scroll tbody tr.clan-row{display:table-row!important}
+  #page-clans .table-scroll th,#page-clans .table-scroll td{box-sizing:border-box!important;min-width:0!important}
+  #page-clans .table-scroll th{padding:8px 2px!important;font-size:7px!important;line-height:1.2!important;letter-spacing:0!important}
+  #page-clans .table-scroll td{padding:9px 2px!important;font-size:8px!important;line-height:1.25!important;overflow-wrap:anywhere!important}
+  #page-clans .table-scroll td::before{display:none!important;content:none!important}
+  /* Keep only the key four leaderboard fields plus the Minus button visible. */
+  #page-clans .table-scroll th:nth-child(4),#page-clans .table-scroll td:nth-child(4),
+  #page-clans .table-scroll th:nth-child(5),#page-clans .table-scroll td:nth-child(5),
+  #page-clans .table-scroll th:nth-child(7),#page-clans .table-scroll td:nth-child(7){display:none!important}
+  #page-clans .table-scroll th:nth-child(1),#page-clans .table-scroll td:nth-child(1){width:7%!important;text-align:center!important}
+  #page-clans .table-scroll th:nth-child(2),#page-clans .table-scroll td:nth-child(2){width:34%!important;text-align:left!important}
+  #page-clans .table-scroll th:nth-child(3),#page-clans .table-scroll td:nth-child(3){width:21%!important;text-align:center!important}
+  #page-clans .table-scroll th:nth-child(6),#page-clans .table-scroll td:nth-child(6){width:20%!important;text-align:right!important}
+  #page-clans .table-scroll th:nth-child(8),#page-clans .table-scroll td:nth-child(8){width:18%!important;text-align:center!important}
+  #page-clans .table-scroll td:nth-child(2) .mobile-clan-name{gap:4px;min-width:0}
+  #page-clans .table-scroll td:nth-child(2) .clan-badge{width:24px!important;height:24px!important;flex:0 0 24px!important}
+  #page-clans .table-scroll td:nth-child(2) .mobile-clan-name>span{min-width:0;overflow:hidden}
+  #page-clans .table-scroll td:nth-child(2) b{font-size:8px!important;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #page-clans .table-scroll td:nth-child(2) small{font-size:6px!important;white-space:nowrap}
+  #page-clans .minus-d-btn{width:100%!important;min-width:0!important;padding:5px 1px!important;font-size:8px!important;white-space:nowrap}
+}
+/* Dedicated Minus Donation dialog, separate from Clan Details. */
+#minusDonationModal{z-index:9999!important;position:fixed!important;inset:0!important;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,7,15,.82)!important;backdrop-filter:blur(7px)}
+#minusDonationModal[hidden]{display:none!important}
+#minusDonationModal .minus-modal{display:block;width:min(620px,100%);max-height:82vh;overflow:hidden;padding:18px;border:1px solid #347aa0;border-radius:18px;background:#0d1a2a;box-shadow:0 22px 70px rgba(0,0,0,.65)}
+#minusDonationModal .modal-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:13px;border-bottom:1px solid #29445c}
+#minusDonationModal .modal-heading h2{margin:5px 0 7px;color:#eef8ff}
+#minusDonationModal .modal-heading p{color:#9bb4ca;line-height:1.5}
+#minusDonationModal .table-scroll{max-height:55vh;overflow:auto}
+#minusDonationModal table{width:100%;min-width:0!important;table-layout:fixed;border-collapse:collapse}
+#minusDonationModal th,#minusDonationModal td{padding:11px 5px;border-bottom:1px solid #29435a;font-size:10px;overflow-wrap:anywhere}
+#minusDonationModal th{color:#7fd6ff;font-size:8px;letter-spacing:.06em}
+#minusDonationModal .minus-value{color:#ff9bad;font-weight:800;font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+ #minusDonationModal{padding:12px}
+ #minusDonationModal .minus-modal{width:100%;max-height:78vh;padding:13px;border-radius:16px}
+ #minusDonationModal th,#minusDonationModal td{padding:9px 3px;font-size:9px}
+ #minusDonationModal th{font-size:7px}
+}
+
+
+/* COD mobile compact leaderboard: preserve the table layout and reclaim vertical space. */
+@media (max-width: 760px) {
+  #page-clans .table-scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden !important;
+    overflow-y: visible !important;
+  }
+  #page-clans .table-scroll table {
+    display: table !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+  }
+  #page-clans .table-scroll thead { display: table-header-group !important; }
+  #page-clans .table-scroll tbody { display: table-row-group !important; }
+  #page-clans .table-scroll thead tr,
+  #page-clans .table-scroll tbody tr.clan-row { display: table-row !important; }
+  #page-clans .table-scroll th,
+  #page-clans .table-scroll td {
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+    vertical-align: middle !important;
+  }
+  #page-clans .table-scroll th {
+    padding: 7px 2px !important;
+    font-size: 7px !important;
+    line-height: 1.15 !important;
+    letter-spacing: 0 !important;
+    white-space: normal !important;
+    text-align: center !important;
+  }
+  #page-clans .table-scroll td {
+    padding: 7px 2px !important;
+    border-bottom: 1px solid #263b52 !important;
+    font-size: 8px !important;
+    line-height: 1.2 !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  #page-clans .table-scroll td::before { content: none !important; display: none !important; }
+  /* Keep the five useful fields visible on mobile: Rank, Clan, Leader, Donated, Minus. */
+  #page-clans .table-scroll th:nth-child(4),
+  #page-clans .table-scroll td:nth-child(4),
+  #page-clans .table-scroll th:nth-child(5),
+  #page-clans .table-scroll td:nth-child(5),
+  #page-clans .table-scroll th:nth-child(7),
+  #page-clans .table-scroll td:nth-child(7) { display: none !important; }
+  #page-clans .table-scroll th:nth-child(1),
+  #page-clans .table-scroll td:nth-child(1) { width: 7% !important; text-align: center !important; }
+  #page-clans .table-scroll th:nth-child(2),
+  #page-clans .table-scroll td:nth-child(2) { width: 34% !important; text-align: left !important; }
+  #page-clans .table-scroll th:nth-child(3),
+  #page-clans .table-scroll td:nth-child(3) { width: 21% !important; text-align: center !important; }
+  #page-clans .table-scroll th:nth-child(6),
+  #page-clans .table-scroll td:nth-child(6) { width: 20% !important; text-align: right !important; }
+  #page-clans .table-scroll th:nth-child(8),
+  #page-clans .table-scroll td:nth-child(8) { width: 18% !important; text-align: center !important; }
+  #page-clans .table-scroll td:nth-child(2) { white-space: nowrap !important; }
+  #page-clans .table-scroll td:nth-child(2) .mobile-clan-name {
+    display: flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    min-width: 0 !important;
+  }
+  #page-clans .table-scroll td:nth-child(2) .clan-badge {
+    width: 23px !important;
+    height: 23px !important;
+    flex: 0 0 23px !important;
+    object-fit: contain;
+  }
+  #page-clans .table-scroll td:nth-child(2) .mobile-clan-name > span {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+  }
+  #page-clans .table-scroll td:nth-child(2) b {
+    display: block !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    font-size: 8px !important;
+    line-height: 1.2 !important;
+  }
+  #page-clans .table-scroll td:nth-child(2) small {
+    display: block !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    font-size: 6px !important;
+    line-height: 1.1 !important;
+  }
+  #page-clans .table-scroll td:nth-child(3) {
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    font-size: 8px !important;
+  }
+  #page-clans .minus-d-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 5px 1px !important;
+    border-radius: 6px !important;
+    font-size: 8px !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
+  }
+  #page-clans .table-bottom { padding: 8px 10px !important; }
+}
+
+/* Keep the Minus Donation dialog above the page and lock background scrolling. */
+body.minus-modal-open { overflow: hidden !important; }
+#minusDonationModal { z-index: 10000 !important; }
+#minusDonationModal[hidden] { display: none !important; }
+#minusDonationModal .minus-modal { overscroll-behavior: contain; }
+#minusDonationModal .table-scroll { -webkit-overflow-scrolling: touch; }
+#minusDonationModal .minus-modal:focus { outline: none; }
+
+
+/* COD mobile correction: show daily metrics and keep the leaderboard compact. */
+@media (max-width: 760px) {
+  #page-clans .table-scroll {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  #page-clans .table-scroll table {
+    display: table !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+  }
+  #page-clans .table-scroll thead,
+  #page-clans .table-scroll tbody { display: table-row-group !important; }
+  #page-clans .table-scroll thead { display: table-header-group !important; }
+  #page-clans .table-scroll tr.clan-row { display: table-row !important; height: auto !important; }
+  #page-clans .table-scroll th,
+  #page-clans .table-scroll td {
+    display: table-cell !important;
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 7px 2px !important;
+    line-height: 1.2 !important;
+    font-size: 8px !important;
+    white-space: nowrap !important;
+    text-align: center !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+  }
+  #page-clans .table-scroll td::before { content: none !important; display: none !important; }
+  /* Visible: Rank, Clan, Leader, Daily Donated, Daily Received, Total Donated, Minus. */
+  #page-clans .table-scroll th:nth-child(7),
+  #page-clans .table-scroll td:nth-child(7) { display: none !important; }
+  #page-clans .table-scroll th:nth-child(1),
+  #page-clans .table-scroll td:nth-child(1) { width: 6% !important; }
+  #page-clans .table-scroll th:nth-child(2),
+  #page-clans .table-scroll td:nth-child(2) { width: 25% !important; text-align: left !important; }
+  #page-clans .table-scroll th:nth-child(3),
+  #page-clans .table-scroll td:nth-child(3) { width: 14% !important; }
+  #page-clans .table-scroll th:nth-child(4),
+  #page-clans .table-scroll td:nth-child(4),
+  #page-clans .table-scroll th:nth-child(5),
+  #page-clans .table-scroll td:nth-child(5) { width: 13% !important; }
+  #page-clans .table-scroll th:nth-child(6),
+  #page-clans .table-scroll td:nth-child(6) { width: 16% !important; }
+  #page-clans .table-scroll th:nth-child(8),
+  #page-clans .table-scroll td:nth-child(8) { width: 13% !important; }
+  #page-clans .table-scroll td:nth-child(2) .mobile-clan-name { gap: 4px !important; }
+  #page-clans .table-scroll td:nth-child(2) .clan-badge {
+    width: 24px !important; height: 24px !important; flex: 0 0 24px !important;
+  }
+  #page-clans .table-scroll td:nth-child(2) b { font-size: 8px !important; }
+  #page-clans .table-scroll td:nth-child(2) small { font-size: 6px !important; }
+  #page-clans .minus-d-btn {
+    width: 100% !important; min-width: 0 !important;
+    padding: 5px 1px !important; font-size: 8px !important;
+  }
+
+  /* Tighten the clan profile and player breakdown without changing COD styling. */
+  #page-clan-details .clan-detail-toolbar { margin-bottom: 7px !important; gap: 6px !important; }
+  #page-clan-details .clan-profile-card { padding: 10px !important; }
+  #page-clan-details .clan-profile-head { gap: 8px !important; }
+  #page-clan-details .detail-badge { width: 42px !important; height: 42px !important; padding: 3px !important; }
+  #page-clan-details .clan-profile-head h2 { margin: 2px 0 !important; font-size: 16px !important; }
+  #page-clan-details .clan-profile-head p { font-size: 10px !important; }
+  #page-clan-details .clan-description {
+    margin: 8px 0 !important; font-size: 10px !important; line-height: 1.4 !important;
+  }
+  #page-clan-details .clan-profile-meta { gap: 6px !important; padding-top: 8px !important; }
+  #page-clan-details .clan-profile-meta small,
+  #page-clan-details .detail-stat small { font-size: 7px !important; }
+  #page-clan-details .clan-profile-meta b { font-size: 10px !important; }
+  #page-clan-details .detail-stats-grid { gap: 6px !important; margin: 7px 0 !important; }
+  #page-clan-details .detail-stat { padding: 8px !important; gap: 3px !important; }
+  #page-clan-details .detail-stat b { font-size: 15px !important; }
+  #page-clan-details .table-title { padding: 9px 10px 6px !important; }
+  #page-clan-details .table-title h2 { font-size: 15px !important; }
+  #page-clan-details .player-rank-tabs { padding: 6px 8px 3px !important; }
+  #page-clan-details .player-rank-tab { min-height: 30px !important; font-size: 9px !important; }
+  #page-clan-details .detail-player-table tbody { gap: 5px !important; }
+  #page-clan-details .detail-player-table tr { padding: 7px 6px !important; gap: 4px 6px !important; }
+  #page-clan-details .detail-player-table td { padding: 3px 1px !important; font-size: 8px !important; }
+  #page-clan-details .detail-player-table td:before { font-size: 6px !important; }
+}
+
+
+/* Reference-style Minus Donations view: dedicated, scrollable clan list. */
+#minusDonationModal {
+  z-index: 20000 !important;
+  position: fixed !important;
+  inset: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 12px !important;
+  background: rgba(2,7,15,.88) !important;
+}
+#minusDonationModal[hidden] { display: none !important; }
+#minusDonationModal .minus-modal {
+  display: flex !important;
+  flex-direction: column !important;
+  width: min(760px,100%) !important;
+  max-width: 100% !important;
+  max-height: 92dvh !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  padding: 14px !important;
+  border: 1px solid #347aa0 !important;
+  border-radius: 14px !important;
+  background: #0d1a2a !important;
+}
+#minusDonationModal .modal-heading {
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  padding: 6px 4px 12px !important;
+  margin: 0 0 8px !important;
+  border-bottom: 1px solid #29445c !important;
+  text-align: center !important;
+}
+#minusDonationModal .modal-heading > div { flex: 1 1 auto; min-width: 0; }
+#minusDonationModal .modal-heading .eyebrow { display: none !important; }
+#minusDonationModal .modal-heading h2 {
+  margin: 2px 0 5px !important;
+  color: #effaff !important;
+  font-size: 18px !important;
+  line-height: 1.3 !important;
+}
+#minusDonationModal .modal-heading p { font-size: 10px !important; }
+#minusDonationModal .table-scroll {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+#minusDonationModal table {
+  width: 100% !important;
+  min-width: 0 !important;
+  table-layout: fixed !important;
+  border-collapse: collapse !important;
+}
+#minusDonationModal th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 10px 6px !important;
+  background: #14283d !important;
+  color: #8fdcff !important;
+  font-size: 9px !important;
+  text-align: center !important;
+}
+#minusDonationModal td {
+  padding: 10px 6px !important;
+  border-bottom: 1px solid #29435a !important;
+  color: #e8f3fc !important;
+  font-size: 11px !important;
+  text-align: center !important;
+  overflow-wrap: anywhere !important;
+}
+#minusDonationModal th:nth-child(1), #minusDonationModal td:nth-child(1) { width: 37%; }
+#minusDonationModal th:nth-child(2), #minusDonationModal td:nth-child(2) { width: 38%; }
+#minusDonationModal th:nth-child(3), #minusDonationModal td:nth-child(3) { width: 25%; }
+#minusDonationModal .minus-value { color: #ff9bad !important; font-weight: 800 !important; }
+@media(max-width:760px) {
+  #minusDonationModal { padding: 0 !important; }
+  #minusDonationModal .minus-modal {
+    width: 100% !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
+    border: 0 !important;
+    padding: 12px 9px calc(12px + env(safe-area-inset-bottom)) !important;
+  }
+  #minusDonationModal .modal-heading { padding: 8px 4px 10px !important; }
+  #minusDonationModal .modal-heading h2 { font-size: 16px !important; }
+  #minusDonationModal .modal-heading p { font-size: 9px !important; }
+  #minusDonationModal th { padding: 9px 3px !important; font-size: 8px !important; }
+  #minusDonationModal td { padding: 10px 3px !important; font-size: 10px !important; }
+}
