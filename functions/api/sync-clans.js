@@ -2,6 +2,30 @@
 const API_BASE = "https://cocproxy.royaleapi.dev/v1";
 const json = (body, status=200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 const cleanTag = value => String(value || "").trim().toUpperCase();
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+let nextApiSlot = 0;
+let blockedUntil = 0;
+const apiRequest = async (url, token) => {
+  for (let attempt=0; attempt<3; attempt++) {
+    const now = Date.now();
+    const slot = Math.max(now, nextApiSlot, blockedUntil);
+    nextApiSlot = slot + 300;
+    if (slot > now) await wait(slot-now);
+    const response = await fetch(url, {
+      headers: { Authorization:"Bearer "+token, Accept:"application/json" }
+    });
+    if (response.status !== 429 && response.status < 500) return response;
+    if (attempt === 2) return response;
+    const retryHeader = Number(response.headers.get("retry-after"));
+    const proxyRetryUs = Number(response.headers.get("x-ratelimit-retry-after"));
+    const delayMs = response.status === 429
+      ? (Number.isFinite(retryHeader) && retryHeader > 0 ? retryHeader*1000
+        : Number.isFinite(proxyRetryUs) && proxyRetryUs > 0 ? Math.ceil(proxyRetryUs/1000) : 3000)
+      : 1000 * (attempt+1);
+    blockedUntil = Math.max(blockedUntil, Date.now()+Math.min(60000,delayMs));
+    await wait(Math.min(60000,delayMs));
+  }
+};
 const seasonKey = () => {
   const d = new Date();
   return d.getUTCFullYear() + "-" + String(d.getUTCMonth()+1).padStart(2,"0");
@@ -45,12 +69,10 @@ export async function onRequest({ request, env }) {
       const tag = cleanTag(row.tag);
       if (!/^#[0289PYLQGRJCUV]{3,15}$/.test(tag)) { await recordResult({tag,ok:false,error:"Invalid clan tag"}); return; }
       try {
-        const upstream = await fetch(API_BASE + "/clans/" + encodeURIComponent(tag), {
-          headers: { Authorization:"Bearer "+env.COC_API_TOKEN, Accept:"application/json" }
-        });
+        const upstream = await apiRequest(API_BASE + "/clans/" + encodeURIComponent(tag), env.COC_API_TOKEN);
         if (!upstream.ok) {
           const detail = (await upstream.text()).slice(0,180);
-          await recordResult({tag,ok:false,error:"Official API returned HTTP "+upstream.status,http_status:upstream.status,detail});
+          await recordResult({tag,ok:false,error:"Official API returned HTTP "+upstream.status,http_status:upstream.status,detail,rate_limit_limit:upstream.headers.get("x-ratelimit-limit"),rate_limit_remaining:upstream.headers.get("x-ratelimit-remaining")});
           return;
         }
         const clan = await upstream.json();
@@ -166,8 +188,8 @@ export async function onRequest({ request, env }) {
     };
     // Keep all approved clans fresh within the one-minute scheduler interval.
     // A bounded concurrency avoids slow sequential runs leaving later clans stale.
-    for (let i=0;i<approved.length;i+=4) {
-      await Promise.all(approved.slice(i,i+4).map(processClan));
+    for (let i=0;i<approved.length;i+=2) {
+      await Promise.all(approved.slice(i,i+2).map(processClan));
     }
     return json({ok:results.every(r=>r.ok),checked:approved.length,saved:results.filter(r=>r.ok).length,results,completed_at:new Date().toISOString()});
   } catch {
