@@ -35,6 +35,24 @@ export async function onRequest({ request, env }) {
       if (!departedRes.ok) return Response.json({ clans: [], configured: true, error: "Could not load departed player records." }, { status: 502, headers });
       departedRows = await departedRes.json();
     }
+    const activeByClan = new Map();
+    if (approvedTags.length) {
+      const inTags = "(" + approvedTags.map(tag => '"' + String(tag).replace(/"/g, '') + '"').join(",") + ")";
+      const activeRes = await fetch(base + "/cod_current_members?select=clan_tag,donations,donations_received&clan_tag=in." + encodeURIComponent(inTags) + "&limit=10000", { headers: {
+        "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
+        "Authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
+        "Accept": "application/json"
+      }});
+      if (!activeRes.ok) return Response.json({ clans: [], configured: true, error: "Could not load active clan roster totals." }, { status: 502, headers });
+      const activeMembers = await activeRes.json();
+      for (const member of activeMembers) {
+        const totals = activeByClan.get(member.clan_tag) || { donated: 0, received: 0, count: 0 };
+        totals.donated += Math.max(0, Number(member.donations) || 0);
+        totals.received += Math.max(0, Number(member.donations_received) || 0);
+        totals.count++;
+        activeByClan.set(member.clan_tag, totals);
+      }
+    }
     const minusByClan = new Map();
     for (const player of departedRows) {
       const tag = player.clan_tag;
@@ -51,6 +69,7 @@ export async function onRequest({ request, env }) {
       snapshots.sort((a,b) => String(b.captured_at).localeCompare(String(a.captured_at)));
       const latest = snapshots[0] || {};
       const minus = minusByClan.get(row.tag) || { donated: 0, received: 0, players: [] };
+      const activeTotals = activeByClan.get(row.tag);
       return {
         tag: row.tag,
         badge_url: row.badge_url || null,
@@ -59,8 +78,8 @@ export async function onRequest({ request, env }) {
         description: row.description || "",
         category: row.category || "ac",
         tracking_started_at: row.tracking_started_at || null,
-        donated: Math.max(0, Number(latest.donated || 0) - minus.donated),
-        received: Math.max(0, Number(latest.received || 0) - minus.received),
+        donated: activeTotals ? activeTotals.donated : Number(latest.donated || 0),
+        received: activeTotals ? activeTotals.received : Number(latest.received || 0),
         minus_donated: minus.donated,
         minus_received: minus.received,
         minus_player_count: minus.players.length,
