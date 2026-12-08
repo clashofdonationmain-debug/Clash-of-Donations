@@ -21,16 +21,36 @@ export async function onRequest({ request, env }) {
     if (!listRes.ok) return json({ok:false,error:"Could not load approved clans from Supabase."},502);
     const approved = await listRes.json();
     const results = [];
+  const recordResult = async (result) => {
+    results.push(result);
+    try {
+      await fetch(base + "/cod_sync_status?on_conflict=clan_tag", {
+        method: "POST",
+        headers: { ...dbHeaders, Prefer: "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify({
+          clan_tag: result.tag,
+          ok: result.ok === true,
+          error_code: result.http_status || null,
+          error_message: result.ok === true ? null : String(result.error || "Unknown sync error").slice(0,500),
+          checked_at: new Date().toISOString(),
+          member_count: result.member_count || 0,
+          player_snapshots_saved: result.player_snapshots_saved || 0
+        })
+      });
+    } catch (error) {
+      console.error("Could not persist COD sync status:", result.tag, String(error?.message || error));
+    }
+  };
     const processClan = async (row) => {
       const tag = cleanTag(row.tag);
-      if (!/^#[0289PYLQGRJCUV]{3,15}$/.test(tag)) { results.push({tag,ok:false,error:"Invalid clan tag"}); return; }
+      if (!/^#[0289PYLQGRJCUV]{3,15}$/.test(tag)) { await recordResult({tag,ok:false,error:"Invalid clan tag"}); return; }
       try {
         const upstream = await fetch(API_BASE + "/clans/" + encodeURIComponent(tag), {
           headers: { Authorization:"Bearer "+env.COC_API_TOKEN, Accept:"application/json" }
         });
         if (!upstream.ok) {
           const detail = (await upstream.text()).slice(0,180);
-          results.push({tag,ok:false,error:"Official API returned HTTP "+upstream.status,detail});
+          await recordResult({tag,ok:false,error:"Official API returned HTTP "+upstream.status,http_status:upstream.status,detail});
           return;
         }
         const clan = await upstream.json();
@@ -38,7 +58,7 @@ export async function onRequest({ request, env }) {
         // Do not replace the roster with an incomplete upstream response.
         const reportedMembers = Number(clan.members);
         if (!members.length || (Number.isFinite(reportedMembers) && reportedMembers > 0 && members.length !== reportedMembers)) {
-          results.push({tag,ok:false,error:"Upstream roster was empty or incomplete; previous member records were preserved."});
+          await recordResult({tag,ok:false,error:"Upstream roster was empty or incomplete; previous member records were preserved."});
           return;
         }
         const donated = members.reduce((sum,m)=>sum+Math.max(0,Number(m.donations)||0),0);
@@ -56,7 +76,7 @@ export async function onRequest({ request, env }) {
           method:"PATCH", headers:{...dbHeaders,Prefer:"return=minimal"}, body:JSON.stringify(update)
         });
         if (!patch.ok) {
-          results.push({tag,ok:false,error:"Could not update clan profile in Supabase."});
+          await recordResult({tag,ok:false,error:"Could not update clan profile in Supabase."});
           return;
         }
         const snapshot = await fetch(base+"/clan_snapshots", {
@@ -67,7 +87,7 @@ export async function onRequest({ request, env }) {
           })
         });
         if (!snapshot.ok) {
-          results.push({tag,ok:false,error:"Clan profile refreshed, but snapshot could not be saved."});
+          await recordResult({tag,ok:false,error:"Clan profile refreshed, but snapshot could not be saved."});
           return;
         }
         const playerRows = members.filter(m => m.tag).map(m => ({
@@ -83,7 +103,7 @@ export async function onRequest({ request, env }) {
         // Maintain a current roster and preserve the final counters of players who leave.
         const currentRes = await fetch(base+"/cod_current_members?select=player_tag,player_name,exp_level,town_hall_level,donations,donations_received,joined_at&clan_tag=eq."+encodeURIComponent(tag)+"&limit=100", {headers:dbHeaders});
         if (!currentRes.ok) {
-          results.push({tag,ok:false,error:"Could not read the previous member roster; roster history was not changed."});
+          await recordResult({tag,ok:false,error:"Could not read the previous member roster; roster history was not changed."});
           return;
         }
         const previousMembers = await currentRes.json();
@@ -104,7 +124,7 @@ export async function onRequest({ request, env }) {
             body:JSON.stringify(departed)
           });
           if (!departedSave.ok) {
-            results.push({tag,ok:false,error:"Could not preserve departed-player totals; current roster was not changed."});
+            await recordResult({tag,ok:false,error:"Could not preserve departed-player totals; current roster was not changed."});
             return;
           }
         }
@@ -115,7 +135,7 @@ export async function onRequest({ request, env }) {
             method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}
           });
           if (!removeRes.ok) {
-            results.push({tag,ok:false,error:"Departed players were preserved, but stale current-roster rows could not be removed."});
+            await recordResult({tag,ok:false,error:"Departed players were preserved, but stale current-roster rows could not be removed."});
             return;
           }
         }
@@ -128,7 +148,7 @@ export async function onRequest({ request, env }) {
           currentSaved=currentSave.ok;
         }
         if (!currentSaved) {
-          results.push({tag,ok:false,error:"Player snapshots saved, but current roster totals could not be refreshed."});
+          await recordResult({tag,ok:false,error:"Player snapshots saved, but current roster totals could not be refreshed."});
           return;
         }
         let playerSnapshotSaved = true;
@@ -139,9 +159,9 @@ export async function onRequest({ request, env }) {
           });
           playerSnapshotSaved = playerSave.ok;
         }
-        results.push({tag,ok:playerSnapshotSaved,donated,received,member_count:members.length,player_snapshots_saved:playerSnapshotSaved?playerRows.length:0,current_members_saved:playerRows.length,departed_members_saved:departed.length,player_snapshot_error:playerSnapshotSaved?undefined:"Player snapshots could not be saved"});
+        await recordResult({tag,ok:playerSnapshotSaved,donated,received,member_count:members.length,player_snapshots_saved:playerSnapshotSaved?playerRows.length:0,current_members_saved:playerRows.length,departed_members_saved:departed.length,player_snapshot_error:playerSnapshotSaved?undefined:"Player snapshots could not be saved"});
       } catch (error) {
-        results.push({tag,ok:false,error:String(error?.message||"Fetch failed").slice(0,180)});
+        await recordResult({tag,ok:false,error:String(error?.message||"Fetch failed").slice(0,180)});
       }
     };
     // Keep all approved clans fresh within the one-minute scheduler interval.
