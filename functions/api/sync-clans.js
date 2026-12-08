@@ -9,7 +9,7 @@ const apiRequest = async (url, token) => {
   for (let attempt=0; attempt<3; attempt++) {
     const now = Date.now();
     const slot = Math.max(now, nextApiSlot, blockedUntil);
-    nextApiSlot = slot + 300;
+    nextApiSlot = slot + 1200;
     if (slot > now) await wait(slot-now);
     const response = await fetch(url, {
       headers: { Authorization:"Bearer "+token, Accept:"application/json" }
@@ -20,8 +20,8 @@ const apiRequest = async (url, token) => {
     const proxyRetryUs = Number(response.headers.get("x-ratelimit-retry-after"));
     const delayMs = response.status === 429
       ? (Number.isFinite(retryHeader) && retryHeader > 0 ? retryHeader*1000
-        : Number.isFinite(proxyRetryUs) && proxyRetryUs > 0 ? Math.ceil(proxyRetryUs/1000) : 3000)
-      : 1000 * (attempt+1);
+        : Number.isFinite(proxyRetryUs) && proxyRetryUs > 0 ? Math.ceil(proxyRetryUs/1000) : 5000)
+      : (response.status === 503 ? 5000 * (attempt+1) : 2000 * (attempt+1));
     blockedUntil = Math.max(blockedUntil, Date.now()+Math.min(60000,delayMs));
     await wait(Math.min(60000,delayMs));
   }
@@ -191,8 +191,8 @@ export async function onRequest({ request, env }) {
     };
     // Keep all approved clans fresh within the one-minute scheduler interval.
     // A bounded concurrency avoids slow sequential runs leaving later clans stale.
-    for (let i=0;i<approved.length;i+=2) {
-      await Promise.all(approved.slice(i,i+2).map(processClan));
+    for (const clan of approved) {
+      await processClan(clan);
     }
     return json({ok:results.every(r=>r.ok),checked:approved.length,saved:results.filter(r=>r.ok).length,results,completed_at:new Date().toISOString()});
   } catch {
