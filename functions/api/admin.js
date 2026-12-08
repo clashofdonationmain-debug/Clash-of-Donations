@@ -38,7 +38,7 @@ export async function onRequest({request,env}){
    const current=await rest(env,"cod_site_settings?id=eq.1&select=season_start_at,season_end_at,season_key");
    const old=current[0]||{};
    const oldEnd=old.season_end_at?new Date(old.season_end_at):null;
-   const isNew=!old.season_key||!oldEnd||oldEnd.getTime()<=Date.now();
+   const isNew=!old.season_key||(oldEnd&&Number.isFinite(oldEnd.getTime())&&oldEnd.getTime()<=Date.now());
    const start=isNew?(oldEnd&&Number.isFinite(oldEnd.getTime())?oldEnd.toISOString():new Date().toISOString()):(old.season_start_at||new Date().toISOString());
    const key=isNew?"COD-"+start.replace(/[-:.TZ]/g,"").slice(0,14):old.season_key;
    await rest(env,"cod_site_settings?id=eq.1",{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({season_start_at:start,season_end_at:end.toISOString(),season_key:key,updated_at:new Date().toISOString()})});
