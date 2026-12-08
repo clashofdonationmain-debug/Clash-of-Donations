@@ -120,7 +120,7 @@ export async function onRequest({ request, env }) {
         if (playerRows.length) {
           const currentSave=await fetch(base+"/cod_current_members?on_conflict=clan_tag,player_tag",{
             method:"POST",headers:{...dbHeaders,Prefer:"resolution=merge-duplicates,return=minimal"},
-            body:JSON.stringify(playerRows.map(({last_seen_at,...row})=>row))
+            body:JSON.stringify(playerRows)
           });
           currentSaved=currentSave.ok;
         }
@@ -132,7 +132,7 @@ export async function onRequest({ request, env }) {
         if (playerRows.length) {
           const playerSave = await fetch(base+"/player_snapshots", {
             method:"POST", headers:{...dbHeaders,Prefer:"return=minimal"},
-            body:JSON.stringify(playerRows)
+            body:JSON.stringify(playerRows.map(({last_seen_at,...row})=>row))
           });
           playerSnapshotSaved = playerSave.ok;
         }

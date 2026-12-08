@@ -166,13 +166,13 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
   const clan=clans.find(c=>String(c.tag||'').toUpperCase()===String(tag||'').toUpperCase());
   document.getElementById('codMinusTitle').textContent='Minus Details · '+(clan?.name||tag)+' ('+tag+')';
   summary.textContent='Loading verified departed-player records…';
-  body.innerHTML='<tr><td colspan="4" class="empty">Loading…</td></tr>';
+  body.innerHTML='<tr><td colspan="3" class="empty">Loading…</td></tr>';
   overlay.hidden=false;overlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
   try{
    const data=await getMinus(tag),players=Array.isArray(data.players)?data.players:[];
-   body.innerHTML=players.length?players.map(p=>'<tr><td>'+esc(p.player_tag||'—')+'</td><td>'+esc(p.player_name||'—')+'</td><td class="cod-minus-value">− '+safeNum(p.minus_donated)+'</td><td class="cod-minus-value">− '+safeNum(p.minus_received)+'</td></tr>').join(''):'<tr><td colspan="4" class="empty">No departed players with recorded donations for this clan.</td></tr>';
-   summary.textContent=(data.player_count??players.length)+' players · Minus Donated: '+safeNum(data.minus_donated)+' · Minus Received: '+safeNum(data.minus_received);
-  }catch(err){summary.textContent='Could not load Minus Donation data';body.innerHTML='<tr><td colspan="4" class="empty">'+esc(err.message||'Please retry later')+'</td></tr>'}
+   body.innerHTML=players.length?players.map(p=>'<tr><td>'+esc(p.player_tag||'—')+'</td><td>'+esc(p.player_name||'—')+'</td><td class="cod-minus-value">'+safeNum(p.minus_donated)+'</td></tr>').join(''):'<tr><td colspan="3" class="empty">No departed players with recorded donations for this clan.</td></tr>';
+   summary.textContent=(data.player_count??players.length)+' players · Total donated before leaving: '+safeNum(data.minus_donated);
+  }catch(err){summary.textContent='Could not load Minus Donation data';body.innerHTML='<tr><td colspan="3" class="empty">'+esc(err.message||'Please retry later')+'</td></tr>'}
  }
  function closeDetails(){overlay.hidden=true;overlay.setAttribute('aria-hidden','true');document.body.style.overflow=''}
  close.addEventListener('click',closeDetails);

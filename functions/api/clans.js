@@ -35,12 +35,18 @@ export async function onRequest({ request, env }) {
       if (!departedRes.ok) return Response.json({ clans: [], configured: true, error: "Could not load departed player records." }, { status: 502, headers });
       departedRows = await departedRes.json();
     }
-    const minusByClan = new Map();
+    const latestDeparted = new Map();
     for (const player of departedRows) {
+      if (!(Number(player.donations_at_leave) > 0)) continue;
+      const key = String(player.clan_tag) + "|" + String(player.player_tag).toUpperCase();
+      const old = latestDeparted.get(key);
+      if (!old || new Date(player.left_at) > new Date(old.left_at)) latestDeparted.set(key, player);
+    }
+    const minusByClan = new Map();
+    for (const player of latestDeparted.values()) {
       const tag = player.clan_tag;
-      const totals = minusByClan.get(tag) || { donated: 0, received: 0, players: [] };
+      const totals = minusByClan.get(tag) || { donated: 0, players: [] };
       totals.donated += Math.max(0, Number(player.donations_at_leave) || 0);
-      totals.received += Math.max(0, Number(player.received_at_leave) || 0);
       totals.players.push(player);
       minusByClan.set(tag, totals);
     }
@@ -50,7 +56,7 @@ export async function onRequest({ request, env }) {
       const snapshots = Array.isArray(row.clan_snapshots) ? row.clan_snapshots : [];
       snapshots.sort((a,b) => String(b.captured_at).localeCompare(String(a.captured_at)));
       const latest = snapshots[0] || {};
-      const minus = minusByClan.get(row.tag) || { donated: 0, received: 0, players: [] };
+      const minus = minusByClan.get(row.tag) || { donated: 0, players: [] };
       return {
         tag: row.tag,
         badge_url: row.badge_url || null,
@@ -62,7 +68,6 @@ export async function onRequest({ request, env }) {
         donated: Number(latest.donated || 0),
         received: Number(latest.received || 0),
         minus_donated: minus.donated,
-        minus_received: minus.received,
         minus_player_count: minus.players.length,
         daily_donated: null,
         daily_received: null,
