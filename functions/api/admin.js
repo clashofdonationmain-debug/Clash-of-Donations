@@ -12,7 +12,7 @@ export async function onRequest({request,env}){
     rest(env,"clan_requests?status=eq.pending&select=id,tag,leader_player_tag,requested_at&order=requested_at.asc"),
     rest(env,"clan_removal_requests?status=eq.pending&select=id,tag,leader_player_tag,requested_at&order=requested_at.asc"),
     rest(env,"clans?select=tag,name,leader_name,approved,category,badge_url&order=name.asc"),
-    rest(env,"cod_site_settings?id=eq.1&select=instagram_url,telegram_url,facebook_url,season_start_at,season_end_at,season_key")
+    rest(env,"cod_site_settings?id=eq.1&select=instagram_url,telegram_url,facebook_url,season_start_at,season_end_at,season_key,maintenance_mode,maintenance_message")
    ]);
    return json({ok:true,requests,removals,clans,settings:settings[0]||{instagram_url:"",telegram_url:"",facebook_url:""}});
   }
