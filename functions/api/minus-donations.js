@@ -1,5 +1,5 @@
 // Minus Donation history: only departed players with recorded donations are counted.
-const json=(body,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"no-store","Content-Type":"application/json"}});
+const json=(body,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"public, max-age=5, s-maxage=15, stale-while-revalidate=30","Content-Type":"application/json"}});
 const clean=v=>String(v||"").trim().toUpperCase();
 export async function onRequest({request,env}){
   if(request.method!=="GET")return json({ok:false,error:"Method not allowed"},405);
