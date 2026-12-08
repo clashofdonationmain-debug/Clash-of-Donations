@@ -852,3 +852,98 @@ body.minus-modal-open { overflow: hidden !important; }
   #page-clan-details .detail-player-table td { padding: 3px 1px !important; font-size: 8px !important; }
   #page-clan-details .detail-player-table td:before { font-size: 6px !important; }
 }
+
+
+/* Reference-style Minus Donations view: dedicated, scrollable clan list. */
+#minusDonationModal {
+  z-index: 20000 !important;
+  position: fixed !important;
+  inset: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 12px !important;
+  background: rgba(2,7,15,.88) !important;
+}
+#minusDonationModal[hidden] { display: none !important; }
+#minusDonationModal .minus-modal {
+  display: flex !important;
+  flex-direction: column !important;
+  width: min(760px,100%) !important;
+  max-width: 100% !important;
+  max-height: 92dvh !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  padding: 14px !important;
+  border: 1px solid #347aa0 !important;
+  border-radius: 14px !important;
+  background: #0d1a2a !important;
+}
+#minusDonationModal .modal-heading {
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  padding: 6px 4px 12px !important;
+  margin: 0 0 8px !important;
+  border-bottom: 1px solid #29445c !important;
+  text-align: center !important;
+}
+#minusDonationModal .modal-heading > div { flex: 1 1 auto; min-width: 0; }
+#minusDonationModal .modal-heading .eyebrow { display: none !important; }
+#minusDonationModal .modal-heading h2 {
+  margin: 2px 0 5px !important;
+  color: #effaff !important;
+  font-size: 18px !important;
+  line-height: 1.3 !important;
+}
+#minusDonationModal .modal-heading p { font-size: 10px !important; }
+#minusDonationModal .table-scroll {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+#minusDonationModal table {
+  width: 100% !important;
+  min-width: 0 !important;
+  table-layout: fixed !important;
+  border-collapse: collapse !important;
+}
+#minusDonationModal th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 10px 6px !important;
+  background: #14283d !important;
+  color: #8fdcff !important;
+  font-size: 9px !important;
+  text-align: center !important;
+}
+#minusDonationModal td {
+  padding: 10px 6px !important;
+  border-bottom: 1px solid #29435a !important;
+  color: #e8f3fc !important;
+  font-size: 11px !important;
+  text-align: center !important;
+  overflow-wrap: anywhere !important;
+}
+#minusDonationModal th:nth-child(1), #minusDonationModal td:nth-child(1) { width: 37%; }
+#minusDonationModal th:nth-child(2), #minusDonationModal td:nth-child(2) { width: 38%; }
+#minusDonationModal th:nth-child(3), #minusDonationModal td:nth-child(3) { width: 25%; }
+#minusDonationModal .minus-value { color: #ff9bad !important; font-weight: 800 !important; }
+@media(max-width:760px) {
+  #minusDonationModal { padding: 0 !important; }
+  #minusDonationModal .minus-modal {
+    width: 100% !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
+    border: 0 !important;
+    padding: 12px 9px calc(12px + env(safe-area-inset-bottom)) !important;
+  }
+  #minusDonationModal .modal-heading { padding: 8px 4px 10px !important; }
+  #minusDonationModal .modal-heading h2 { font-size: 16px !important; }
+  #minusDonationModal .modal-heading p { font-size: 9px !important; }
+  #minusDonationModal th { padding: 9px 3px !important; font-size: 8px !important; }
+  #minusDonationModal td { padding: 10px 3px !important; font-size: 10px !important; }
+}
