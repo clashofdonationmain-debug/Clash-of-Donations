@@ -13,7 +13,7 @@ export async function onRequest({request,env}){
     if(!clanRes.ok)return json({ok:false,error:"Could not verify clan"},502);
     const clan=(await clanRes.json())[0];
     if(!clan||!clan.approved||clan.removed_at)return json({ok:false,error:"Clan is not currently approved"},404);
-    const res=await fetch(base+"/cod_departed_members?select=player_tag,player_name,exp_level,donations_at_leave,received_at_leave,left_at&clan_tag=eq."+encodeURIComponent(tag)+"&donations_at_leave=gt.0&order=left_at.desc&limit=10000",{headers});
+    const res=await fetch(base+"/cod_departed_members?select=player_tag,player_name,exp_level,donations_at_leave,received_at_leave,left_at&clan_tag=eq."+encodeURIComponent(tag)+"&order=left_at.desc&limit=10000",{headers});
     if(!res.ok)return json({ok:false,error:"Could not load Minus Donation history"},502);
     const rows=await res.json();
     const players=rows.map(p=>({

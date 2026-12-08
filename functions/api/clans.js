@@ -26,7 +26,7 @@ export async function onRequest({ request, env }) {
     let departedRows = [];
     if (approvedTags.length) {
       const inTags = "(" + approvedTags.map(tag => '"' + String(tag).replace(/"/g, '') + '"').join(",") + ")";
-      const departedUrl = base + "/cod_departed_members?select=clan_tag,player_tag,player_name,exp_level,donations_at_leave,received_at_leave,left_at&clan_tag=in." + encodeURIComponent(inTags) + "&donations_at_leave=gt.0&order=left_at.desc&limit=10000";
+      const departedUrl = base + "/cod_departed_members?select=clan_tag,player_tag,player_name,exp_level,donations_at_leave,received_at_leave,left_at&clan_tag=in." + encodeURIComponent(inTags) + "&order=left_at.desc&limit=10000";
       const departedRes = await fetch(departedUrl, { headers: {
         "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
         "Authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
@@ -34,24 +34,6 @@ export async function onRequest({ request, env }) {
       }});
       if (!departedRes.ok) return Response.json({ clans: [], configured: true, error: "Could not load departed player records." }, { status: 502, headers });
       departedRows = await departedRes.json();
-    }
-    const activeByClan = new Map();
-    if (approvedTags.length) {
-      const inTags = "(" + approvedTags.map(tag => '"' + String(tag).replace(/"/g, '') + '"').join(",") + ")";
-      const activeRes = await fetch(base + "/cod_current_members?select=clan_tag,donations,donations_received&clan_tag=in." + encodeURIComponent(inTags) + "&limit=10000", { headers: {
-        "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
-        "Authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
-        "Accept": "application/json"
-      }});
-      if (!activeRes.ok) return Response.json({ clans: [], configured: true, error: "Could not load active clan roster totals." }, { status: 502, headers });
-      const activeMembers = await activeRes.json();
-      for (const member of activeMembers) {
-        const totals = activeByClan.get(member.clan_tag) || { donated: 0, received: 0, count: 0 };
-        totals.donated += Math.max(0, Number(member.donations) || 0);
-        totals.received += Math.max(0, Number(member.donations_received) || 0);
-        totals.count++;
-        activeByClan.set(member.clan_tag, totals);
-      }
     }
     const minusByClan = new Map();
     for (const player of departedRows) {
@@ -69,7 +51,6 @@ export async function onRequest({ request, env }) {
       snapshots.sort((a,b) => String(b.captured_at).localeCompare(String(a.captured_at)));
       const latest = snapshots[0] || {};
       const minus = minusByClan.get(row.tag) || { donated: 0, received: 0, players: [] };
-      const activeTotals = activeByClan.get(row.tag);
       return {
         tag: row.tag,
         badge_url: row.badge_url || null,
@@ -78,8 +59,8 @@ export async function onRequest({ request, env }) {
         description: row.description || "",
         category: row.category || "ac",
         tracking_started_at: row.tracking_started_at || null,
-        donated: activeTotals ? activeTotals.donated : Number(latest.donated || 0),
-        received: activeTotals ? activeTotals.received : Number(latest.received || 0),
+        donated: Number(latest.donated || 0),
+        received: Number(latest.received || 0),
         minus_donated: minus.donated,
         minus_received: minus.received,
         minus_player_count: minus.players.length,
@@ -89,50 +70,52 @@ export async function onRequest({ request, env }) {
       };
     });
 
-    // Daily totals use each clan's own tracking start, not a global 10:30 reset.
-    // The active 24-hour window is anchored to tracking_started_at.
+    // Daily COD totals reset at 10:30 AM Asia/Kolkata for every approved clan.
+    const indiaParts = date => {
+      const out = {};
+      for (const part of new Intl.DateTimeFormat("en-CA", {timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date)) {
+        if (part.type !== "literal") out[part.type] = Number(part.value);
+      }
+      return out;
+    };
+    const indiaTime = (parts,hour,minute) => new Date(Date.UTC(parts.year,parts.month-1,parts.day,hour,minute)-330*60000);
     if (clans.length) {
       const now = new Date();
-      const active = clans.filter(c => c.tracking_started_at && Number.isFinite(new Date(c.tracking_started_at).getTime()));
-      const totals = await Promise.all(active.map(async clan => {
+      const today = indiaParts(now);
+      const todayReset = indiaTime(today,10,30);
+      const windowStart = now >= todayReset ? todayReset : new Date(todayReset.getTime()-86400000);
+      const recentStart = new Date(now.getTime()-10*60000);
+      const totals = await Promise.all(clans.filter(c=>c.tracking_started_at && Number.isFinite(new Date(c.tracking_started_at).getTime())).map(async clan => {
         const trackingStart = new Date(clan.tracking_started_at);
-        const elapsed = Math.max(0, now.getTime() - trackingStart.getTime());
-        const windowStart = new Date(trackingStart.getTime() + Math.floor(elapsed / 86400000) * 86400000);
-        const firstWindow = elapsed < 86400000;
+        const firstWindow = trackingStart > windowStart;
         const baselineAt = firstWindow ? trackingStart : windowStart;
-        const recentStart = new Date(now.getTime() - 10 * 60000);
         const rpcRes = await fetch(base + "/rpc/cod_daily_clan_totals", {
-          method: "POST",
-          headers: {
-            "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
-            "Authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
-            "Content-Type": "application/json",
-            "Accept": "application/json"
+          method:"POST",
+          headers:{
+            "apikey":env.SUPABASE_SERVICE_ROLE_KEY,
+            "Authorization":"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,
+            "Content-Type":"application/json",
+            "Accept":"application/json"
           },
-          body: JSON.stringify({
-            p_clan_tag: clan.tag,
-            p_tracking_started_at: trackingStart.toISOString(),
-            p_window_start: windowStart.toISOString(),
-            p_recent_after: recentStart.toISOString(),
-            p_first_window: firstWindow
+          body:JSON.stringify({
+            p_clan_tag:clan.tag,
+            p_tracking_started_at:trackingStart.toISOString(),
+            p_window_start:baselineAt.toISOString(),
+            p_recent_after:recentStart.toISOString(),
+            p_first_window:firstWindow
           })
         });
-        if (!rpcRes.ok) return { tag: clan.tag, complete: false };
-        const result = await rpcRes.json();
-        const total = Array.isArray(result) ? result[0] : result;
-        if (!total || total.complete !== true) return { tag: clan.tag, complete: false };
-        return {
-          tag: clan.tag,
-          donated: Number(total.daily_donated),
-          received: Number(total.daily_received),
-          complete: Number.isFinite(Number(total.daily_donated)) && Number.isFinite(Number(total.daily_received))
-        };
+        if (!rpcRes.ok) return {tag:clan.tag,complete:false};
+        const result=await rpcRes.json();
+        const total=Array.isArray(result)?result[0]:result;
+        if (!total || total.complete!==true) return {tag:clan.tag,complete:false};
+        return {tag:clan.tag,donated:Number(total.daily_donated),received:Number(total.daily_received),complete:Number.isFinite(Number(total.daily_donated))&&Number.isFinite(Number(total.daily_received))};
       }));
       for (const total of totals) {
-        const clan = clans.find(c => c.tag === total.tag);
+        const clan=clans.find(c=>c.tag===total.tag);
         if (clan && total.complete) {
-          clan.daily_donated = total.donated;
-          clan.daily_received = total.received;
+          clan.daily_donated=total.donated;
+          clan.daily_received=total.received;
         }
       }
     }

@@ -25,11 +25,17 @@ export default {
           }
         });
         const body = await response.text();
-        if (!response.ok) {
-          console.error("COD live sync failed:", response.status, body.slice(0, 500));
+        let result = null;
+        try { result = JSON.parse(body); } catch {}
+        if (!response.ok || result?.ok !== true) {
+          console.error("COD live sync did not fully succeed:", response.status, body.slice(0, 1000));
           return;
         }
-        console.log("COD live sync completed:", body.slice(0, 1000));
+        console.log("COD live sync completed:", JSON.stringify({
+          checked: result.checked,
+          saved: result.saved,
+          completed_at: result.completed_at
+        }));
       } catch (error) {
         console.error("COD live sync request failed:", String(error?.message || error));
       }
