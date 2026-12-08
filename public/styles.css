@@ -630,3 +630,130 @@
  #minusDonationModal th,#minusDonationModal td{padding:9px 3px;font-size:9px}
  #minusDonationModal th{font-size:7px}
 }
+
+
+/* COD mobile compact leaderboard: preserve the table layout and reclaim vertical space. */
+@media (max-width: 760px) {
+  #page-clans .table-scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden !important;
+    overflow-y: visible !important;
+  }
+  #page-clans .table-scroll table {
+    display: table !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+  }
+  #page-clans .table-scroll thead { display: table-header-group !important; }
+  #page-clans .table-scroll tbody { display: table-row-group !important; }
+  #page-clans .table-scroll thead tr,
+  #page-clans .table-scroll tbody tr.clan-row { display: table-row !important; }
+  #page-clans .table-scroll th,
+  #page-clans .table-scroll td {
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+    vertical-align: middle !important;
+  }
+  #page-clans .table-scroll th {
+    padding: 7px 2px !important;
+    font-size: 7px !important;
+    line-height: 1.15 !important;
+    letter-spacing: 0 !important;
+    white-space: normal !important;
+    text-align: center !important;
+  }
+  #page-clans .table-scroll td {
+    padding: 7px 2px !important;
+    border-bottom: 1px solid #263b52 !important;
+    font-size: 8px !important;
+    line-height: 1.2 !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  #page-clans .table-scroll td::before { content: none !important; display: none !important; }
+  /* Keep the five useful fields visible on mobile: Rank, Clan, Leader, Donated, Minus. */
+  #page-clans .table-scroll th:nth-child(4),
+  #page-clans .table-scroll td:nth-child(4),
+  #page-clans .table-scroll th:nth-child(5),
+  #page-clans .table-scroll td:nth-child(5),
+  #page-clans .table-scroll th:nth-child(7),
+  #page-clans .table-scroll td:nth-child(7) { display: none !important; }
+  #page-clans .table-scroll th:nth-child(1),
+  #page-clans .table-scroll td:nth-child(1) { width: 7% !important; text-align: center !important; }
+  #page-clans .table-scroll th:nth-child(2),
+  #page-clans .table-scroll td:nth-child(2) { width: 34% !important; text-align: left !important; }
+  #page-clans .table-scroll th:nth-child(3),
+  #page-clans .table-scroll td:nth-child(3) { width: 21% !important; text-align: center !important; }
+  #page-clans .table-scroll th:nth-child(6),
+  #page-clans .table-scroll td:nth-child(6) { width: 20% !important; text-align: right !important; }
+  #page-clans .table-scroll th:nth-child(8),
+  #page-clans .table-scroll td:nth-child(8) { width: 18% !important; text-align: center !important; }
+  #page-clans .table-scroll td:nth-child(2) { white-space: nowrap !important; }
+  #page-clans .table-scroll td:nth-child(2) .mobile-clan-name {
+    display: flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    min-width: 0 !important;
+  }
+  #page-clans .table-scroll td:nth-child(2) .clan-badge {
+    width: 23px !important;
+    height: 23px !important;
+    flex: 0 0 23px !important;
+    object-fit: contain;
+  }
+  #page-clans .table-scroll td:nth-child(2) .mobile-clan-name > span {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+  }
+  #page-clans .table-scroll td:nth-child(2) b {
+    display: block !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    font-size: 8px !important;
+    line-height: 1.2 !important;
+  }
+  #page-clans .table-scroll td:nth-child(2) small {
+    display: block !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    font-size: 6px !important;
+    line-height: 1.1 !important;
+  }
+  #page-clans .table-scroll td:nth-child(3) {
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    font-size: 8px !important;
+  }
+  #page-clans .minus-d-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 5px 1px !important;
+    border-radius: 6px !important;
+    font-size: 8px !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
+  }
+  #page-clans .table-bottom { padding: 8px 10px !important; }
+}
+
+/* Keep the Minus Donation dialog above the page and lock background scrolling. */
+body.minus-modal-open { overflow: hidden !important; }
+#minusDonationModal { z-index: 10000 !important; }
+#minusDonationModal[hidden] { display: none !important; }
+#minusDonationModal .minus-modal { overscroll-behavior: contain; }
+#minusDonationModal .table-scroll { -webkit-overflow-scrolling: touch; }
+#minusDonationModal .minus-modal:focus { outline: none; }
