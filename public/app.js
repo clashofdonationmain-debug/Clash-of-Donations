@@ -55,7 +55,7 @@ async function openMinusDonations(tag){
  const safeTag=String(tag||'').trim().toUpperCase();
  const rows=document.getElementById('minusPlayerRows'),summary=document.getElementById('minusModalSummary');
  const clan=clans.find(c=>String(c.tag||'').toUpperCase()===safeTag);
- document.getElementById('minusModalTitle').textContent='Minus Donations · '+(clan?.name||safeTag);
+ document.getElementById('minusModalTitle').textContent='Minus Donations for Clan: (#'+safeTag+')';
  summary.textContent='Loading departed player records…';
  rows.innerHTML='<tr><td colspan="3" class="empty">Loading…</td></tr>';
  minusModalTrigger=document.activeElement;
