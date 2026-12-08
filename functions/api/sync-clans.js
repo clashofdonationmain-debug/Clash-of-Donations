@@ -180,13 +180,24 @@ export async function onRequest({ request, env }) {
         if (playerRows.length) {
           const playerSave = await fetch(base+"/player_snapshots", {
             method:"POST", headers:{...dbHeaders,Prefer:"return=minimal"},
-            body:JSON.stringify(playerRows.map(({last_seen_at,...row})=>row))
+            // joined_at and last_seen_at belong only to cod_current_members, not player_snapshots.
+            body:JSON.stringify(playerRows.map(({last_seen_at,joined_at,...row})=>row))
           });
           playerSnapshotSaved = playerSave.ok;
+          if (!playerSnapshotSaved) {
+            const detail = (await playerSave.text()).slice(0,1200);
+            await recordResult({
+              tag,ok:false,error:"Current roster refreshed, but player snapshot insert failed.",
+              http_status:playerSave.status,detail,
+              member_count:members.length,current_members_saved:playerRows.length,
+              player_snapshots_saved:0
+            });
+            return;
+          }
         }
         await recordResult({tag,ok:playerSnapshotSaved,donated,received,member_count:members.length,player_snapshots_saved:playerSnapshotSaved?playerRows.length:0,current_members_saved:playerRows.length,departed_members_saved:departed.length,player_snapshot_error:playerSnapshotSaved?undefined:"Player snapshots could not be saved"});
       } catch (error) {
-        await recordResult({tag,ok:false,error:String(error?.message||"Fetch failed").slice(0,180)});
+        await recordResult({tag,ok:false,error:String(error?.message||"Fetch failed").slice(0,180),detail:String(error?.stack||"").slice(0,1200)});
       }
     };
     // Keep all approved clans fresh within the one-minute scheduler interval.
