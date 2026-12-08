@@ -475,3 +475,66 @@
   #page-clans .minus-d-btn{min-width:90px}
   #page-clans .table-bottom{padding:12px}
 }
+
+
+/* Mobile clan cards: single-column metric rows prevent labels and values colliding. */
+@media(max-width:760px){
+  #page-clans .table-scroll tbody tr.clan-row{
+    grid-template-columns:minmax(0,1fr);
+    padding:10px 14px;
+    gap:0;
+  }
+  #page-clans .table-scroll tbody tr.clan-row td{
+    grid-column:1/-1;
+    width:100%;
+    min-height:38px;
+    padding:8px 2px;
+    justify-content:space-between;
+    text-align:right;
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+  #page-clans .table-scroll tbody tr.clan-row td::before{
+    content:attr(data-label);
+    display:block;
+    flex:0 0 44%;
+    max-width:44%;
+    white-space:normal;
+    overflow-wrap:normal;
+    word-break:normal;
+    line-height:1.35;
+    font-size:9px;
+    letter-spacing:.04em;
+  }
+  #page-clans .table-scroll tbody tr.clan-row td[data-label="RANK"]{
+    min-height:30px;
+    justify-content:flex-start;
+    white-space:nowrap;
+  }
+  #page-clans .table-scroll tbody tr.clan-row td[data-label="RANK"]::before{
+    content:"RANK";
+    flex:0 0 auto;
+    max-width:none;
+    margin-right:10px;
+  }
+  #page-clans .table-scroll tbody tr.clan-row td[data-label="CLAN"]{
+    justify-content:flex-start;
+    min-height:58px;
+    text-align:left;
+  }
+  #page-clans .table-scroll tbody tr.clan-row td[data-label="CLAN"]::before{content:none}
+  #page-clans .table-scroll tbody tr.clan-row td[data-label="MINUS DONATION"]{
+    justify-content:space-between;
+    min-height:52px;
+  }
+  #page-clans .table-scroll tbody tr.clan-row td[data-label="MINUS DONATION"]::before{
+    flex:1 1 auto;
+    max-width:none;
+  }
+  #page-clans .table-scroll tbody tr.clan-row td:not([data-label="RANK"]):not([data-label="CLAN"])>*{
+    min-width:0;
+  }
+  #page-clans .table-scroll tbody tr.clan-row td:not([data-label="RANK"]):not([data-label="CLAN"]){
+    font-variant-numeric:tabular-nums;
+  }
+}
