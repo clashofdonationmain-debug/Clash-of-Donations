@@ -1,5 +1,5 @@
 export async function onRequest({env}) {
- const headers={"Cache-Control":"no-store","Content-Type":"application/json"};
+ const headers={"Cache-Control":"public, max-age=5, s-maxage=15, stale-while-revalidate=30","Content-Type":"application/json"};
  if(!env.SUPABASE_URL||!env.SUPABASE_SERVICE_ROLE_KEY)return Response.json({ok:false,error:"Season clock is not configured."},{status:503,headers});
  const base=env.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1/cod_site_settings?id=eq.1&select=season_start_at,season_end_at,season_key";
  try{
