@@ -17,8 +17,9 @@ export async function onRequest({ request, env }) {
     for (const s of snapshots) {
       const clan = byTag.get(String(s.clan_tag).toUpperCase());
       if (!clan || !clan.approved || clan.removed_at || !clan.tracking_started_at || new Date(s.captured_at)<new Date(clan.tracking_started_at)) continue;
-      const key = String(s.season_key || "");
-      if (!key) continue;
+      const rawKey = String(s.season_key || "").trim();
+      const key = rawKey.replace(/^COD[-_]/i, "");
+      if (!/^\\d{4}-\\d{2}$/.test(key)) continue;
       const groupKey = key+"|"+String(s.clan_tag).toUpperCase();
       const old = groups.get(groupKey);
       if (!old || new Date(s.captured_at)>new Date(old.captured_at)) groups.set(groupKey,{season_key:key,captured_at:s.captured_at,clan_tag:s.clan_tag,name:clan.name||"Unknown Clan",clan_badge_url:clan.badge_url||null,leader:clan.leader_name||"—",donated:Number(s.donated)||0,received:Number(s.received)||0,clan_rank:s.clan_rank});
