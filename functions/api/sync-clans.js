@@ -289,8 +289,8 @@ export async function onRequest({ request, env }) {
             return;
           }
         }
-        // Retain detailed player/clan snapshots for the latest 90 days only.
-        const retentionCutoff=new Date(Date.now()-90*24*60*60*1000).toISOString();
+        // Retain detailed player/clan snapshots for the latest 30 days only.
+        const retentionCutoff=new Date(Date.now()-30*24*60*60*1000).toISOString();
         const [playerCleanup,clanCleanup]=await Promise.all([
           fetch(base+"/player_snapshots?clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=lt."+encodeURIComponent(retentionCutoff),{method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}}),
           fetch(base+"/clan_snapshots?clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=lt."+encodeURIComponent(retentionCutoff),{method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}})
