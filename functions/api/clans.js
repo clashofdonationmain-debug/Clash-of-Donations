@@ -1,7 +1,7 @@
 // Cloudflare Pages Function: read approved COD clans and their latest stored snapshot.
 // Supabase service-role credentials remain server-side in Cloudflare Pages secrets.
 export async function onRequest({ request, env }) {
-  const headers = { "Cache-Control": "no-store", "Content-Type": "application/json" };
+  const headers = { "Cache-Control": "public, max-age=5, s-maxage=15, stale-while-revalidate=30", "Content-Type": "application/json" };
   if (request.method !== "GET") {
     return Response.json({ clans: [], configured: false, error: "Method not allowed" }, { status: 405, headers });
   }
