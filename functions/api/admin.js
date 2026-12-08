@@ -12,7 +12,7 @@ export async function onRequest({request,env}){
     rest(env,"clan_requests?status=eq.pending&select=id,tag,leader_player_tag,requested_at&order=requested_at.asc"),
     rest(env,"clan_removal_requests?status=eq.pending&select=id,tag,leader_player_tag,requested_at&order=requested_at.asc"),
     rest(env,"clans?select=tag,name,leader_name,approved,category,badge_url&order=name.asc"),
-    rest(env,"cod_site_settings?id=eq.1&select=instagram_url,telegram_url,facebook_url")
+    rest(env,"cod_site_settings?id=eq.1&select=instagram_url,telegram_url,facebook_url,season_start_at,season_end_at,season_key")
    ]);
    return json({ok:true,requests,removals,clans,settings:settings[0]||{instagram_url:"",telegram_url:"",facebook_url:""}});
   }
@@ -30,6 +30,19 @@ export async function onRequest({request,env}){
    const badge=clan.badgeUrls?.medium||clan.badgeUrls?.large||clan.badgeUrls?.small||null;
    await rest(env,"clans",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({tag:clan.tag||tag,name:clan.name||tag,leader_name:leader?.name||"",description:clan.description||"",category,approved:true,tracking_started_at:new Date().toISOString(),badge_url:badge})});
    return json({ok:true,message:"Clan added using official Clash of Clans data.",clan:{tag:clan.tag||tag,name:clan.name||tag}});
+  }
+  if(action==="season-time"){
+   const raw=String(b.season_end_at||"").trim();
+   const end=new Date(raw);
+   if(!raw||!Number.isFinite(end.getTime())||end.getTime()<=Date.now())throw new Error("Choose a future season end date and time.");
+   const current=await rest(env,"cod_site_settings?id=eq.1&select=season_start_at,season_end_at,season_key");
+   const old=current[0]||{};
+   const oldEnd=old.season_end_at?new Date(old.season_end_at):null;
+   const isNew=!old.season_key||!oldEnd||oldEnd.getTime()<=Date.now();
+   const start=isNew?(oldEnd&&Number.isFinite(oldEnd.getTime())?oldEnd.toISOString():new Date().toISOString()):(old.season_start_at||new Date().toISOString());
+   const key=isNew?"COD-"+start.replace(/[-:.TZ]/g,"").slice(0,14):old.season_key;
+   await rest(env,"cod_site_settings?id=eq.1",{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({season_start_at:start,season_end_at:end.toISOString(),season_key:key,updated_at:new Date().toISOString()})});
+   return json({ok:true,message:"Season end time saved. The live countdown is now active.",season_start_at:start,season_end_at:end.toISOString(),season_key:key});
   }
   if(action==="social-links"){
    const clean=(v)=>{const value=String(v||"").trim();if(!value)return "";let u;try{u=new URL(value)}catch{throw new Error("Enter valid social media URLs.");}if(u.protocol!=="https:")throw new Error("Social links must use HTTPS.");return u.toString();};
