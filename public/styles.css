@@ -412,3 +412,25 @@
  #page-clans .table-scroll th:nth-child(n+4),#page-clans .table-scroll td:nth-child(n+4){width:13%}
  #page-clans .table-scroll td:nth-child(3){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:normal;font-size:8px}
 }
+
+
+/* Minus Donation leaderboard and departed-player detail */
+.minus-d-btn{display:inline-flex;align-items:center;justify-content:center;min-width:72px;padding:7px 9px;border:1px solid #a34d65;border-radius:8px;background:#301725;color:#ff9bad;font-weight:800;font-size:11px;font-variant-numeric:tabular-nums;cursor:pointer}
+.minus-d-btn:active{transform:scale(.97)}
+.modal-overlay#minusDonationModal{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;background:#020812d9;backdrop-filter:blur(7px)}
+.modal-overlay#minusDonationModal[hidden]{display:none!important}
+#minusDonationModal .minus-modal{width:min(760px,100%);max-height:min(82vh,760px);overflow:auto;padding:18px;border:1px solid #315b7b;border-radius:18px;background:linear-gradient(145deg,#132337,#091522);box-shadow:0 24px 70px #0009}
+#minusDonationModal .modal-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+#minusDonationModal .modal-heading h2{margin:5px 0;color:#effaff;font-size:20px}
+#minusDonationModal .modal-heading p{margin:0;color:#9cb4ca;font-size:11px;line-height:1.5}
+#minusDonationModal .table-scroll{overflow:auto}
+#minusDonationModal table{width:100%;min-width:480px;border-collapse:collapse}
+#minusDonationModal th,#minusDonationModal td{padding:11px 9px;border-bottom:1px solid #29435a;text-align:left;font-size:11px}
+#minusDonationModal th{color:#8fc5e8;font-size:9px;letter-spacing:.1em}
+#minusDonationModal .minus-value{color:#ff9bad;font-weight:800;font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+ #page-clans .table-scroll table{min-width:690px}
+ #page-clans .table-scroll th:last-child,#page-clans .table-scroll td:last-child{min-width:78px;text-align:center}
+ #minusDonationModal .minus-modal{padding:13px;border-radius:14px}
+ #minusDonationModal th,#minusDonationModal td{padding:9px 7px;font-size:10px}
+}
