@@ -22,12 +22,35 @@ export async function onRequest({ request, env }) {
       return Response.json({ clans: [], configured: true, error: "Supabase query failed." }, { status: 502, headers });
     }
     const rows = await upstream.json();
+    const approvedTags = rows.filter(row => row.approved === true).map(row => row.tag);
+    let departedRows = [];
+    if (approvedTags.length) {
+      const inTags = "(" + approvedTags.map(tag => '"' + String(tag).replace(/"/g, '') + '"').join(",") + ")";
+      const departedUrl = base + "/cod_departed_members?select=clan_tag,player_tag,player_name,exp_level,donations_at_leave,received_at_leave,left_at&clan_tag=in." + encodeURIComponent(inTags) + "&donations_at_leave=gt.0&order=left_at.desc&limit=10000";
+      const departedRes = await fetch(departedUrl, { headers: {
+        "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
+        "Authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
+        "Accept": "application/json"
+      }});
+      if (!departedRes.ok) return Response.json({ clans: [], configured: true, error: "Could not load departed player records." }, { status: 502, headers });
+      departedRows = await departedRes.json();
+    }
+    const minusByClan = new Map();
+    for (const player of departedRows) {
+      const tag = player.clan_tag;
+      const totals = minusByClan.get(tag) || { donated: 0, received: 0, players: [] };
+      totals.donated += Math.max(0, Number(player.donations_at_leave) || 0);
+      totals.received += Math.max(0, Number(player.received_at_leave) || 0);
+      totals.players.push(player);
+      minusByClan.set(tag, totals);
+    }
     const activeRows = rows.filter(row => row.approved === true); 
     const banned = rows.filter(row => row.removed_at && row.approved !== true).map(row => ({tag:row.tag,name:row.name,badge_url:row.badge_url||null,removed_at:row.removed_at}));
     const clans = activeRows.map(row => {
       const snapshots = Array.isArray(row.clan_snapshots) ? row.clan_snapshots : [];
       snapshots.sort((a,b) => String(b.captured_at).localeCompare(String(a.captured_at)));
       const latest = snapshots[0] || {};
+      const minus = minusByClan.get(row.tag) || { donated: 0, received: 0, players: [] };
       return {
         tag: row.tag,
         badge_url: row.badge_url || null,
@@ -36,8 +59,11 @@ export async function onRequest({ request, env }) {
         description: row.description || "",
         category: row.category || "ac",
         tracking_started_at: row.tracking_started_at || null,
-        donated: Number(latest.donated || 0),
-        received: Number(latest.received || 0),
+        donated: Math.max(0, Number(latest.donated || 0) - minus.donated),
+        received: Math.max(0, Number(latest.received || 0) - minus.received),
+        minus_donated: minus.donated,
+        minus_received: minus.received,
+        minus_player_count: minus.players.length,
         daily_donated: null,
         daily_received: null,
         captured_at: latest.captured_at || null
