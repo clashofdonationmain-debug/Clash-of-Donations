@@ -102,6 +102,7 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
  let metric='daily_donated';
  const clanTable=document.querySelector('#page-clans .table-card');
  function setMetricLayout(value){clanTable?.setAttribute('data-leaderboard-metric',value);}
+ setMetricLayout('daily_donated');
  const minusCache=new Map();
  const overlay=document.getElementById('codMinusOverlay');
  const close=document.getElementById('codMinusClose');
