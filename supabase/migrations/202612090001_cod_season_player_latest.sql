@@ -7,8 +7,8 @@ returns table (
   player_tag text,
   player_name text,
   exp_level integer,
-  donations integer,
-  donations_received integer,
+  donations bigint,
+  donations_received bigint,
   captured_at timestamptz
 )
 language sql
