@@ -203,11 +203,9 @@ export async function onRequest({ request, env }) {
         await recordResult({tag,ok:false,error:String(error?.message||"Fetch failed").slice(0,180),detail:String(error?.stack||"").slice(0,1200)});
       }
     };
-    // Keep all approved clans fresh within the one-minute scheduler interval.
-    // A bounded concurrency avoids slow sequential runs leaving later clans stale.
-    for (const clan of approved) {
-      await processClan(clan);
-    }
+    // Launch all clans in parallel; apiRequest globally spaces outbound starts.
+    // This prevents a slow/maintenance response for one clan from starving later clans.
+    await Promise.all(approved.map(clan => processClan(clan)));
     return json({ok:results.every(r=>r.ok),checked:approved.length,saved:results.filter(r=>r.ok).length,results,completed_at:new Date().toISOString()});
   } catch {
     return json({ok:false,error:"Live sync could not reach Supabase."},502);
