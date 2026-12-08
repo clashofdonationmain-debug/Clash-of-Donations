@@ -183,16 +183,17 @@ export async function onRequest({ request, env }) {
           await recordResult({tag,ok:false,error:"Could not update clan profile in Supabase."});
           return;
         }
-        const snapshot = await fetch(base+"/clan_snapshots", {
-          method:"POST", headers:{...dbHeaders,Prefer:"return=minimal"},
-          body:JSON.stringify({
-            clan_tag:tag, season_key:currentSeasonKey, clan_rank:null,
-            donated, received, member_count:Number(clan.members)||members.length
-          })
-        });
-        if (!snapshot.ok) {
-          await recordResult({tag,ok:false,error:"Clan profile refreshed, but snapshot could not be saved."});
-          return;
+        const memberCount=Number(clan.members)||members.length;
+        const latestClanRes=await fetch(base+"/clan_snapshots?select=donated,received,member_count,captured_at&clan_tag=eq."+encodeURIComponent(tag)+"&season_key=eq."+encodeURIComponent(currentSeasonKey)+"&order=captured_at.desc&limit=1",{headers:dbHeaders});
+        if(!latestClanRes.ok){await recordResult({tag,ok:false,error:"Could not check the latest clan snapshot."});return;}
+        const latestClan=(await latestClanRes.json())[0];
+        const clanSnapshotDue=!latestClan||Number(latestClan.donated)!==donated||Number(latestClan.received)!==received||Number(latestClan.member_count)!==memberCount||Date.now()-new Date(latestClan.captured_at).getTime()>=10*60*1000;
+        if(clanSnapshotDue){
+          const snapshot=await fetch(base+"/clan_snapshots",{
+            method:"POST",headers:{...dbHeaders,Prefer:"return=minimal"},
+            body:JSON.stringify({clan_tag:tag,season_key:currentSeasonKey,clan_rank:null,donated,received,member_count:memberCount})
+          });
+          if(!snapshot.ok){await recordResult({tag,ok:false,error:"Clan profile refreshed, but snapshot could not be saved."});return;}
         }
         const playerRows = members.filter(m => m.tag).map(m => ({
           clan_tag: tag,
@@ -212,6 +213,15 @@ export async function onRequest({ request, env }) {
         }
         const previousMembers = await currentRes.json();
         const previousByTag = new Map(previousMembers.map(m=>[cleanTag(m.player_tag),m]));
+        // Read a bounded recent window and keep only the latest saved snapshot per player.
+        // A heartbeat every 10 minutes preserves the existing +/-15 minute hourly/daily baseline tolerance.
+        const recentSnapshotRes=await fetch(base+"/player_snapshots?select=player_tag,donations,donations_received,exp_level,town_hall_level,captured_at&clan_tag=eq."+encodeURIComponent(tag)+"&order=captured_at.desc&limit=1000",{headers:dbHeaders});
+        if(!recentSnapshotRes.ok){await recordResult({tag,ok:false,error:"Could not check recent player snapshots; snapshot storage was not changed."});return;}
+        const latestSnapshotByTag=new Map();
+        for(const snapshot of await recentSnapshotRes.json()){
+          const playerTag=cleanTag(snapshot.player_tag);
+          if(playerTag&&!latestSnapshotByTag.has(playerTag))latestSnapshotByTag.set(playerTag,snapshot);
+        }
         const joinedAt = new Date().toISOString();
         for (const member of playerRows) member.joined_at = previousByTag.get(member.player_tag)?.joined_at || joinedAt;
         const presentTags = new Set(playerRows.map(m=>m.player_tag));
@@ -255,26 +265,31 @@ export async function onRequest({ request, env }) {
           await recordResult({tag,ok:false,error:"Player snapshots saved, but current roster totals could not be refreshed."});
           return;
         }
-        let playerSnapshotSaved = true;
-        if (playerRows.length) {
-          const playerSave = await fetch(base+"/player_snapshots", {
-            method:"POST", headers:{...dbHeaders,Prefer:"return=minimal"},
-            // joined_at and last_seen_at belong only to cod_current_members, not player_snapshots.
-            body:JSON.stringify(playerRows.map(({last_seen_at,joined_at,...row})=>row))
+        // Store player snapshots only when tracked values change, a player rejoins,
+        // or a 10-minute heartbeat is due. This cuts duplicate rows without losing
+        // the fresh boundary samples required by hourly and daily donation calculations.
+        const snapshotRows=playerRows.filter(member=>{
+          const previous=latestSnapshotByTag.get(member.player_tag);
+          if(!previous)return true;
+          if(new Date(member.joined_at)>new Date(previous.captured_at))return true;
+          if(Number(previous.donations)!==Number(member.donations)||Number(previous.donations_received)!==Number(member.donations_received))return true;
+          if(Number(previous.exp_level)!==Number(member.exp_level)||Number(previous.town_hall_level)!==Number(member.town_hall_level))return true;
+          return Date.now()-new Date(previous.captured_at).getTime()>=10*60*1000;
+        });
+        let playerSnapshotSaved=true;
+        if(snapshotRows.length){
+          const playerSave=await fetch(base+"/player_snapshots",{
+            method:"POST",headers:{...dbHeaders,Prefer:"return=minimal"},
+            body:JSON.stringify(snapshotRows.map(({last_seen_at,joined_at,...row})=>row))
           });
-          playerSnapshotSaved = playerSave.ok;
-          if (!playerSnapshotSaved) {
-            const detail = (await playerSave.text()).slice(0,1200);
-            await recordResult({
-              tag,ok:false,error:"Current roster refreshed, but player snapshot insert failed.",
-              http_status:playerSave.status,detail,
-              member_count:members.length,current_members_saved:playerRows.length,
-              player_snapshots_saved:0
-            });
+          playerSnapshotSaved=playerSave.ok;
+          if(!playerSnapshotSaved){
+            const detail=(await playerSave.text()).slice(0,1200);
+            await recordResult({tag,ok:false,error:"Current roster refreshed, but player snapshot insert failed.",http_status:playerSave.status,detail,member_count:members.length,current_members_saved:playerRows.length,player_snapshots_saved:0});
             return;
           }
         }
-        await recordResult({tag,ok:playerSnapshotSaved,donated,received,member_count:members.length,player_snapshots_saved:playerSnapshotSaved?playerRows.length:0,current_members_saved:playerRows.length,departed_members_saved:departed.length,player_snapshot_error:playerSnapshotSaved?undefined:"Player snapshots could not be saved"});
+        await recordResult({tag,ok:playerSnapshotSaved,donated,received,member_count:members.length,player_snapshots_saved:playerSnapshotSaved?snapshotRows.length:0,current_members_saved:playerRows.length,departed_members_saved:departed.length,snapshot_rows_skipped:playerRows.length-snapshotRows.length});
       } catch (error) {
         await recordResult({tag,ok:false,error:String(error?.message||"Fetch failed").slice(0,180),detail:String(error?.stack||"").slice(0,1200)});
       }
