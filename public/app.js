@@ -103,8 +103,10 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
  let minusRenderToken=0;
  const clanTable=document.querySelector('#page-clans .table-card');
  const labels={daily_donated:'Daily Donation',donated:'Total Donation',daily_received:'Daily Received',received:'Total Received'};
+ const currentMetric=document.getElementById('codMetricCurrent');
+ function updateMetricHeading(){if(currentMetric)currentMetric.textContent=(labels[metric]||'Minus Donation')+' · selected ranking';}
  function setMetricLayout(value){clanTable?.setAttribute('data-leaderboard-metric',value)}
- setMetricLayout(metric);
+ setMetricLayout(metric);updateMetricHeading();
  const minusCache=new Map();
  const overlay=document.getElementById('codMinusOverlay');
  const close=document.getElementById('codMinusClose');
@@ -152,7 +154,7 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
  }
  function select(next){
   if(!['daily_donated','donated','daily_received','received','minus'].includes(next))return;
-  metric=next;setMetricLayout(metric);
+  metric=next;setMetricLayout(metric);updateMetricHeading();
   switcher.value=metric;
   if(metric==='minus'){renderMinus();return}
   head.innerHTML=originalHead;
