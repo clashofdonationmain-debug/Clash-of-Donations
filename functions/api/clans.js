@@ -110,17 +110,31 @@ export async function onRequest({ request, env }) {
             p_first_window:firstWindow
           })
         });
-        if (!rpcRes.ok) return {tag:clan.tag,complete:false};
-        const result=await rpcRes.json();
-        const total=Array.isArray(result)?result[0]:result;
-        if (!total || total.complete!==true) return {tag:clan.tag,complete:false};
-        return {tag:clan.tag,donated:Number(total.daily_donated),received:Number(total.daily_received),complete:Number.isFinite(Number(total.daily_donated))&&Number.isFinite(Number(total.daily_received))};
+        const cacheUrl=base+"/cod_daily_clan_totals_cache?select=daily_donated,daily_received,calculated_at&clan_tag=eq."+encodeURIComponent(clan.tag)+"&window_start=eq."+encodeURIComponent(windowStart.toISOString())+"&limit=1";
+        const readCache=async()=>{const cacheRes=await fetch(cacheUrl,{headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,Accept:"application/json"}});if(!cacheRes.ok)return null;const rows=await cacheRes.json();return rows[0]||null;};
+        if (rpcRes.ok) {
+          const result=await rpcRes.json();
+          const total=Array.isArray(result)?result[0]:result;
+          if (total && total.complete===true && Number.isFinite(Number(total.daily_donated)) && Number.isFinite(Number(total.daily_received))) {
+            const savedAt=new Date().toISOString();
+            await fetch(base+"/cod_daily_clan_totals_cache?on_conflict=clan_tag,window_start",{
+              method:"POST",
+              headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},
+              body:JSON.stringify({clan_tag:clan.tag,window_start:windowStart.toISOString(),daily_donated:Number(total.daily_donated),daily_received:Number(total.daily_received),calculated_at:savedAt})
+            });
+            return {tag:clan.tag,donated:Number(total.daily_donated),received:Number(total.daily_received),complete:true,stale:false};
+          }
+        }
+        const cached=await readCache();
+        if(cached)return {tag:clan.tag,donated:Number(cached.daily_donated),received:Number(cached.daily_received),complete:true,stale:true};
+        return {tag:clan.tag,complete:false};
       }));
       for (const total of totals) {
         const clan=clans.find(c=>c.tag===total.tag);
         if (clan && total.complete) {
           clan.daily_donated=total.donated;
           clan.daily_received=total.received;
+          clan.daily_is_stale=total.stale===true;
         }
       }
     }
