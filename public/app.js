@@ -14,7 +14,7 @@ function restoreClanSettings(){
   if(!raw)return;
   const saved=JSON.parse(raw);
   const sort=document.getElementById('clanSort');
-  if(['daily_donated','daily_received','donated','received','name'].includes(saved.sort))sort.value=saved.sort;
+  if(['daily_donated','daily_received','donated','received','minus'].includes(saved.sort))sort.value=saved.sort;
   document.getElementById('clanSearch').value=typeof saved.search==='string'?saved.search:'';
   document.getElementById('tagFilter').value=typeof saved.tag==='string'?saved.tag:'';
   activeClanType=['','fair','ac','private'].includes(saved.clanType)?saved.clanType:'';
@@ -95,7 +95,7 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
 
 /* COD metric switcher: one selector, metric-aware leaderboard, and verified Minus totals. */
 (()=>{
- const switcher=document.getElementById('codMetricSwitcher');
+ const switcher=document.getElementById('clanSort');
  if(!switcher)return;
  const head=document.querySelector('#page-clans thead tr');
  const originalHead=head.innerHTML;
@@ -145,13 +145,13 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
  function select(next){
   if(!['daily_donated','donated','daily_received','received','minus'].includes(next))return;
   metric=next;setMetricLayout(metric);
-  switcher.querySelectorAll('[data-metric]').forEach(b=>{const on=b.dataset.metric===metric;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
+  switcher.value=metric;
   if(metric==='minus'){renderMinus();return}
   head.innerHTML=originalHead;
   const sort=document.getElementById('clanSort');sort.value=metric;
   renderClans();
  }
- switcher.addEventListener('click',e=>{const b=e.target.closest('[data-metric]');if(b)select(b.dataset.metric)});
+ switcher.addEventListener('change',()=>select(switcher.value));
  async function openDetails(tag){
   const clan=clans.find(c=>String(c.tag||'').toUpperCase()===String(tag||'').toUpperCase());
   document.getElementById('codMinusTitle').textContent='Minus Details · '+(clan?.name||tag)+' ('+tag+')';
@@ -172,5 +172,5 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
  clanRows.addEventListener('keydown',e=>{if(metric!=='minus'||!['Enter',' '].includes(e.key))return;const row=e.target.closest('tr[data-minus-clan]');if(row){e.preventDefault();openDetails(row.dataset.minusClan)}},true);
  const originalRender=renderClans;
  renderClans=function(){if(metric==='minus'){renderMinus();return}originalRender();decorateMetric()};
- decorateMetric();
+ select(switcher.value||metric);
 })();
