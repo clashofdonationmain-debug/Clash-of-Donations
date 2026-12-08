@@ -947,3 +947,66 @@ body.minus-modal-open { overflow: hidden !important; }
   #minusDonationModal th { padding: 9px 3px !important; font-size: 8px !important; }
   #minusDonationModal td { padding: 10px 3px !important; font-size: 10px !important; }
 }
+
+
+/* Live-site mobile leaderboard repair: display one selected metric, never squeeze seven columns. */
+@media (max-width:760px) {
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll {
+    width:100%!important;max-width:100%!important;overflow-x:hidden!important;
+  }
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll table {
+    width:100%!important;min-width:0!important;max-width:100%!important;
+    table-layout:fixed!important;border-collapse:collapse!important;
+  }
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll th,
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll td {
+    box-sizing:border-box!important;min-width:0!important;padding:9px 4px!important;
+    font-size:9px!important;line-height:1.25!important;white-space:normal!important;
+    overflow-wrap:anywhere!important;word-break:normal!important;text-align:center!important;
+    vertical-align:middle!important;
+  }
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll th:nth-child(1),
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(1) {width:8%!important}
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll th:nth-child(2),
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(2) {width:38%!important;text-align:left!important}
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll th:nth-child(3),
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(3) {width:24%!important}
+  #page-clans .table-card[data-leaderboard-metric="daily_donated"] .table-scroll th:nth-child(n+5),
+  #page-clans .table-card[data-leaderboard-metric="daily_donated"] .table-scroll td:nth-child(n+5),
+  #page-clans .table-card[data-leaderboard-metric="donated"] .table-scroll th:nth-child(4),
+  #page-clans .table-card[data-leaderboard-metric="donated"] .table-scroll td:nth-child(4),
+  #page-clans .table-card[data-leaderboard-metric="donated"] .table-scroll th:nth-child(5),
+  #page-clans .table-card[data-leaderboard-metric="donated"] .table-scroll td:nth-child(5),
+  #page-clans .table-card[data-leaderboard-metric="donated"] .table-scroll th:nth-child(7),
+  #page-clans .table-card[data-leaderboard-metric="donated"] .table-scroll td:nth-child(7),
+  #page-clans .table-card[data-leaderboard-metric="daily_received"] .table-scroll th:nth-child(4),
+  #page-clans .table-card[data-leaderboard-metric="daily_received"] .table-scroll td:nth-child(4),
+  #page-clans .table-card[data-leaderboard-metric="daily_received"] .table-scroll th:nth-child(6),
+  #page-clans .table-card[data-leaderboard-metric="daily_received"] .table-scroll td:nth-child(6),
+  #page-clans .table-card[data-leaderboard-metric="daily_received"] .table-scroll th:nth-child(7),
+  #page-clans .table-card[data-leaderboard-metric="daily_received"] .table-scroll td:nth-child(7),
+  #page-clans .table-card[data-leaderboard-metric="received"] .table-scroll th:nth-child(4),
+  #page-clans .table-card[data-leaderboard-metric="received"] .table-scroll td:nth-child(4),
+  #page-clans .table-card[data-leaderboard-metric="received"] .table-scroll th:nth-child(5),
+  #page-clans .table-card[data-leaderboard-metric="received"] .table-scroll td:nth-child(5),
+  #page-clans .table-card[data-leaderboard-metric="received"] .table-scroll th:nth-child(6),
+  #page-clans .table-card[data-leaderboard-metric="received"] .table-scroll td:nth-child(6) {display:none!important}
+  #page-clans .table-card[data-leaderboard-metric="daily_donated"] .table-scroll th:nth-child(4),
+  #page-clans .table-card[data-leaderboard-metric="daily_donated"] .table-scroll td:nth-child(4),
+  #page-clans .table-card[data-leaderboard-metric="donated"] .table-scroll th:nth-child(6),
+  #page-clans .table-card[data-leaderboard-metric="donated"] .table-scroll td:nth-child(6),
+  #page-clans .table-card[data-leaderboard-metric="daily_received"] .table-scroll th:nth-child(5),
+  #page-clans .table-card[data-leaderboard-metric="daily_received"] .table-scroll td:nth-child(5),
+  #page-clans .table-card[data-leaderboard-metric="received"] .table-scroll th:nth-child(7),
+  #page-clans .table-card[data-leaderboard-metric="received"] .table-scroll td:nth-child(7) {width:30%!important}
+  #page-clans .table-card[data-leaderboard-metric="minus"] .table-scroll th:nth-child(4),
+  #page-clans .table-card[data-leaderboard-metric="minus"] .table-scroll td:nth-child(4) {width:15%!important}
+  #page-clans .table-card[data-leaderboard-metric="minus"] .table-scroll th:nth-child(5),
+  #page-clans .table-card[data-leaderboard-metric="minus"] .table-scroll td:nth-child(5) {width:15%!important}
+  #page-clans .table-card[data-leaderboard-metric="minus"] .table-scroll td:nth-child(2) .clan-badge {width:23px!important;height:23px!important;object-fit:contain;vertical-align:middle}
+  #page-clans .table-card[data-leaderboard-metric="minus"] .table-scroll td:nth-child(2) b {font-size:9px!important}
+  #page-clans .table-card[data-leaderboard-metric="minus"] .table-scroll td:nth-child(2) small {font-size:7px!important;color:#8ea3bc}
+  #page-clans .table-card[data-leaderboard-metric="minus"] .table-scroll td:nth-child(4),
+  #page-clans .table-card[data-leaderboard-metric="minus"] .table-scroll td:nth-child(5) {font-variant-numeric:tabular-nums;white-space:nowrap!important}
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll td::before {display:none!important;content:none!important}
+}
