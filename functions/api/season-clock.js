@@ -6,6 +6,14 @@ export async function onRequest({env}) {
   const r=await fetch(base,{headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,Accept:"application/json"}});
   if(!r.ok)return Response.json({ok:false,error:"Could not load season clock."},{status:502,headers});
   const rows=await r.json(),s=rows[0]||{};
-  return Response.json({ok:true,season_start_at:s.season_start_at||null,season_end_at:s.season_end_at||null,season_key:s.season_key||"COD"},{headers});
+  // Monthly game tournament reset: 28th at 10:30 AM India time (05:00 UTC).
+  let endAt=s.season_end_at||null;
+  if(!endAt){
+   const now=Date.now(),d=new Date(now);
+   let y=d.getUTCFullYear(),m=d.getUTCMonth(),next=Date.UTC(y,m,28,5,0,0);
+   if(next<=now)next=Date.UTC(y,m+1,28,5,0,0);
+   endAt=new Date(next).toISOString();
+  }
+  return Response.json({ok:true,season_start_at:s.season_start_at||null,season_end_at:endAt,season_key:s.season_key||"COD",reset_rule:"Monthly on the 28th at 10:30 Asia/Kolkata"},{headers});
  }catch{return Response.json({ok:false,error:"Season clock unavailable."},{status:502,headers});}
 }
