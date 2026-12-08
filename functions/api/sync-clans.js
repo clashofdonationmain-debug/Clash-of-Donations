@@ -35,6 +35,12 @@ export async function onRequest({ request, env }) {
         }
         const clan = await upstream.json();
         const members = Array.isArray(clan.memberList) ? clan.memberList : [];
+        // Do not replace the roster with an incomplete upstream response.
+        const reportedMembers = Number(clan.members);
+        if (!members.length || (Number.isFinite(reportedMembers) && reportedMembers > 0 && members.length !== reportedMembers)) {
+          results.push({tag,ok:false,error:"Upstream roster was empty or incomplete; previous member records were preserved."});
+          return;
+        }
         const donated = members.reduce((sum,m)=>sum+Math.max(0,Number(m.donations)||0),0);
         const received = members.reduce((sum,m)=>sum+Math.max(0,Number(m.donationsReceived)||0),0);
         const leader = members.find(m=>m.role==="leader");
@@ -71,8 +77,57 @@ export async function onRequest({ request, env }) {
           exp_level: Math.max(0, Number(m.expLevel) || 0),
           town_hall_level: m.townHallLevel===null || m.townHallLevel===undefined || !Number.isInteger(Number(m.townHallLevel)) || Number(m.townHallLevel)<1 || Number(m.townHallLevel)>19 ? null : Number(m.townHallLevel),
           donations: Math.max(0, Number(m.donations) || 0),
-          donations_received: Math.max(0, Number(m.donationsReceived) || 0)
+          donations_received: Math.max(0, Number(m.donationsReceived) || 0),
+          last_seen_at: new Date().toISOString()
         }));
+        // Maintain a current roster and preserve the final counters of players who leave.
+        const currentRes = await fetch(base+"/cod_current_members?select=player_tag,player_name,exp_level,town_hall_level,donations,donations_received&clan_tag=eq."+encodeURIComponent(tag)+"&limit=100", {headers:dbHeaders});
+        if (!currentRes.ok) {
+          results.push({tag,ok:false,error:"Could not read the previous member roster; roster history was not changed."});
+          return;
+        }
+        const previousMembers = await currentRes.json();
+        const presentTags = new Set(playerRows.map(m=>m.player_tag));
+        const departed = previousMembers.filter(m=>!presentTags.has(cleanTag(m.player_tag))).map(m=>({
+          clan_tag:tag, player_tag:cleanTag(m.player_tag), player_name:String(m.player_name||""),
+          exp_level:Math.max(0,Number(m.exp_level)||0), town_hall_level:m.town_hall_level||null,
+          donations_at_leave:Math.max(0,Number(m.donations)||0),
+          received_at_leave:Math.max(0,Number(m.donations_received)||0),
+          left_at:new Date().toISOString()
+        })).filter(m=>m.donations_at_leave>0||m.received_at_leave>0);
+        if (departed.length) {
+          const departedSave = await fetch(base+"/cod_departed_members", {
+            method:"POST", headers:{...dbHeaders,Prefer:"return=minimal"},
+            body:JSON.stringify(departed)
+          });
+          if (!departedSave.ok) {
+            results.push({tag,ok:false,error:"Could not preserve departed-player totals; current roster was not changed."});
+            return;
+          }
+        }
+        const departedTags = previousMembers.filter(m=>!presentTags.has(cleanTag(m.player_tag))).map(m=>cleanTag(m.player_tag));
+        if (departedTags.length) {
+          const inTags="("+departedTags.map(t=>'"'+t.replace(/"/g,"")+'"').join(",")+")";
+          const removeRes=await fetch(base+"/cod_current_members?clan_tag=eq."+encodeURIComponent(tag)+"&player_tag=in."+encodeURIComponent(inTags),{
+            method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}
+          });
+          if (!removeRes.ok) {
+            results.push({tag,ok:false,error:"Departed players were preserved, but stale current-roster rows could not be removed."});
+            return;
+          }
+        }
+        let currentSaved = true;
+        if (playerRows.length) {
+          const currentSave=await fetch(base+"/cod_current_members?on_conflict=clan_tag,player_tag",{
+            method:"POST",headers:{...dbHeaders,Prefer:"resolution=merge-duplicates,return=minimal"},
+            body:JSON.stringify(playerRows)
+          });
+          currentSaved=currentSave.ok;
+        }
+        if (!currentSaved) {
+          results.push({tag,ok:false,error:"Player snapshots saved, but current roster totals could not be refreshed."});
+          return;
+        }
         let playerSnapshotSaved = true;
         if (playerRows.length) {
           const playerSave = await fetch(base+"/player_snapshots", {
@@ -81,7 +136,7 @@ export async function onRequest({ request, env }) {
           });
           playerSnapshotSaved = playerSave.ok;
         }
-        results.push({tag,ok:playerSnapshotSaved,donated,received,member_count:members.length,player_snapshots_saved:playerSnapshotSaved?playerRows.length:0,player_snapshot_error:playerSnapshotSaved?undefined:"Player snapshots could not be saved"});
+        results.push({tag,ok:playerSnapshotSaved,donated,received,member_count:members.length,player_snapshots_saved:playerSnapshotSaved?playerRows.length:0,current_members_saved:playerRows.length,departed_members_saved:departed.length,player_snapshot_error:playerSnapshotSaved?undefined:"Player snapshots could not be saved"});
       } catch (error) {
         results.push({tag,ok:false,error:String(error?.message||"Fetch failed").slice(0,180)});
       }
