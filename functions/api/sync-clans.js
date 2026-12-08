@@ -43,20 +43,33 @@ export async function onRequest({ request, env }) {
     const listRes = await fetch(base + "/clans?select=tag,tracking_started_at&approved=eq.true&removed_at=is.null&tracking_started_at=not.is.null&order=tag.asc", { headers:dbHeaders });
     if (!listRes.ok) return json({ok:false,error:"Could not load approved clans from Supabase."},502);
     const approved = await listRes.json();
-    // COD season boundaries are controlled by the Admin countdown, not the
-    // calendar month. On expiry, atomically roll the season key forward and
-    // leave the next end time unset until Admin configures it.
+    // Clash of Clans Tournament reset: every month on the 28th at 10:30 Asia/Kolkata.
+    // 10:30 IST is 05:00 UTC. Admin may still override the exact end timestamp.
+    const nextTournamentReset=(afterMs)=>{
+      const d=new Date(afterMs);
+      let y=d.getUTCFullYear(),m=d.getUTCMonth();
+      let candidate=Date.UTC(y,m,28,5,0,0);
+      if(candidate<=afterMs)candidate=Date.UTC(y,m+1,28,5,0,0);
+      return new Date(candidate).toISOString();
+    };
     const seasonSettingsUrl=base+"/cod_site_settings?id=eq.1&select=season_start_at,season_end_at,season_key";
     const seasonSettingsRes=await fetch(seasonSettingsUrl,{headers:dbHeaders});
     if(!seasonSettingsRes.ok)return json({ok:false,error:"Could not load COD season settings."},502);
     const seasonSettingsRows=await seasonSettingsRes.json();
     let seasonSettings=seasonSettingsRows[0]||{};
-    if(seasonSettings.season_end_at && new Date(seasonSettings.season_end_at).getTime()<=Date.now()){
+    const now=Date.now();
+    if(!seasonSettings.season_end_at){
+      const automaticEnd=nextTournamentReset(now);
+      const init=await fetch(base+"/cod_site_settings?id=eq.1&season_end_at=is.null",{method:"PATCH",headers:{...dbHeaders,Prefer:"return=minimal"},body:JSON.stringify({season_end_at:automaticEnd,updated_at:new Date().toISOString()})});
+      if(!init.ok)return json({ok:false,error:"Could not initialize automatic monthly tournament reset."},502);
+      seasonSettings={...seasonSettings,season_end_at:automaticEnd};
+    }else if(new Date(seasonSettings.season_end_at).getTime()<=now){
       const boundary=new Date(seasonSettings.season_end_at).toISOString();
+      const nextEnd=nextTournamentReset(new Date(boundary).getTime()+1000);
       const nextKey="COD-"+boundary.replace(/[-:.TZ]/g,"").slice(0,14);
-      const rollover=await fetch(base+"/cod_site_settings?id=eq.1",{method:"PATCH",headers:{...dbHeaders,Prefer:"return=minimal"},body:JSON.stringify({season_start_at:boundary,season_end_at:null,season_key:nextKey,updated_at:new Date().toISOString()})});
-      if(!rollover.ok)return json({ok:false,error:"Season ended but automatic season rollover could not be saved."},502);
-      seasonSettings={season_start_at:boundary,season_end_at:null,season_key:nextKey};
+      const rollover=await fetch(base+"/cod_site_settings?id=eq.1",{method:"PATCH",headers:{...dbHeaders,Prefer:"return=minimal"},body:JSON.stringify({season_start_at:boundary,season_end_at:nextEnd,season_key:nextKey,updated_at:new Date().toISOString()})});
+      if(!rollover.ok)return json({ok:false,error:"Season ended but automatic monthly rollover could not be saved."},502);
+      seasonSettings={season_start_at:boundary,season_end_at:nextEnd,season_key:nextKey};
     }
     const currentSeasonKey=seasonSettings.season_key||"COD";
     // Backward-compatible orchestrator: the already-deployed Cron Worker calls
