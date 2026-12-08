@@ -21,6 +21,7 @@ export async function onRequest({request,env}){
   const activeRes=await get("/cod_current_members?select=player_tag,donations,donations_received,player_name,exp_level,town_hall_level,last_seen_at&clan_tag=eq."+encodeURIComponent(tag)+"&order=last_seen_at.desc&limit=100");
   if(!activeRes.ok)return json({ok:false,error:"Could not load saved clan roster"},502);
   const activeMembers=await activeRes.json();
+  const activePlayerTags=new Set(activeMembers.map(m=>clean(m.player_tag)));
   const departedRes=await get("/cod_departed_members?select=player_tag,donations_at_leave,received_at_leave&clan_tag=eq."+encodeURIComponent(tag)+"&limit=10000");
   if(!departedRes.ok)return json({ok:false,error:"Could not load departed player records"},502);
   const departedRows=await departedRes.json(),departedTags=new Set(departedRows.map(r=>clean(r.player_tag)));
@@ -36,7 +37,7 @@ export async function onRequest({request,env}){
   if(!cur.ok||!hr.ok||!dr.ok||!hf.ok||!df.ok)return json({ok:false,error:"Could not load saved player snapshots"},502);
   const [currentRows,hourRows,dayRows,hourFirstRows,dayFirstRows]=await Promise.all([cur.json(),hr.json(),dr.json(),hf.json(),df.json()]);
   const afterTracking=rows=>rows.filter(r=>new Date(r.captured_at)>=p.trackingStart);
-  const current=byPlayer(currentRows.filter(r=>!departedTags.has(clean(r.player_tag))&&new Date(r.captured_at)<=now));
+  const current=byPlayer(currentRows.filter(r=>activePlayerTags.has(clean(r.player_tag))&&new Date(r.captured_at)<=now));
   const hourBase=byPlayer(afterTracking(hourRows)),dayBase=byPlayer(afterTracking(dayRows)),hourFirst=firstByPlayer(afterTracking(hourFirstRows)),dayFirst=firstByPlayer(afterTracking(dayFirstRows));
   const change=(a,b,field,periodStart,isFirstAfterStart=false)=>{if(!a||!b)return null;const at=new Date(a.captured_at),bt=new Date(b.captured_at),start=new Date(periodStart);if(!Number.isFinite(+at)||!Number.isFinite(+bt)||!Number.isFinite(+start)||now-at>15*60000||at<=bt)return null;if(isFirstAfterStart){if(bt<start||bt-start>15*60000)return null;}else if(bt>start||start-bt>15*60000)return null;const x=Number(a[field]),y=Number(b[field]);return Number.isFinite(x)&&Number.isFinite(y)&&x>=y?x-y:null;};
   const dailyBaseline=p.dailyFirst?p.trackingStart:p.daily;
