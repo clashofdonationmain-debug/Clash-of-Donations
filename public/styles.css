@@ -434,3 +434,44 @@
  #minusDonationModal .minus-modal{padding:13px;border-radius:14px}
  #minusDonationModal th,#minusDonationModal td{padding:9px 7px;font-size:10px}
 }
+
+
+/* Mobile-first clan leaderboard cards: keep every metric visible without horizontal scrolling. */
+.mobile-clan-name{display:flex;align-items:center;gap:9px;min-width:0}
+.mobile-clan-name>span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:760px){
+  #page-clans .table-scroll{overflow:visible}
+  #page-clans .table-scroll table{width:100%;min-width:0;table-layout:fixed}
+  #page-clans .table-scroll thead{display:none}
+  #page-clans .table-scroll tbody{display:grid;gap:9px;padding:10px}
+  #page-clans .table-scroll tbody tr.clan-row{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;
+    padding:10px 12px;border:1px solid #29425c;border-radius:11px;
+    background:linear-gradient(145deg,#142337,#0d1927);cursor:pointer;
+  }
+  #page-clans .table-scroll tbody tr.clan-row:nth-child(even){background:linear-gradient(145deg,#142337,#0d1927)}
+  #page-clans .table-scroll tbody tr.clan-row td{
+    display:flex;min-width:0;align-items:center;justify-content:space-between;gap:7px;
+    padding:9px 2px;border:0;border-bottom:1px solid #25394e;
+    font-size:11px;text-align:right;overflow-wrap:anywhere;
+  }
+  #page-clans .table-scroll tbody tr.clan-row td::before{
+    content:attr(data-label);flex:0 1 auto;max-width:58%;
+    color:#8ea8c1;font-size:8px;font-weight:800;letter-spacing:.055em;text-align:left;
+  }
+  #page-clans .table-scroll tbody tr.clan-row td[data-label="RANK"]{
+    grid-column:1/-1;justify-content:flex-start;border-bottom:1px solid #31506c;
+    color:#8fdcff;font-weight:800;
+  }
+  #page-clans .table-scroll tbody tr.clan-row td[data-label="CLAN"]{
+    grid-column:1/-1;justify-content:flex-start;text-align:left;min-height:48px;
+  }
+  #page-clans .table-scroll tbody tr.clan-row td[data-label="CLAN"]::before{content:none}
+  #page-clans .table-scroll tbody tr.clan-row td[data-label="CLAN"] .clan-badge{flex:0 0 34px}
+  #page-clans .table-scroll tbody tr.clan-row td[data-label="MINUS DONATION"]{
+    grid-column:1/-1;border-bottom:0;padding-top:11px;
+  }
+  #page-clans .table-scroll tbody tr.clan-row td[data-label="MINUS DONATION"]::before{max-width:none}
+  #page-clans .minus-d-btn{min-width:90px}
+  #page-clans .table-bottom{padding:12px}
+}
