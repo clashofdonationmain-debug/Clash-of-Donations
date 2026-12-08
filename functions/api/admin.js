@@ -89,6 +89,12 @@ export async function onRequest({request,env}){
    await rest(env,"clans?tag=eq."+encodeURIComponent(tag),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(action==="restore"?{approved:true,tracking_started_at:new Date().toISOString()}:{approved:false,tracking_started_at:null})});
    return json({ok:true});
   }
+  if(action==="site-lock"){
+   const locked=b.locked===true;
+   const message=String(b.message||"We are performing a scheduled update. Please check back soon.").trim().slice(0,240);
+   await rest(env,"cod_site_settings?id=eq.1",{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({maintenance_mode:locked,maintenance_message:message,updated_at:new Date().toISOString()})});
+   return json({ok:true,maintenance_mode:locked,message:locked?"Site locked. Only admins can access COD.":"Site opened for everyone."});
+  }
   throw new Error("Unknown admin action.");
  }catch(e){return json({ok:false,error:e.message||"Admin operation failed."},401);}
 }
