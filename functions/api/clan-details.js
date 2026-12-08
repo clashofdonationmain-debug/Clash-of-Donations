@@ -15,15 +15,15 @@ export async function onRequest({request,env}){
  const base=env.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1",key=env.SUPABASE_SERVICE_ROLE_KEY,headers={apikey:key,Authorization:"Bearer "+key,Accept:"application/json"};
  const now=new Date(),p=periods(now),enc=d=>encodeURIComponent(d.toISOString()),get=path=>fetch(base+path,{headers});
  try{
-  const cr=await get("/clans?select=tag,name,leader_name,leader_player_tag,description,badge_url,approved,removed_at,tracking_started_at,clan_snapshots(donated,received,member_count,captured_at)&tag=eq."+encodeURIComponent(tag)+"&limit=1");
+  const cr=await get("/clans?select=tag,name,leader_name,leader_player_tag,description,badge_url,approved,removed_at,tracking_started_at,clan_snapshots(donated,received,member_count,captured_at)&clan_snapshots.order=captured_at.desc&clan_snapshots.limit=1&tag=eq."+encodeURIComponent(tag)+"&limit=1");
   if(!cr.ok)return json({ok:false,error:"Could not load clan profile"},502);
   const clan=(await cr.json())[0];if(!clan||!clan.approved||clan.removed_at)return json({ok:false,error:"This clan is not currently approved for tracking"},404);const p=periods(now,clan.tracking_started_at);const clanSnaps=Array.isArray(clan.clan_snapshots)?clan.clan_snapshots:[];clanSnaps.sort((a,b)=>new Date(b.captured_at)-new Date(a.captured_at));const clanLatest=clanSnaps[0]||{};
   const [cur,hr,dr,hf,df]=await Promise.all([
-   get("/player_snapshots?select=clan_tag,player_tag,player_name,exp_level,donations,donations_received,captured_at&clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=gte."+enc(p.daily)+"&order=captured_at.desc&limit=10000"),
-   get("/player_snapshots?select=player_tag,donations,donations_received,captured_at&clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=lte."+enc(p.hourly)+"&order=captured_at.desc&limit=10000"),
-   get("/player_snapshots?select=player_tag,donations,donations_received,captured_at&clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=lte."+enc(p.daily)+"&order=captured_at.desc&limit=10000"),
-   get("/player_snapshots?select=player_tag,donations,donations_received,captured_at&clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=gt."+enc(p.hourly)+"&order=captured_at.asc&limit=10000"),
-   get("/player_snapshots?select=player_tag,donations,donations_received,captured_at&clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=gt."+enc(p.daily)+"&order=captured_at.asc&limit=10000")
+   get("/player_snapshots?select=clan_tag,player_tag,player_name,exp_level,donations,donations_received,captured_at&clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=gte."+enc(p.daily)+"&order=captured_at.desc&limit=750"),
+   get("/player_snapshots?select=player_tag,donations,donations_received,captured_at&clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=lte."+enc(p.hourly)+"&order=captured_at.desc&limit=750"),
+   get("/player_snapshots?select=player_tag,donations,donations_received,captured_at&clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=lte."+enc(p.daily)+"&order=captured_at.desc&limit=750"),
+   get("/player_snapshots?select=player_tag,donations,donations_received,captured_at&clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=gt."+enc(p.hourly)+"&order=captured_at.asc&limit=750"),
+   get("/player_snapshots?select=player_tag,donations,donations_received,captured_at&clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=gt."+enc(p.daily)+"&order=captured_at.asc&limit=750")
   ]);
   if(!cur.ok||!hr.ok||!dr.ok||!hf.ok||!df.ok)return json({ok:false,error:"Could not load verified player snapshots"},502);
   const [currentRows,hourRows,dayRows,hourFirstRows,dayFirstRows]=await Promise.all([cur.json(),hr.json(),dr.json(),hf.json(),df.json()]);
