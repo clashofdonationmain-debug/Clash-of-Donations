@@ -1041,3 +1041,18 @@ body.minus-modal-open { overflow: hidden !important; }
 #page-clans .table-card[data-leaderboard-metric] .table-scroll th:nth-child(n+5),#page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(n+5){display:none!important}
 #page-clans .table-card[data-leaderboard-metric] .table-scroll td.cod-selected-detail{display:table-cell!important;visibility:visible!important;text-align:right!important}
 @media(max-width:760px){#page-clans .table-card[data-leaderboard-metric] .table-scroll th,#page-clans .table-card[data-leaderboard-metric] .table-scroll td{padding:12px 5px!important}#page-clans .table-card[data-leaderboard-metric] .table-scroll th:nth-child(4),#page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(4){display:table-cell!important;width:32%!important;min-width:0!important;white-space:normal!important}#page-clans .cod-current-metric{font-size:9px;max-width:100%;white-space:normal}}
+
+/* COD themed season dropdowns */
+.cod-native-season-select{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;clip-path:inset(50%)!important}
+.cod-season-picker{position:relative;min-width:0;z-index:20}
+.cod-season-trigger{width:100%;min-height:42px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 13px;background:#091522;border:1px solid #2b4058;border-radius:9px;color:#dcecff;font-size:12px;text-align:left}
+.cod-season-trigger:after{content:"";width:8px;height:8px;border-right:2px solid #8da5bf;border-bottom:2px solid #8da5bf;transform:rotate(45deg) translateY(-2px);flex:none}
+.cod-season-trigger[aria-expanded="true"]{border-color:#2599e8;box-shadow:0 0 0 2px #1685d533}
+.cod-season-options{position:absolute;left:0;right:0;top:calc(100% + 7px);max-height:240px;overflow-y:auto;padding:6px;background:#101d2b;border:1px solid #2c5272;border-radius:10px;box-shadow:0 14px 32px #000b;z-index:100}
+.cod-season-options[hidden]{display:none}
+.cod-season-option{display:block;width:100%;min-height:40px;padding:9px 11px;border:0;border-radius:7px;background:transparent;color:#dcecff;text-align:left;font-size:12px}
+.cod-season-option:hover,.cod-season-option[aria-selected="true"]{background:#123b5c;color:#70caff}
+.cod-season-empty{padding:12px;color:#8da5bf;font-size:11px}
+.season-bar .cod-season-picker{flex:1;max-width:230px}
+.season-select-row .cod-season-picker{flex:1}
+@media(max-width:620px){.season-bar .cod-season-picker{max-width:none;min-width:0}.season-bar{flex-wrap:wrap}.season-bar .cod-season-picker{order:3;flex-basis:100%}.season-bar #showSeason{flex:1}.season-select-row{flex-wrap:wrap}.season-select-row .cod-season-picker{flex-basis:100%}}
