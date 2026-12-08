@@ -47,6 +47,12 @@ export async function onRequest({ request, env }) {
     const listRes = await fetch(base + "/clans?select=tag,tracking_started_at&approved=eq.true&removed_at=is.null&tracking_started_at=not.is.null&order=tag.asc", { headers:dbHeaders });
     if (!listRes.ok) return json({ok:false,error:"Could not load approved clans from Supabase."},502);
     const approved = await listRes.json();
+    // Keep each Pages Function invocation safely below Cloudflare Free's
+    // 50 external-subrequest limit. The scheduled Worker calls each batch.
+    const batchSize = 2;
+    const requestedBatch = Number(new URL(request.url).searchParams.get("batch") || 0);
+    const batchIndex = Number.isInteger(requestedBatch) && requestedBatch >= 0 ? requestedBatch : 0;
+    const selected = approved.slice(batchIndex * batchSize, (batchIndex + 1) * batchSize);
     const results = [];
   const recordResult = async (result) => {
     results.push(result);
@@ -205,8 +211,18 @@ export async function onRequest({ request, env }) {
     };
     // Launch all clans in parallel; apiRequest globally spaces outbound starts.
     // This prevents a slow/maintenance response for one clan from starving later clans.
-    await Promise.all(approved.map(clan => processClan(clan)));
-    return json({ok:results.every(r=>r.ok),checked:approved.length,saved:results.filter(r=>r.ok).length,results,completed_at:new Date().toISOString()});
+    await Promise.all(selected.map(clan => processClan(clan)));
+    return json({
+      ok:results.every(r=>r.ok),
+      checked:selected.length,
+      total:approved.length,
+      batch:batchIndex,
+      batch_size:batchSize,
+      has_more:(batchIndex+1)*batchSize<approved.length,
+      saved:results.filter(r=>r.ok).length,
+      results,
+      completed_at:new Date().toISOString()
+    });
   } catch {
     return json({ok:false,error:"Live sync could not reach Supabase."},502);
   }
