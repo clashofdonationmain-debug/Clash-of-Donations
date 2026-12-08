@@ -1,6 +1,6 @@
 // Return the highest recorded player donation counters for a clan in a COD month.
 export async function onRequest({ request, env }) {
-  const headers = { "Cache-Control": "no-store" };
+  const headers = { "Cache-Control": "public, max-age=5, s-maxage=15, stale-while-revalidate=30" };
   if (request.method !== "GET") return Response.json({ok:false,error:"Method not allowed"},{status:405,headers});
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return Response.json({ok:false,error:"Player history service is not configured"},{status:503,headers});
   const url=new URL(request.url);
