@@ -278,8 +278,8 @@ export async function onRequest({ request, env }) {
         });
         let playerSnapshotSaved=true;
         if(snapshotRows.length){
-          const playerSave=await fetch(base+"/player_snapshots",{
-            method:"POST",headers:{...dbHeaders,Prefer:"return=minimal"},
+          const playerSave=await fetch(base+"/player_snapshots?on_conflict=clan_tag,player_tag,snapshot_bucket",{
+            method:"POST",headers:{...dbHeaders,Prefer:"resolution=merge-duplicates,return=minimal"},
             body:JSON.stringify(snapshotRows.map(({last_seen_at,joined_at,...row})=>row))
           });
           playerSnapshotSaved=playerSave.ok;
@@ -289,17 +289,20 @@ export async function onRequest({ request, env }) {
             return;
           }
         }
-        // Run retention cleanup once daily (03:00 UTC), not on every one-minute sync.
-        // This avoids wasting database requests when no old rows are due for deletion.
+        // Keep detailed player samples for 7 days (enough for hourly/daily baselines).
+        // Keep compact per-player season summaries and clan history for 30 days.
+        // Cleanup runs once daily at 03:00 UTC, not on every one-minute sync.
         let retentionCleanupOk=true;
         const cleanupTime=new Date();
         if(cleanupTime.getUTCHours()===3&&cleanupTime.getUTCMinutes()===0){
-          const retentionCutoff=new Date(Date.now()-30*24*60*60*1000).toISOString();
-          const [playerCleanup,clanCleanup]=await Promise.all([
-            fetch(base+"/player_snapshots?clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=lt."+encodeURIComponent(retentionCutoff),{method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}}),
-            fetch(base+"/clan_snapshots?clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=lt."+encodeURIComponent(retentionCutoff),{method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}})
+          const playerCutoff=new Date(Date.now()-7*24*60*60*1000).toISOString();
+          const historyCutoff=new Date(Date.now()-30*24*60*60*1000).toISOString();
+          const [playerCleanup,clanCleanup,seasonCleanup]=await Promise.all([
+            fetch(base+"/player_snapshots?clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=lt."+encodeURIComponent(playerCutoff),{method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}}),
+            fetch(base+"/clan_snapshots?clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=lt."+encodeURIComponent(historyCutoff),{method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}}),
+            fetch(base+"/cod_season_player_latest?clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=lt."+encodeURIComponent(historyCutoff),{method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}})
           ]);
-          retentionCleanupOk=playerCleanup.ok&&clanCleanup.ok;
+          retentionCleanupOk=playerCleanup.ok&&clanCleanup.ok&&seasonCleanup.ok;
         }
         await recordResult({tag,ok:playerSnapshotSaved,donated,received,member_count:members.length,player_snapshots_saved:playerSnapshotSaved?snapshotRows.length:0,current_members_saved:playerRows.length,departed_members_saved:departed.length,snapshot_rows_skipped:playerRows.length-snapshotRows.length,retention_cleanup_ok:retentionCleanupOk});
       } catch (error) {
