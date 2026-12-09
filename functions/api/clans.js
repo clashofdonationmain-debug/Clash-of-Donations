@@ -44,8 +44,8 @@ export async function onRequest({ request, env }) {
       totals.players.push(player);
       minusByClan.set(tag, totals);
     }
-    const activeRows = rows.filter(row => row.approved === true); 
-    const banned = rows.filter(row => row.removed_at && row.approved !== true).map(row => ({tag:row.tag,name:row.name,badge_url:row.badge_url||null,removed_at:row.removed_at}));
+    const activeRows = rows.filter(row => row.approved === true && !row.removed_at); 
+    const banned = rows.filter(row => row.removed_at).map(row => ({tag:row.tag,name:row.name,badge_url:row.badge_url||null,removed_at:row.removed_at}));
     const clans = activeRows.map(row => {
       const snapshots = Array.isArray(row.clan_snapshots) ? row.clan_snapshots : [];
       snapshots.sort((a,b) => String(b.captured_at).localeCompare(String(a.captured_at)));
@@ -83,7 +83,7 @@ export async function onRequest({ request, env }) {
       const today = indiaParts(now);
       const todayReset = indiaTime(today,10,30);
       const windowStart = now >= todayReset ? todayReset : new Date(todayReset.getTime()-86400000);
-      const recentStart = new Date(now.getTime()-10*60000);
+      const recentStart = new Date(now.getTime()-15*60000);
       const totals = await Promise.all(clans.filter(c=>c.tracking_started_at && Number.isFinite(new Date(c.tracking_started_at).getTime())).map(async clan => {
         const trackingStart = new Date(clan.tracking_started_at);
         const firstWindow = trackingStart > windowStart;
