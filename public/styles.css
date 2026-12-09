@@ -1704,3 +1704,9 @@ body.minus-modal-open { overflow: hidden !important; }
  #page-players .selected-player-metric{min-height:24px;font-size:13px;line-height:1;letter-spacing:-.02em}
  #page-players .table-bottom{padding:7px 9px;font-size:8px;gap:5px}
 }
+
+
+/* Final mobile COD brand sizing: keep the full name clearly readable beside the supplied logo. */
+.site-header .logo .logo-name{font-size:clamp(13px,1.5vw,16px)!important;letter-spacing:.025em!important}
+@media(max-width:1000px){.site-header .logo .logo-name{font-size:13px!important;letter-spacing:.02em!important}}
+@media(max-width:360px){.site-header .logo .logo-name{font-size:12px!important;letter-spacing:0!important}}
