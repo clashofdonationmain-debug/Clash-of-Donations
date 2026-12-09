@@ -105,9 +105,8 @@ export async function onRequest({ request, env }) {
           })
         });
         const cacheHeaders={apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,Accept:"application/json"};
-        // First prefer this reset-window's verified cache. If no fresh complete
-        // total exists yet, fall back to the most recently verified value for
-        // this clan instead of replacing a previously displayed number with —.
+        // Use only this reset-window's verified cache as a short-lived
+        // fallback; never carry a prior day's daily total into this window.
         const cacheUrl=base+"/cod_daily_clan_totals_cache?select=daily_donated,daily_received,calculated_at,window_start&clan_tag=eq."+encodeURIComponent(clan.tag)+"&window_start=eq."+encodeURIComponent(baselineAt.toISOString())+"&limit=1";
         const readRows=async url=>{const cacheRes=await fetch(url,{headers:cacheHeaders,cache:"no-store"});if(!cacheRes.ok)return null;const rows=await cacheRes.json();return rows[0]||null;};
         const readCache=async()=>await readRows(cacheUrl);
