@@ -1632,3 +1632,18 @@ body.minus-modal-open { overflow: hidden !important; }
 .site-header .logo img{flex:0 0 auto;width:48px;height:48px;object-fit:contain}
 @media(max-width:1000px){.site-header .logo{gap:9px}.site-header .logo img{width:44px;height:44px}.site-header .logo .logo-name{display:block!important;font-size:clamp(10px,3.2vw,14px);letter-spacing:.035em}}
 @media(max-width:360px){.site-header .logo{gap:7px}.site-header .logo .logo-name{font-size:10px;letter-spacing:0}}
+
+
+/* Player ranking cards: separate daily movement from lifetime totals. */
+#page-players .donor-daily{color:#d5a83d;font-size:12px;font-weight:900;font-variant-numeric:tabular-nums}
+#page-players .donor-daily-received{color:#168fc8;font-size:12px;font-weight:900;font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+ #page-players .table-scroll tr.donor-card{grid-template-columns:42px minmax(0,1fr) 48px;grid-template-areas:"rank clan level" "player player player" "dailyDonated dailyReceived dailyReceived" "donated donated received";gap:8px 10px}
+ #page-players .table-scroll td:nth-child(5){grid-area:dailyDonated;text-align:left}
+ #page-players .table-scroll td:nth-child(6){grid-area:dailyReceived;text-align:right}
+ #page-players .table-scroll td:nth-child(7){grid-area:donated;text-align:left}
+ #page-players .table-scroll td:nth-child(8){grid-area:received;text-align:right}
+ #page-players .donor-daily,#page-players .donor-daily-received{font-size:12px}
+ #page-players .donor-total{font-size:13px}
+ #page-players .donor-received{font-size:11px}
+}
