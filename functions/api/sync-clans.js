@@ -289,21 +289,50 @@ export async function onRequest({ request, env }) {
             return;
           }
         }
-        if(snapshotRows.length){
-          const summaryRows=snapshotRows.map(member=>({
-            season_key:currentSeasonKey,clan_tag:tag,player_tag:member.player_tag,
-            player_name:member.player_name,exp_level:member.exp_level,
-            town_hall_level:member.town_hall_level,
-            donations:member.donations,donations_received:member.donations_received,
-            captured_at:new Date().toISOString()
-          }));
-          const summarySave=await fetch(base+"/cod_season_player_latest?on_conflict=season_key,clan_tag,player_tag",{
-            method:"POST",headers:{...dbHeaders,Prefer:"resolution=merge-duplicates,return=minimal"},
-            body:JSON.stringify(summaryRows)
-          });
-          if(!summarySave.ok){
-            await recordResult({tag,ok:false,error:"Player snapshots saved, but compact season summary could not be refreshed.",http_status:summarySave.status,detail:(await summarySave.text()).slice(0,800)});
+        // Capture Season History only once, five minutes before the configured
+        // season boundary. The live roster/API sync above continues every minute.
+        const seasonEndMs=new Date(seasonSettings.season_end_at).getTime();
+        const freezeWindowOpen=Number.isFinite(seasonEndMs)&&Date.now()>=seasonEndMs-5*60*1000&&Date.now()<seasonEndMs;
+        if(freezeWindowOpen){
+          const freezeCheck=await fetch(base+"/cod_season_freeze_status?select=season_key,clan_tag&season_key=eq."+encodeURIComponent(currentSeasonKey)+"&clan_tag=eq."+encodeURIComponent(tag)+"&limit=1",{headers:dbHeaders});
+          if(!freezeCheck.ok){
+            await recordResult({tag,ok:false,error:"Could not check whether this clan's season snapshot is already frozen.",http_status:freezeCheck.status});
             return;
+          }
+          const alreadyFrozen=(await freezeCheck.json()).length>0;
+          if(!alreadyFrozen){
+            const frozenAt=new Date().toISOString();
+            const summaryRows=playerRows.map(member=>({
+              season_key:currentSeasonKey,clan_tag:tag,player_tag:member.player_tag,
+              player_name:member.player_name,exp_level:member.exp_level,
+              town_hall_level:member.town_hall_level,
+              donations:member.donations,donations_received:member.donations_received,
+              captured_at:frozenAt
+            }));
+            const summarySave=await fetch(base+"/cod_season_player_latest?on_conflict=season_key,clan_tag,player_tag",{
+              method:"POST",headers:{...dbHeaders,Prefer:"resolution=merge-duplicates,return=minimal"},
+              body:JSON.stringify(summaryRows)
+            });
+            if(!summarySave.ok){
+              await recordResult({tag,ok:false,error:"Final season player snapshot could not be saved.",http_status:summarySave.status,detail:(await summarySave.text()).slice(0,800)});
+              return;
+            }
+            const finalClanSave=await fetch(base+"/clan_snapshots",{
+              method:"POST",headers:{...dbHeaders,Prefer:"return=minimal"},
+              body:JSON.stringify({clan_tag:tag,season_key:currentSeasonKey,clan_rank:null,donated,received,member_count:memberCount,captured_at:frozenAt})
+            });
+            if(!finalClanSave.ok){
+              await recordResult({tag,ok:false,error:"Final season player data saved, but final clan snapshot failed.",http_status:finalClanSave.status,detail:(await finalClanSave.text()).slice(0,800)});
+              return;
+            }
+            const freezeMark=await fetch(base+"/cod_season_freeze_status?on_conflict=season_key,clan_tag",{
+              method:"POST",headers:{...dbHeaders,Prefer:"resolution=ignore-duplicates,return=minimal"},
+              body:JSON.stringify({season_key:currentSeasonKey,clan_tag:tag,frozen_at:frozenAt,player_count:summaryRows.length,ok:true})
+            });
+            if(!freezeMark.ok){
+              await recordResult({tag,ok:false,error:"Final season data saved, but freeze status could not be recorded.",http_status:freezeMark.status,detail:(await freezeMark.text()).slice(0,800)});
+              return;
+            }
           }
         }
         // Keep detailed player samples for 7 days (enough for hourly/daily baselines).
