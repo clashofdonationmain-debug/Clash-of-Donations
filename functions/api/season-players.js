@@ -18,7 +18,7 @@ export async function onRequest({ request, env }) {
     const current=String(settings[0]?.season_key||"").replace(/^COD[-_]/i,"");
     if(current===season)return json({ok:false,error:"This COD season is still running. Top 10 players will appear after the season is completed."},409);
     const clan=clans[0],freeze=freezes[0];
-    if(!clan||!clan.approved||clan.removed_at||!clan.tracking_started_at)return json({ok:false,error:"This clan is not currently tracked."},404);
+    if(!clan||!clan.tracking_started_at)return json({ok:false,error:"This clan has no COD tracking history."},404);
     if(!freeze)return json({ok:false,error:"This clan's final season snapshot is not verified yet."},409);
     const playerRes=await fetch(base+"/cod_season_player_latest?select=player_tag,player_name,exp_level,donations,donations_received,captured_at&season_key=eq.COD-"+encodeURIComponent(season)+"&clan_tag=eq."+encodeURIComponent(clanTag)+"&captured_at=eq."+encodeURIComponent(freeze.frozen_at)+"&order=donations.desc,player_tag.asc&limit=10",{headers:h});
     if(!playerRes.ok)return json({ok:false,error:"Could not load the final frozen player records."},502);
