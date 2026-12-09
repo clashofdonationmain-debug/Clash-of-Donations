@@ -101,11 +101,14 @@ export async function onRequest({request,env}){
    if(!members.length||(Number(clan.members)>0&&members.length!==Number(clan.members)))throw new Error("Official API returned an empty or incomplete roster. The clan was not re-added.");
    const leader=members.find(m=>m.role==="leader");
    const startedAt=new Date().toISOString();
-   // Clear only the current roster so every returning player gets a fresh tracking baseline.
-   // Historical snapshots and season records are deliberately preserved.
-   await rest(env,"cod_current_members?clan_tag=eq."+encodeURIComponent(tag),{method:"DELETE",headers:{Prefer:"return=minimal"}});
-   await rest(env,"clans?tag=eq."+encodeURIComponent(tag),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({approved:true,removed_at:null,tracking_started_at:startedAt,name:clan.name||tag,leader_name:leader?.name||"",leader_player_tag:leader?.tag||null,description:clan.description||"",badge_url:clan.badgeUrls?.medium||clan.badgeUrls?.small||null})});
-   return json({ok:true,message:"Clan added again. Fresh live tracking will begin on the next scheduled sync; saved history was preserved."});
+   // A permanently removed clan always starts a completely fresh COD baseline.
+   // Clear every clan-scoped live, snapshot, cache, and season aggregate before tracking resumes.
+   const q=encodeURIComponent(tag),del={method:"DELETE",headers:{Prefer:"return=minimal"}};
+   for(const table of ["cod_current_members","cod_departed_members","cod_daily_clan_totals_cache","cod_season_clan_latest","cod_season_player_latest","cod_season_freeze_status","cod_sync_status","player_snapshots","clan_snapshots"]){
+    await rest(env,table+"?clan_tag=eq."+q,del);
+   }
+   await rest(env,"clans?tag=eq."+q,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({approved:true,removed_at:null,tracking_started_at:startedAt,name:clan.name||tag,leader_name:leader?.name||"",leader_player_tag:leader?.tag||null,description:clan.description||"",badge_url:clan.badgeUrls?.medium||clan.badgeUrls?.small||null})});
+   return json({ok:true,message:"Clan re-added with a completely fresh baseline. Old donation and season history was cleared; live tracking starts on the next scheduled sync."});
   }
   if(action==="hide"||action==="remove"||action==="restore"||action==="permanent-remove"){
    const tag=String(b.tag||"").toUpperCase();if(!/^#[0289PYLQGRJCUV]{3,15}$/.test(tag))throw new Error("Invalid clan tag.");
