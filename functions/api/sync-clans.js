@@ -63,15 +63,8 @@ export async function onRequest({ request, env }) {
       const init=await fetch(base+"/cod_site_settings?id=eq.1&season_end_at=is.null",{method:"PATCH",headers:{...dbHeaders,Prefer:"return=minimal"},body:JSON.stringify({season_end_at:automaticEnd,updated_at:new Date().toISOString()})});
       if(!init.ok)return json({ok:false,error:"Could not initialize automatic monthly tournament reset."},502);
       seasonSettings={...seasonSettings,season_end_at:automaticEnd};
-    }else if(new Date(seasonSettings.season_end_at).getTime()<=now){
-      const boundary=new Date(seasonSettings.season_end_at).toISOString();
-      const nextEnd=nextTournamentReset(new Date(boundary).getTime()+1000);
-      const nextMonth=new Date(Date.UTC(new Date(boundary).getUTCFullYear(),new Date(boundary).getUTCMonth()+1,1));
-      const nextKey="COD-"+nextMonth.getUTCFullYear()+"-"+String(nextMonth.getUTCMonth()+1).padStart(2,"0");
-      const rollover=await fetch(base+"/cod_site_settings?id=eq.1",{method:"PATCH",headers:{...dbHeaders,Prefer:"return=minimal"},body:JSON.stringify({season_start_at:boundary,season_end_at:nextEnd,season_key:nextKey,updated_at:new Date().toISOString()})});
-      if(!rollover.ok)return json({ok:false,error:"Season ended but automatic monthly rollover could not be saved."},502);
-      seasonSettings={season_start_at:boundary,season_end_at:nextEnd,season_key:nextKey};
-    }
+    const configuredSeasonEndMs=new Date(seasonSettings.season_end_at||"").getTime();
+    const seasonEnded=Number.isFinite(configuredSeasonEndMs)&&configuredSeasonEndMs<=now;
     const currentSeasonKey=seasonSettings.season_key||"COD";
     // Backward-compatible orchestrator: the already-deployed Cron Worker calls
     // this endpoint without a batch parameter. Fan out into small independent
@@ -293,7 +286,7 @@ export async function onRequest({ request, env }) {
         // Capture Season History only once, five minutes before the configured
         // season boundary. The live roster/API sync above continues every minute.
         const seasonEndMs=new Date(seasonSettings.season_end_at).getTime();
-        const freezeWindowOpen=Number.isFinite(seasonEndMs)&&Date.now()>=seasonEndMs-5*60*1000&&Date.now()<seasonEndMs;
+        const freezeWindowOpen=Number.isFinite(seasonEndMs)&&Date.now()>=seasonEndMs-5*60*1000&&Date.now()<=seasonEndMs+10*60*1000;
         if(freezeWindowOpen){
           const freezeCheck=await fetch(base+"/cod_season_freeze_status?select=season_key,clan_tag&season_key=eq."+encodeURIComponent(currentSeasonKey)+"&clan_tag=eq."+encodeURIComponent(tag)+"&limit=1",{headers:dbHeaders});
           if(!freezeCheck.ok){
@@ -359,6 +352,31 @@ export async function onRequest({ request, env }) {
     // Launch all clans in parallel; apiRequest globally spaces outbound starts.
     // This prevents a slow/maintenance response for one clan from starving later clans.
     await Promise.all(selected.map(clan => processClan(clan)));
+    // Do not roll the season forward until every approved clan has a successful
+    // final freeze. The ten-minute post-boundary grace lets failed API calls retry.
+    const isLastBatch=(batchIndex+1)*batchSize>=approved.length;
+    if(isLastBatch&&seasonEnded&&Date.now()<=configuredSeasonEndMs+10*60*1000){
+      const frozenRes=await fetch(base+"/cod_season_freeze_status?select=clan_tag&season_key=eq."+encodeURIComponent(currentSeasonKey)+"&ok=eq.true&limit=100",{headers:dbHeaders});
+      if(frozenRes.ok){
+        const frozenTags=new Set((await frozenRes.json()).map(row=>cleanTag(row.clan_tag)));
+        const allFrozen=approved.every(row=>frozenTags.has(cleanTag(row.tag)));
+        if(allFrozen){
+          const boundary=new Date(configuredSeasonEndMs).toISOString();
+          const nextEnd=nextTournamentReset(configuredSeasonEndMs+1000);
+          const nextMonth=new Date(Date.UTC(new Date(boundary).getUTCFullYear(),new Date(boundary).getUTCMonth()+1,1));
+          const nextKey="COD-"+nextMonth.getUTCFullYear()+"-"+String(nextMonth.getUTCMonth()+1).padStart(2,"0");
+          const rollover=await fetch(base+"/cod_site_settings?id=eq.1&season_key=eq."+encodeURIComponent(currentSeasonKey),{
+            method:"PATCH",headers:{...dbHeaders,Prefer:"return=minimal"},
+            body:JSON.stringify({season_start_at:boundary,season_end_at:nextEnd,season_key:nextKey,updated_at:new Date().toISOString()})
+          });
+          if(!rollover.ok)console.error("All COD clans froze, but season rollover settings could not be updated.");
+        }else{
+          console.warn("COD season rollover delayed: not every approved clan has a successful final freeze.",JSON.stringify({frozen:frozenTags.size,total:approved.length}));
+        }
+      }else{
+        console.error("COD season rollover delayed: could not verify final freeze status.");
+      }
+    }
     return json({
       ok:results.every(r=>r.ok),
       checked:selected.length,
