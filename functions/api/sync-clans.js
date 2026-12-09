@@ -66,7 +66,8 @@ export async function onRequest({ request, env }) {
     }else if(new Date(seasonSettings.season_end_at).getTime()<=now){
       const boundary=new Date(seasonSettings.season_end_at).toISOString();
       const nextEnd=nextTournamentReset(new Date(boundary).getTime()+1000);
-      const nextKey="COD-"+boundary.replace(/[-:.TZ]/g,"").slice(0,14);
+      const nextMonth=new Date(Date.UTC(new Date(boundary).getUTCFullYear(),new Date(boundary).getUTCMonth()+1,1));
+      const nextKey="COD-"+nextMonth.getUTCFullYear()+"-"+String(nextMonth.getUTCMonth()+1).padStart(2,"0");
       const rollover=await fetch(base+"/cod_site_settings?id=eq.1",{method:"PATCH",headers:{...dbHeaders,Prefer:"return=minimal"},body:JSON.stringify({season_start_at:boundary,season_end_at:nextEnd,season_key:nextKey,updated_at:new Date().toISOString()})});
       if(!rollover.ok)return json({ok:false,error:"Season ended but automatic monthly rollover could not be saved."},502);
       seasonSettings={season_start_at:boundary,season_end_at:nextEnd,season_key:nextKey};
