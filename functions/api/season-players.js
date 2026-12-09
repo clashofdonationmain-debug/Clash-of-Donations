@@ -13,7 +13,7 @@ export async function onRequest({ request, env }) {
       fetch(base+"/clans?select=tag,name,tracking_started_at,approved,removed_at&tag=eq."+encodeURIComponent(clanTag)+"&limit=1",{headers:h}),
       fetch(base+"/cod_season_freeze_status?select=season_key,clan_tag,frozen_at,ok&season_key=eq.COD-"+encodeURIComponent(season)+"&clan_tag=eq."+encodeURIComponent(clanTag)+"&ok=eq.true&limit=1",{headers:h}),
     ]);
-    if(![settingsRes,clanRes,freezeRes,playerRes].every(r=>r.ok))return json({ok:false,error:"Could not load frozen season player records."},502);
+    if(![settingsRes,clanRes,freezeRes].every(r=>r.ok))return json({ok:false,error:"Could not load frozen season player records."},502);
     const [settings,clans,freezes]=await Promise.all([settingsRes.json(),clanRes.json(),freezeRes.json()]);
     const current=String(settings[0]?.season_key||"").replace(/^COD[-_]/i,"");
     if(current===season)return json({ok:false,error:"This COD season is still running. Top 10 players will appear after the season is completed."},409);
