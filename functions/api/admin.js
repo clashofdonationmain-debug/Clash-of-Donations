@@ -9,7 +9,7 @@ export async function onRequest({request,env}){
   const user=await verifyAdminToken(request,env);
   if(request.method==="GET"){
    const [requests,removals,clans,settings]=await Promise.all([
-    rest(env,"clan_requests?status=eq.pending&select=id,tag,leader_player_tag,requested_at&order=requested_at.asc"),
+    rest(env,"clan_requests?status=eq.pending&select=id,tag,leader_player_tag,category,requested_at&order=requested_at.asc"),
     rest(env,"clan_removal_requests?status=eq.pending&select=id,tag,leader_player_tag,requested_at&order=requested_at.asc"),
     rest(env,"clans?select=tag,name,leader_name,approved,removed_at,category,badge_url&order=name.asc"),
     rest(env,"cod_site_settings?id=eq.1&select=instagram_url,telegram_url,facebook_url,season_start_at,season_end_at,season_key,maintenance_mode,maintenance_message")
