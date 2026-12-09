@@ -331,13 +331,13 @@ export async function onRequest({ request, env }) {
           }
         }
         // Keep detailed player samples for 7 days (enough for hourly/daily baselines).
-        // Keep compact per-player season summaries and clan history for 30 days.
+        // Keep compact per-player season summaries and clan history for 90 days (three months).
         // Cleanup runs once daily at 03:00 UTC, not on every one-minute sync.
         let retentionCleanupOk=true;
         const cleanupTime=new Date();
         if(cleanupTime.getUTCHours()===3&&cleanupTime.getUTCMinutes()===0){
           const playerCutoff=new Date(Date.now()-7*24*60*60*1000).toISOString();
-          const historyCutoff=new Date(Date.now()-30*24*60*60*1000).toISOString();
+          const historyCutoff=new Date(Date.now()-90*24*60*60*1000).toISOString();
           const [playerCleanup,clanCleanup,seasonPlayerCleanup,seasonClanCleanup,freezeCleanup]=await Promise.all([
             fetch(base+"/player_snapshots?clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=lt."+encodeURIComponent(playerCutoff),{method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}}),
             fetch(base+"/clan_snapshots?clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=lt."+encodeURIComponent(historyCutoff),{method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}}),
