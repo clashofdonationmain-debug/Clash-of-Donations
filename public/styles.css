@@ -1607,3 +1607,20 @@ body.minus-modal-open { overflow: hidden !important; }
 }
 :root[data-theme="light"] .nav-grid.theme-toggle{background:#e8f4fb!important;border:1px solid #c4dbea!important;color:#075f9d!important}
 :root[data-theme="light"] .nav-grid.theme-toggle:hover{background:#d8eefb!important}
+
+
+/* Normal Mode: make the hourly/daily/total donation value tiles readable on mobile. */
+@media(max-width:760px){
+ :root[data-theme="light"] #page-clan-details .detail-player-table tbody td:nth-child(n+4){
+  background:#eaf4fb!important;
+  color:#15577f!important;
+  border:1px solid #c8ddeb!important;
+  border-radius:8px!important;
+  box-shadow:inset 0 0 0 1px #ffffff!important;
+ }
+ :root[data-theme="light"] #page-clan-details .detail-player-table tbody td:nth-child(5),
+ :root[data-theme="light"] #page-clan-details .detail-player-table tbody td:nth-child(7),
+ :root[data-theme="light"] #page-clan-details .detail-player-table tbody td:nth-child(9){
+  color:#36536d!important;
+ }
+}
