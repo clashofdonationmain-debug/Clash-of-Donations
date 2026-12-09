@@ -1421,3 +1421,65 @@ body.minus-modal-open { overflow: hidden !important; }
  #page-clan-details .detail-player-table:has(#detailPlayerRows[data-mode="hourly"]) thead th:nth-child(4),
  #page-clan-details .detail-player-table:has(#detailPlayerRows[data-mode="hourly"]) thead th:nth-child(5){display:table-cell!important}
 }
+
+
+/* COD Normal Mode — white surfaces with the existing electric-blue identity */
+:root[data-theme="light"]{
+ color-scheme:light;
+ --bg:#f3f7fc;--panel:#ffffff;--panel2:#edf4fb;--line:#d5e1ed;
+ --blue:#087fd1;--cyan:#087fbd;--text:#17283a;--muted:#647b91;--green:#138b69;
+}
+:root[data-theme="light"] body{background:#f3f7fc!important;color:#17283a!important}
+:root[data-theme="light"] .site-header{background:#ffffff!important;border-bottom-color:#d6e2ed!important;box-shadow:0 4px 18px #17324a12!important}
+:root[data-theme="light"] .nav-link,:root[data-theme="light"] .nav-grid,:root[data-theme="light"] .hamburger{color:#35536d!important}
+:root[data-theme="light"] .nav-link:hover,:root[data-theme="light"] .nav-link.active,:root[data-theme="light"] .quick-pop button:hover{background:#e6f3fc!important;color:#075f9d!important}
+:root[data-theme="light"] .quick-pop{background:#fff!important;border-color:#d5e1ed!important;box-shadow:0 12px 30px #17324a20!important}
+:root[data-theme="light"] .quick-pop button{color:#34516b!important}
+:root[data-theme="light"] .intro h1,:root[data-theme="light"] .table-title h2,:root[data-theme="light"] .tool-card h2,:root[data-theme="light"] .section-heading{color:#17283a}
+:root[data-theme="light"] .intro p,:root[data-theme="light"] .api-state,:root[data-theme="light"] .table-bottom,:root[data-theme="light"] footer{color:#647b91!important}
+:root[data-theme="light"] .filter-panel,:root[data-theme="light"] .control-row,:root[data-theme="light"] .table-card,:root[data-theme="light"] .season-bar,:root[data-theme="light"] .tool-card{background:#fff!important;border-color:#d5e1ed!important;box-shadow:0 5px 18px #17324a0a}
+:root[data-theme="light"] .field span,:root[data-theme="light"] .season-select-row label,:root[data-theme="light"] .xp-answer span,:root[data-theme="light"] .remember{color:#60788f!important}
+:root[data-theme="light"] .field select,:root[data-theme="light"] .field input,:root[data-theme="light"] .control-right select,:root[data-theme="light"] .tag-input,:root[data-theme="light"] .season-select-row input,:root[data-theme="light"] .season-select-row select,:root[data-theme="light"] .season-bar select,:root[data-theme="light"] input,:root[data-theme="light"] select,:root[data-theme="light"] textarea{
+ background:#fff!important;color:#1b3044!important;border-color:#c8d8e7!important;
+}
+:root[data-theme="light"] input::placeholder,:root[data-theme="light"] textarea::placeholder{color:#8a9bad!important}
+:root[data-theme="light"] .outline-btn,:root[data-theme="light"] .icon-btn{background:#f4f8fc!important;color:#36536d!important;border-color:#cbdbe9!important}
+:root[data-theme="light"] .table-title p,:root[data-theme="light"] .tool-card p,:root[data-theme="light"] .tool-card small{color:#647b91!important}
+:root[data-theme="light"] thead{background:#eaf2f9!important}
+:root[data-theme="light"] th{color:#4d6881!important;border-bottom-color:#d5e1ed!important}
+:root[data-theme="light"] td{color:#263d52!important;border-bottom-color:#e3ebf2!important}
+:root[data-theme="light"] tbody tr:nth-child(even){background:#f5f9fd!important}
+:root[data-theme="light"] tbody tr:hover{background:#e9f5fc!important}
+:root[data-theme="light"] .empty{color:#71869a!important}
+:root[data-theme="light"] .count-pill{background:#e7f5fd!important;color:#0876b5!important;border-color:#b8dced!important}
+:root[data-theme="light"] .season-bar b{color:#15577f!important}
+:root[data-theme="light"] .season-bar small{color:#647b91!important}
+:root[data-theme="light"] .season-icon{background:#e2f3fc!important;color:#087fbd!important}
+:root[data-theme="light"] .pagination button{background:#f5f9fd!important;color:#48637c!important;border-color:#d2dfeb!important}
+:root[data-theme="light"] .xp-answer{background:#f2f7fc!important;border-color:#d5e1ed!important}
+:root[data-theme="light"] footer{border-top-color:#d5e1ed!important}
+:root[data-theme="light"] .social-links a{box-shadow:0 4px 12px #17324a12}
+:root[data-theme="light"] .clan-profile-card,:root[data-theme="light"] .detail-stat,:root[data-theme="light"] .clan-profile-meta>div{background:#fff!important;color:#1b3044!important;border-color:#d5e1ed!important}
+:root[data-theme="light"] .clan-description,:root[data-theme="light"] .clan-profile-meta small,:root[data-theme="light"] .detail-stat small{color:#647b91!important}
+:root[data-theme="light"] .player-rank-tab{background:#f0f6fb!important;color:#47627b!important;border-color:#cbdbe9!important}
+:root[data-theme="light"] .player-rank-tab.active{background:#087fbd!important;color:#fff!important}
+:root[data-theme="light"] .detail-player-table td,:root[data-theme="light"] .detail-player-table td:nth-child(3) b{color:#263d52!important}
+:root[data-theme="light"] .detail-player-table td:nth-child(n+4){background:#f3f8fc!important;border-color:#d5e1ed!important;color:#263d52!important}
+:root[data-theme="light"] .detail-player-table td:before{color:#647b91!important}
+:root[data-theme="light"] .cod-minus-overlay{background:#19334c88!important}
+:root[data-theme="light"] .cod-minus-dialog{background:#fff!important;color:#1b3044!important;border-color:#cbdbe9!important}
+:root[data-theme="light"] .cod-minus-dialog p{color:#647b91!important}
+:root[data-theme="light"] .cod-minus-dialog th,:root[data-theme="light"] .cod-minus-dialog td{border-bottom-color:#dce7f0!important;color:#263d52!important}
+:root[data-theme="light"] .cod-minus-dialog header button{background:#f0f6fb!important;color:#1b3044!important;border-color:#cbdbe9!important}
+:root[data-theme="light"] .season-clock{background:linear-gradient(120deg,#fdf7e9,#eef8ff)!important;border-color:#d9b76f!important;box-shadow:0 5px 18px #17324a10!important}
+:root[data-theme="light"] .season-clock-title{color:#684b16!important;text-shadow:none!important}
+:root[data-theme="light"] .season-clock-note{color:#526f86!important}
+:root[data-theme="light"] .season-clock-unit{background:linear-gradient(180deg,#fff9eb,#edf8ff)!important;border-color:#d9b76f!important}
+:root[data-theme="light"] .season-clock-unit b{color:#9b6a0b!important;text-shadow:none!important}
+:root[data-theme="light"] .season-clock-unit small{color:#087fbd!important}
+:root[data-theme="light"] .season-clock-label{color:#9b6a0b!important;text-shadow:none!important}
+:root[data-theme="light"] .season-history .season-select-row{color:#263d52}
+:root[data-theme="light"] .cod-metric-switcher{background:#f0f6fb!important;border-color:#d5e1ed!important}
+:root[data-theme="light"] .cod-metric{background:#fff!important;color:#47627b!important;border-color:#cbdbe9!important}
+:root[data-theme="light"] .cod-metric.active{background:#087fbd!important;color:#fff!important;border-color:#087fbd!important}
+:root[data-theme="light"] .cod-minus-row:hover{background:#e9f5fc!important}
