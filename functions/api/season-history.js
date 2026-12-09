@@ -23,7 +23,7 @@ export async function onRequest({ request, env }) {
       const raw=String(s.season_key||"").trim(),season=raw.replace(/^COD[-_]/i,"");
       if(!/^\d{4}-\d{2}$/.test(season)||season===currentKey)continue;
       const tag=String(s.clan_tag).toUpperCase(),clan=byTag.get(tag);
-      if(!clan||!clan.approved||clan.removed_at||!clan.tracking_started_at||new Date(s.captured_at)<new Date(clan.tracking_started_at))continue;
+      if(!clan||!clan.tracking_started_at||new Date(s.captured_at)<new Date(clan.tracking_started_at))continue;
       const freeze=frozen.get(String(s.season_key)+"|"+tag);
       if(!freeze||new Date(s.captured_at).getTime()!==new Date(freeze.frozen_at).getTime())continue;
       recordsByKey.set(season+"|"+tag,{season_key:season,clan_tag:s.clan_tag,name:clan.name||"Unknown Clan",clan_badge_url:clan.badge_url||null,leader:clan.leader_name||"—",donated:Number(s.donated)||0,received:Number(s.received)||0,clan_rank:s.clan_rank,rank:s.clan_rank||0,status:"Completed",is_current:false,captured_at:s.captured_at});
