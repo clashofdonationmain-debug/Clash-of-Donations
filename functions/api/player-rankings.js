@@ -9,7 +9,7 @@ const delta=(current,baseline,field,start,firstAfter,now)=>{if(!current||!baseli
 export async function onRequest({request,env}){
  if(request.method!=="GET")return Response.json({ok:false,error:"Method not allowed"},{status:405,headers});
  if(!env.SUPABASE_URL||!env.SUPABASE_SERVICE_ROLE_KEY)return Response.json({ok:false,error:"Player service is not configured"},{status:503,headers});
- const base=env.SUPABASE_URL.replace(/\\/+$/,"")+"/rest/v1",key=env.SUPABASE_SERVICE_ROLE_KEY,h={apikey:key,Authorization:"Bearer "+key,Accept:"application/json"};
+ const base=env.SUPABASE_URL.replace(/\/+$/,"")+"/rest/v1",key=env.SUPABASE_SERVICE_ROLE_KEY,h={apikey:key,Authorization:"Bearer "+key,Accept:"application/json"};
  const get=path=>fetch(base+path,{headers:h,cache:"no-store"}),now=new Date(),cutoff=new Date(now.getTime()-15*60000).toISOString();
  try{
   const cr=await get("/clans?select=tag,name,badge_url,tracking_started_at&approved=eq.true&removed_at=is.null&tracking_started_at=not.is.null");
