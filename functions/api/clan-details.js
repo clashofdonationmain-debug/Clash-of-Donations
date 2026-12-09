@@ -18,7 +18,7 @@ export async function onRequest({request,env}){
   if(!cr.ok)return json({ok:false,error:"Could not load clan profile"},502);
   const clan=(await cr.json())[0];if(!clan||!clan.approved||clan.removed_at)return json({ok:false,error:"This clan is not currently approved for tracking"},404);const p=periods(now,clan.tracking_started_at);const clanSnaps=Array.isArray(clan.clan_snapshots)?clan.clan_snapshots:[];clanSnaps.sort((a,b)=>new Date(b.captured_at)-new Date(a.captured_at));const clanLatest=clanSnaps[0]||{};
   // Last successfully synced roster remains the fallback during a short upstream sync delay.
-  const activeRes=await get("/cod_current_members?select=player_tag,donations,donations_received,player_name,exp_level,town_hall_level,last_seen_at&clan_tag=eq."+encodeURIComponent(tag)+"&order=last_seen_at.desc&limit=100");
+  const activeRes=await get("/cod_current_members?select=player_tag,donations,donations_received,player_name,exp_level,town_hall_level,last_seen_at,joined_at&clan_tag=eq."+encodeURIComponent(tag)+"&order=last_seen_at.desc&limit=100");
   if(!activeRes.ok)return json({ok:false,error:"Could not load saved clan roster"},502);
   const activeMembers=await activeRes.json();
   const activePlayerTags=new Set(activeMembers.map(m=>clean(m.player_tag)));
@@ -51,11 +51,50 @@ export async function onRequest({request,env}){
     captured_at:member.last_seen_at
    });
   }
-  const hourBase=byPlayer(afterTracking(hourRows)),dayBase=byPlayer(afterTracking(dayRows)),hourFirst=firstByPlayer(afterTracking(hourFirstRows)),dayFirst=firstByPlayer(afterTracking(dayFirstRows));
-  const change=(a,b,field,periodStart,isFirstAfterStart=false)=>{if(!a||!b)return null;const at=new Date(a.captured_at),bt=new Date(b.captured_at),start=new Date(periodStart);if(!Number.isFinite(+at)||!Number.isFinite(+bt)||!Number.isFinite(+start)||now-at>15*60000||at<=bt)return null;if(isFirstAfterStart){if(bt<start||bt-start>15*60000)return null;}else if(bt>start||start-bt>15*60000)return null;const x=Number(a[field]),y=Number(b[field]);return Number.isFinite(x)&&Number.isFinite(y)&&x>=y?x-y:null;};
+  const hourBase=byPlayer(afterTracking(hourRows)),dayBase=byPlayer(afterTracking(dayRows));
+  const joinedAtByPlayer=new Map(activeMembers.map(member=>[clean(member.player_tag),new Date(member.joined_at||p.trackingStart)]));
   const dailyBaseline=p.dailyFirst?p.trackingStart:p.daily;
-  const players=[...current.entries()].map(([playerTag,r])=>{const hBefore=hourBase.get(playerTag),hAfter=hourFirst.get(playerTag);let h,hFirst;if(p.hourlyFirst){h=hBefore&&new Date(hBefore.captured_at)>=p.hourly?hBefore:hAfter;hFirst=true;}else{const beforeIsFresh=hBefore&&p.hourly.getTime()-new Date(hBefore.captured_at).getTime()<=15*60000;h=beforeIsFresh?hBefore:hAfter;hFirst=h!==hBefore;}const d=dayBase.get(playerTag)||dayFirst.get(playerTag),dFirst=p.dailyFirst||!dayBase.has(playerTag);return {player_tag:playerTag,player_name:r.player_name,exp_level:Number(r.exp_level)||0,total_donated:Number(r.donations)||0,total_received:Number(r.donations_received)||0,hourly_donated:change(r,h,"donations",p.hourly,hFirst),hourly_received:change(r,h,"donations_received",p.hourly,hFirst),daily_donated:change(r,d,"donations",dailyBaseline,dFirst),daily_received:change(r,d,"donations_received",dailyBaseline,dFirst),captured_at:r.captured_at};}).sort((a,b)=>b.total_donated-a.total_donated);
+  const firstAfterStart=(rows,startForPlayer)=>{
+   const result=new Map();
+   for(const row of rows){
+    const tag=clean(row.player_tag),start=startForPlayer.get(tag);
+    if(tag&&!result.has(tag)&&start&&new Date(row.captured_at)>=start)result.set(tag,row);
+   }
+   return result;
+  };
+  const hourStartByPlayer=new Map([...joinedAtByPlayer].map(([tag,joined])=>[tag,joined>p.hourly?joined:p.hourly]));
+  const dailyStartByPlayer=new Map([...joinedAtByPlayer].map(([tag,joined])=>[tag,joined>dailyBaseline?joined:dailyBaseline]));
+  const hourAfterJoin=firstAfterStart(afterTracking(hourFirstRows),hourStartByPlayer);
+  const dayAfterJoin=firstAfterStart(afterTracking(dayFirstRows),dailyStartByPlayer);
+  const change=(a,b,field,periodStart,isFirstAfterStart=false)=>{if(!a||!b)return null;const at=new Date(a.captured_at),bt=new Date(b.captured_at),start=new Date(periodStart);if(!Number.isFinite(+at)||!Number.isFinite(+bt)||!Number.isFinite(+start)||now-at>15*60000||at<=bt)return null;if(isFirstAfterStart){if(bt<start||bt-start>15*60000)return null;}else if(bt>start||start-bt>15*60000)return null;const x=Number(a[field]),y=Number(b[field]);return Number.isFinite(x)&&Number.isFinite(y)&&x>=y?x-y:null;};
+  const players=[...current.entries()].map(([playerTag,r])=>{
+   const joinedAt=joinedAtByPlayer.get(playerTag)||p.trackingStart;
+   const hourStart=hourStartByPlayer.get(playerTag)||p.hourly;
+   const dailyStart=dailyStartByPlayer.get(playerTag)||dailyBaseline;
+   const useFirstHour=p.hourlyFirst||joinedAt>=p.hourly;
+   const hBefore=hourBase.get(playerTag);
+   const hAfter=hourAfterJoin.get(playerTag);
+   let h,hFirst;
+   if(useFirstHour){h=hAfter;hFirst=true;}
+   else{
+    const beforeIsFresh=hBefore&&p.hourly.getTime()-new Date(hBefore.captured_at).getTime()<=15*60000;
+    h=beforeIsFresh?hBefore:hAfter;
+    hFirst=h!==hBefore;
+   }
+   const useFirstDay=p.dailyFirst||joinedAt>=p.daily;
+   const d=useFirstDay?dayAfterJoin.get(playerTag):(dayBase.get(playerTag)||dayAfterJoin.get(playerTag));
+   const dFirst=useFirstDay||!dayBase.has(playerTag);
+   return {
+    player_tag:playerTag,player_name:r.player_name,exp_level:Number(r.exp_level)||0,
+    total_donated:Number(r.donations)||0,total_received:Number(r.donations_received)||0,
+    hourly_donated:change(r,h,"donations",hourStart,hFirst),
+    hourly_received:change(r,h,"donations_received",hourStart,hFirst),
+    daily_donated:change(r,d,"donations",dailyStart,dFirst),
+    daily_received:change(r,d,"donations_received",dailyStart,dFirst),
+    captured_at:r.captured_at
+   };
+  }).sort((a,b)=>b.total_donated-a.total_donated);
   const updated=players.reduce((v,r)=>!v||new Date(r.captured_at)>new Date(v)?r.captured_at:v,null);
-  return json({ok:true,clan:{tag:clan.tag,name:clan.name,leader:clan.leader_name,leader_player_tag:clan.leader_player_tag,description:clan.description,badge_url:clan.badge_url,member_count:Number(clanLatest.member_count)||players.length,total_donated:Number(clanLatest.donated)||0,total_received:Number(clanLatest.received)||0,minus_donated:minusDonated,minus_received:minusReceived,member_count:activeMembers.length||Number(clanLatest.member_count)||players.length},players,periods:{hour_start:p.hourly.toISOString(),daily_start:p.daily.toISOString(),timezone:"Asia/Kolkata"},updated_at:updated});
+  return json({ok:true,clan:{tag:clan.tag,name:clan.name,leader:clan.leader_name,leader_player_tag:clan.leader_player_tag,description:clan.description,badge_url:clan.badge_url,total_donated:Number(clanLatest.donated)||0,total_received:Number(clanLatest.received)||0,minus_donated:minusDonated,minus_received:minusReceived,member_count:activeMembers.length||Number(clanLatest.member_count)||players.length},players,periods:{hour_start:p.hourly.toISOString(),daily_start:p.daily.toISOString(),timezone:"Asia/Kolkata"},updated_at:updated});
  }catch{return json({ok:false,error:"Clan detail service could not reach Supabase"},502);}
 }
