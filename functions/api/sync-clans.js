@@ -289,6 +289,23 @@ export async function onRequest({ request, env }) {
             return;
           }
         }
+        if(snapshotRows.length){
+          const summaryRows=snapshotRows.map(member=>({
+            season_key:currentSeasonKey,clan_tag:tag,player_tag:member.player_tag,
+            player_name:member.player_name,exp_level:member.exp_level,
+            town_hall_level:member.town_hall_level,
+            donations:member.donations,donations_received:member.donations_received,
+            captured_at:new Date().toISOString()
+          }));
+          const summarySave=await fetch(base+"/cod_season_player_latest?on_conflict=season_key,clan_tag,player_tag",{
+            method:"POST",headers:{...dbHeaders,Prefer:"resolution=merge-duplicates,return=minimal"},
+            body:JSON.stringify(summaryRows)
+          });
+          if(!summarySave.ok){
+            await recordResult({tag,ok:false,error:"Player snapshots saved, but compact season summary could not be refreshed.",http_status:summarySave.status,detail:(await summarySave.text()).slice(0,800)});
+            return;
+          }
+        }
         // Keep detailed player samples for 7 days (enough for hourly/daily baselines).
         // Keep compact per-player season summaries and clan history for 30 days.
         // Cleanup runs once daily at 03:00 UTC, not on every one-minute sync.
