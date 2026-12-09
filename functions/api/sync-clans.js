@@ -312,8 +312,8 @@ export async function onRequest({ request, env }) {
               await recordResult({tag,ok:false,error:"Final season player snapshot could not be saved.",http_status:summarySave.status,detail:(await summarySave.text()).slice(0,800)});
               return;
             }
-            const finalClanSave=await fetch(base+"/clan_snapshots",{
-              method:"POST",headers:{...dbHeaders,Prefer:"return=minimal"},
+            const finalClanSave=await fetch(base+"/cod_season_clan_latest?on_conflict=season_key,clan_tag",{
+              method:"POST",headers:{...dbHeaders,Prefer:"resolution=merge-duplicates,return=minimal"},
               body:JSON.stringify({clan_tag:tag,season_key:currentSeasonKey,clan_rank:null,donated,received,member_count:memberCount,captured_at:frozenAt})
             });
             if(!finalClanSave.ok){
