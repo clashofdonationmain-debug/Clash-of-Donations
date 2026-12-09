@@ -1710,3 +1710,9 @@ body.minus-modal-open { overflow: hidden !important; }
 .site-header .logo .logo-name{font-size:clamp(13px,1.5vw,16px)!important;letter-spacing:.025em!important}
 @media(max-width:1000px){.site-header .logo .logo-name{font-size:13px!important;letter-spacing:.02em!important}}
 @media(max-width:360px){.site-header .logo .logo-name{font-size:12px!important;letter-spacing:0!important}}
+
+
+/* Keep the complete supplied COD emblem visible on every screen size. */
+.site-header .logo{overflow:visible!important}
+.site-header .logo img{display:block!important;flex:0 0 54px!important;width:54px!important;height:54px!important;max-width:54px!important;max-height:54px!important;object-fit:contain!important;object-position:center!important;border-radius:0!important;overflow:visible!important}
+@media(max-width:1000px){.site-header .logo img{flex-basis:50px!important;width:50px!important;height:50px!important;max-width:50px!important;max-height:50px!important}}
