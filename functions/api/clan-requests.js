@@ -26,8 +26,8 @@ async function verifyLeader(env,tag,leaderTag,leaderApiToken){
   if(!leaderApiToken||leaderApiToken.length>200)throw new Error("Enter the leader API token from in-game Settings.");
   const headers={Authorization:"Bearer "+env.COC_API_TOKEN,Accept:"application/json"};
   const [cr,pr]=await Promise.all([
-    fetch(API_BASE+"/clans/"+encodeURIComponent(tag),{headers}),
-    fetch(API_BASE+"/players/"+encodeURIComponent(leaderTag),{headers})
+    fetch(API_BASE+"/clans/"+encodeURIComponent(tag),{headers,signal:AbortSignal.timeout(12000)}),
+    fetch(API_BASE+"/players/"+encodeURIComponent(leaderTag),{headers,signal:AbortSignal.timeout(12000)})
   ]);
   if(!cr.ok)throw await apiError(cr,"Clan");
   if(!pr.ok)throw await apiError(pr,"Leader player");
@@ -93,10 +93,11 @@ export async function onRequest({request,env}){
     const headers={apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",Prefer:"return=representation"};
     if(action==="submit"){
       if(!["ac","fair","private"].includes(category))return json({ok:false,error:"Choose AC Clan, Fair Play Clan or Private Clan."},400);
-      const res=await fetch(base+"/clan_requests",{method:"POST",headers,body:JSON.stringify({tag,leader_player_tag:leader,category,status:"pending"})});
-      if(!res.ok)return json({ok:false,error:"Could not save the join request. Check database setup."},502);
+      const res=await fetch(base+"/clan_requests",{method:"POST",headers,body:JSON.stringify({tag,leader_player_tag:leader,category,status:"pending"}),signal:AbortSignal.timeout(12000)});
+      if(!res.ok){let detail="";try{const failure=await res.json();detail=failure.message||failure.details||failure.hint||failure.code||"";}catch{}return json({ok:false,error:"Database rejected the clan request (HTTP "+res.status+"). "+(detail||"Check the clan_requests table and Cloudflare Supabase environment.")},502);}
       const rows=await res.json(),id=rows?.[0]?.id;
-      return json({ok:true,message:"Verified clan join request saved for review in the upcoming COD Admin App."});
+      if(!id)return json({ok:false,error:"Database did not confirm a saved request. Please refresh Admin Panel before retrying."},502);
+      return json({ok:true,request_id:id,message:"Clan request saved successfully. It is now available in COD Admin Panel."});
     }
     if(action==="remove"){
       const check=await fetch(base+"/clans?tag=eq."+encodeURIComponent(tag)+"&approved=eq.true&select=tag,name&limit=1",{headers});
