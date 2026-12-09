@@ -28,7 +28,7 @@ The UI can refresh its display on a short interval, but the official game API mu
 ## Data policy
 - No pre-launch historical data is invented.
 - A clan starts accumulating COD history only after approval and tracking start.
-- Season history is generated from snapshots collected by COD after tracking begins.
+- Season history is generated from snapshots collected by COD after tracking begins and retained for 90 days (three months).
 
 
 ## Telegram webhook deployment
