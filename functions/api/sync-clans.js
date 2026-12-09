@@ -338,12 +338,14 @@ export async function onRequest({ request, env }) {
         if(cleanupTime.getUTCHours()===3&&cleanupTime.getUTCMinutes()===0){
           const playerCutoff=new Date(Date.now()-7*24*60*60*1000).toISOString();
           const historyCutoff=new Date(Date.now()-30*24*60*60*1000).toISOString();
-          const [playerCleanup,clanCleanup,seasonCleanup]=await Promise.all([
+          const [playerCleanup,clanCleanup,seasonPlayerCleanup,seasonClanCleanup,freezeCleanup]=await Promise.all([
             fetch(base+"/player_snapshots?clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=lt."+encodeURIComponent(playerCutoff),{method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}}),
             fetch(base+"/clan_snapshots?clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=lt."+encodeURIComponent(historyCutoff),{method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}}),
-            fetch(base+"/cod_season_player_latest?clan_tag=eq."+encodeURIComponent(tag)+"&season_key=neq."+encodeURIComponent(currentSeasonKey)+"&captured_at=lt."+encodeURIComponent(historyCutoff),{method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}})
+            fetch(base+"/cod_season_player_latest?clan_tag=eq."+encodeURIComponent(tag)+"&season_key=neq."+encodeURIComponent(currentSeasonKey)+"&captured_at=lt."+encodeURIComponent(historyCutoff),{method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}}),
+            fetch(base+"/cod_season_clan_latest?clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=lt."+encodeURIComponent(historyCutoff),{method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}}),
+            fetch(base+"/cod_season_freeze_status?clan_tag=eq."+encodeURIComponent(tag)+"&frozen_at=lt."+encodeURIComponent(historyCutoff),{method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}})
           ]);
-          retentionCleanupOk=playerCleanup.ok&&clanCleanup.ok&&seasonCleanup.ok;
+          retentionCleanupOk=[playerCleanup,clanCleanup,seasonPlayerCleanup,seasonClanCleanup,freezeCleanup].every(response=>response.ok);
         }
         await recordResult({tag,ok:playerSnapshotSaved,donated,received,member_count:members.length,player_snapshots_saved:playerSnapshotSaved?snapshotRows.length:0,current_members_saved:playerRows.length,departed_members_saved:departed.length,snapshot_rows_skipped:playerRows.length-snapshotRows.length,retention_cleanup_ok:retentionCleanupOk});
       } catch (error) {
