@@ -35,7 +35,7 @@ async function verifyLeader(env,tag,leaderTag,leaderApiToken){
   const current=String(clan?.memberList?.find(m=>m.role==="leader")?.tag||clan?.leader?.tag||"").toUpperCase();
   if(current!==leaderTag)throw new Error("This player is not the current clan leader.");
   if(String(player?.tag||"").toUpperCase()!==leaderTag)throw new Error("Leader player details do not match.");
-  const vr=await fetch(API_BASE+"/players/"+encodeURIComponent(leaderTag)+"/verifytoken",{method:"POST",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({token:leaderApiToken})});
+  const vr=await fetch(API_BASE+"/players/"+encodeURIComponent(leaderTag)+"/verifytoken",{method:"POST",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({token:leaderApiToken}),signal:AbortSignal.timeout(12000)});
   if(!vr.ok)throw await apiError(vr,"Leader token verification");
   const vd=await vr.json();if(vd.status!=="ok")throw new Error("Supercell could not verify this player token.");
   return clan;
@@ -61,8 +61,8 @@ async function verifyReceipt(env,receipt,tag,leader){
 async function getCurrentClan(env,tag,leaderTag){
   const headers={Authorization:"Bearer "+env.COC_API_TOKEN,Accept:"application/json"};
   const [cr,pr]=await Promise.all([
-    fetch(API_BASE+"/clans/"+encodeURIComponent(tag),{headers}),
-    fetch(API_BASE+"/players/"+encodeURIComponent(leaderTag),{headers})
+    fetch(API_BASE+"/clans/"+encodeURIComponent(tag),{headers,signal:AbortSignal.timeout(12000)}),
+    fetch(API_BASE+"/players/"+encodeURIComponent(leaderTag),{headers,signal:AbortSignal.timeout(12000)})
   ]);
   if(!cr.ok)throw await apiError(cr,"Clan");
   if(!pr.ok)throw await apiError(pr,"Leader player");
