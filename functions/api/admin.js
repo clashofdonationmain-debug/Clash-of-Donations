@@ -87,6 +87,26 @@ export async function onRequest({request,env}){
    await rest(env,"clans?tag=eq."+encodeURIComponent(tag),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({category})});
    return json({ok:true});
   }
+  if(action==="re-add-clan"){
+   const tag=String(b.tag||"").trim().toUpperCase();
+   if(!/^#[0289PYLQGRJCUV]{3,15}$/.test(tag))throw new Error("Invalid clan tag.");
+   if(!env.COC_API_TOKEN)throw new Error("Official Clash of Clans API token is not configured.");
+   const rows=await rest(env,"clans?tag=eq."+encodeURIComponent(tag)+"&select=tag,removed_at,category");
+   if(!rows.length||!rows[0].removed_at)throw new Error("This clan is not permanently removed.");
+   const activeClans=await rest(env,"clans?approved=eq.true&select=tag");
+   if(activeClans.length>=25)throw new Error("COD has reached its 25-clan tracking limit. Remove another clan before adding this one again.");
+   const cr=await fetch("https://cocproxy.royaleapi.dev/v1/clans/"+encodeURIComponent(tag),{headers:{Authorization:"Bearer "+env.COC_API_TOKEN,Accept:"application/json"}});
+   if(!cr.ok)throw new Error("Official Clash of Clans API could not find this clan (HTTP "+cr.status+").");
+   const clan=await cr.json(),members=Array.isArray(clan.memberList)?clan.memberList:[];
+   if(!members.length||(Number(clan.members)>0&&members.length!==Number(clan.members)))throw new Error("Official API returned an empty or incomplete roster. The clan was not re-added.");
+   const leader=members.find(m=>m.role==="leader");
+   const startedAt=new Date().toISOString();
+   // Clear only the current roster so every returning player gets a fresh tracking baseline.
+   // Historical snapshots and season records are deliberately preserved.
+   await rest(env,"cod_current_members?clan_tag=eq."+encodeURIComponent(tag),{method:"DELETE",headers:{Prefer:"return=minimal"}});
+   await rest(env,"clans?tag=eq."+encodeURIComponent(tag),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({approved:true,removed_at:null,tracking_started_at:startedAt,name:clan.name||tag,leader_name:leader?.name||"",leader_player_tag:leader?.tag||null,description:clan.description||"",badge_url:clan.badgeUrls?.medium||clan.badgeUrls?.small||null})});
+   return json({ok:true,message:"Clan added again. Fresh live tracking will begin on the next scheduled sync; saved history was preserved."});
+  }
   if(action==="hide"||action==="remove"||action==="restore"||action==="permanent-remove"){
    const tag=String(b.tag||"").toUpperCase();if(!/^#[0289PYLQGRJCUV]{3,15}$/.test(tag))throw new Error("Invalid clan tag.");
    const rows=await rest(env,"clans?tag=eq."+encodeURIComponent(tag)+"&select=tag,removed_at");if(!rows.length)throw new Error("Clan not found.");
