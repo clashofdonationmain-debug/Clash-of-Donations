@@ -40,28 +40,8 @@ grant all on table public.cod_season_player_latest to service_role;
 create index if not exists cod_season_player_latest_clan_captured_idx
   on public.cod_season_player_latest (clan_tag, captured_at desc);
 
--- Backfill the active season before detailed snapshots are pruned.
-insert into public.cod_season_player_latest (
-  season_key, clan_tag, player_tag, player_name, exp_level,
-  town_hall_level, donations, donations_received, captured_at
-)
-select distinct on (ps.clan_tag, ps.player_tag)
-  coalesce(settings.season_key, 'COD'), ps.clan_tag, ps.player_tag,
-  ps.player_name, ps.exp_level, ps.town_hall_level,
-  ps.donations, ps.donations_received, ps.captured_at
-from public.player_snapshots ps
-cross join (select season_key, season_start_at, season_end_at from public.cod_site_settings where id=1) settings
-where ps.captured_at >= coalesce(settings.season_start_at, now() - interval '30 days')
-  and ps.captured_at < coalesce(settings.season_end_at, now() + interval '1 day')
-order by ps.clan_tag, ps.player_tag, ps.captured_at desc
-on conflict (season_key, clan_tag, player_tag) do update set
-  player_name=excluded.player_name,
-  exp_level=excluded.exp_level,
-  town_hall_level=excluded.town_hall_level,
-  donations=excluded.donations,
-  donations_received=excluded.donations_received,
-  captured_at=excluded.captured_at
-where excluded.captured_at >= public.cod_season_player_latest.captured_at;
+-- Intentionally do not backfill live snapshots: this is the first COD season.
+-- Season History stays empty until the five-minute final-freeze capture.
 
 create or replace function public.cod_season_player_latest(
   p_clan_tag text,
