@@ -97,3 +97,18 @@ $$;
 
 revoke all on function public.cod_season_player_latest(text,timestamptz,timestamptz) from public, anon, authenticated;
 grant execute on function public.cod_season_player_latest(text,timestamptz,timestamptz) to service_role;
+
+
+-- Record one immutable final capture per clan and COD season.
+create table if not exists public.cod_season_freeze_status (
+  season_key text not null,
+  clan_tag text not null,
+  frozen_at timestamptz not null,
+  player_count integer not null default 0,
+  ok boolean not null default false,
+  primary key (season_key, clan_tag)
+);
+alter table public.cod_season_freeze_status enable row level security;
+grant all on table public.cod_season_freeze_status to service_role;
+create index if not exists cod_season_freeze_status_frozen_at_idx
+  on public.cod_season_freeze_status (frozen_at desc);
