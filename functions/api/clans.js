@@ -1,7 +1,7 @@
 // Cloudflare Pages Function: read approved COD clans and their latest stored snapshot.
 // Supabase service-role credentials remain server-side in Cloudflare Pages secrets.
 export async function onRequest({ request, env }) {
-  const headers = { "Cache-Control": "public, max-age=5, s-maxage=15, stale-while-revalidate=30", "Content-Type": "application/json" };
+  const headers = { "Cache-Control": "no-store, no-cache, must-revalidate", "Content-Type": "application/json" };
   if (request.method !== "GET") {
     return Response.json({ clans: [], configured: false, error: "Method not allowed" }, { status: 405, headers });
   }
@@ -105,14 +105,11 @@ export async function onRequest({ request, env }) {
           })
         });
         const cacheHeaders={apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,Accept:"application/json"};
-        // First prefer this reset-window's verified cache. If no fresh complete
-        // total exists yet, fall back to the most recently verified value for
-        // this clan instead of replacing a previously displayed number with —.
+        // Use only this reset-window's verified cache as a short-lived
+        // fallback; never carry a prior day's daily total into this window.
         const cacheUrl=base+"/cod_daily_clan_totals_cache?select=daily_donated,daily_received,calculated_at,window_start&clan_tag=eq."+encodeURIComponent(clan.tag)+"&window_start=eq."+encodeURIComponent(baselineAt.toISOString())+"&limit=1";
-        const latestCacheUrl=base+"/cod_daily_clan_totals_cache?select=daily_donated,daily_received,calculated_at,window_start&clan_tag=eq."+encodeURIComponent(clan.tag)+"&order=calculated_at.desc&limit=1";
-        const readRows=async url=>{const cacheRes=await fetch(url,{headers:cacheHeaders});if(!cacheRes.ok)return null;const rows=await cacheRes.json();return rows[0]||null;};
+        const readRows=async url=>{const cacheRes=await fetch(url,{headers:cacheHeaders,cache:"no-store"});if(!cacheRes.ok)return null;const rows=await cacheRes.json();return rows[0]||null;};
         const readCache=async()=>await readRows(cacheUrl);
-        const readLatestCache=async()=>await readRows(latestCacheUrl);
         if (rpcRes.ok) {
           const result=await rpcRes.json();
           const total=Array.isArray(result)?result[0]:result;
@@ -126,8 +123,13 @@ export async function onRequest({ request, env }) {
             return {tag:clan.tag,donated:Number(total.daily_donated),received:Number(total.daily_received),complete:true,stale:false};
           }
         }
-        const cached=await readCache() || await readLatestCache();
-        if(cached && Number.isFinite(Number(cached.daily_donated)) && Number.isFinite(Number(cached.daily_received))) {
+        // Only use a cache from this exact 10:30 AM IST reset window, and
+        // only when it is very recent. Never show yesterday's daily total
+        // as today's value when the live calculation is unavailable.
+        const cached=await readCache();
+        const cacheAge=cached?.calculated_at?Date.now()-new Date(cached.calculated_at).getTime():Infinity;
+        if(cached && cacheAge>=0 && cacheAge<=90000 &&
+          Number.isFinite(Number(cached.daily_donated)) && Number.isFinite(Number(cached.daily_received))) {
           return {
             tag:clan.tag,
             donated:Number(cached.daily_donated),
