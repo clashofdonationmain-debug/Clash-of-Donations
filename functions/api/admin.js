@@ -24,6 +24,8 @@ export async function onRequest({request,env}){
    if(!env.COC_API_TOKEN)throw new Error("Official Clash of Clans API token is not configured.");
    const existing=await rest(env,"clans?tag=eq."+encodeURIComponent(tag)+"&select=tag");
    if(existing.length)throw new Error("This clan is already registered.");
+   const activeClans=await rest(env,"clans?approved=eq.true&select=tag");
+   if(activeClans.length>=25)throw new Error("COD has reached its 25-clan tracking limit. Remove or archive a clan before adding another.");
    const cr=await fetch("https://cocproxy.royaleapi.dev/v1/clans/"+encodeURIComponent(tag),{headers:{Authorization:"Bearer "+env.COC_API_TOKEN,Accept:"application/json"}});
    if(!cr.ok)throw new Error("Official Clash of Clans API could not find this clan (HTTP "+cr.status+").");
    const clan=await cr.json(),leader=(clan.memberList||[]).find(m=>m.role==="leader");
@@ -60,6 +62,8 @@ export async function onRequest({request,env}){
    if(!cr.ok)throw new Error("Official Clash of Clans API could not verify clan details (HTTP "+cr.status+").");
    const clan=await cr.json(),leader=(clan.memberList||[]).find(m=>String(m.tag||"").toUpperCase()===String(req.leader_player_tag).toUpperCase()&&m.role==="leader");
    if(!leader)throw new Error("The requester is no longer the current clan leader.");
+   const activeClans=await rest(env,"clans?approved=eq.true&select=tag");
+   if(activeClans.length>=25)throw new Error("COD has reached its 25-clan tracking limit. Remove a clan before approving another request.");
    const result=await rpc(env,"cod_approve_clan_request",{p_request_id:id,p_admin_id:admin,p_clan_name:clan.name||req.tag,p_leader_name:leader.name||"",p_description:clan.description||"",p_category:category});
    return json({ok:true,result});
   }
