@@ -11,7 +11,7 @@ export async function onRequest({request,env}){
    const [requests,removals,clans,settings]=await Promise.all([
     rest(env,"clan_requests?status=eq.pending&select=id,tag,leader_player_tag,requested_at&order=requested_at.asc"),
     rest(env,"clan_removal_requests?status=eq.pending&select=id,tag,leader_player_tag,requested_at&order=requested_at.asc"),
-    rest(env,"clans?select=tag,name,leader_name,approved,category,badge_url&order=name.asc"),
+    rest(env,"clans?select=tag,name,leader_name,approved,removed_at,category,badge_url&order=name.asc"),
     rest(env,"cod_site_settings?id=eq.1&select=instagram_url,telegram_url,facebook_url,season_start_at,season_end_at,season_key,maintenance_mode,maintenance_message")
    ]);
    return json({ok:true,requests,removals,clans,settings:settings[0]||{instagram_url:"",telegram_url:"",facebook_url:""}});
@@ -87,11 +87,13 @@ export async function onRequest({request,env}){
    await rest(env,"clans?tag=eq."+encodeURIComponent(tag),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({category})});
    return json({ok:true});
   }
-  if(action==="hide"||action==="remove"||action==="restore"){
+  if(action==="hide"||action==="remove"||action==="restore"||action==="permanent-remove"){
    const tag=String(b.tag||"").toUpperCase();if(!/^#[0289PYLQGRJCUV]{3,15}$/.test(tag))throw new Error("Invalid clan tag.");
-   const rows=await rest(env,"clans?tag=eq."+encodeURIComponent(tag)+"&select=tag");if(!rows.length)throw new Error("Clan not found.");
-   await rest(env,"clans?tag=eq."+encodeURIComponent(tag),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(action==="restore"?{approved:true,tracking_started_at:new Date().toISOString()}:{approved:false,tracking_started_at:null})});
-   return json({ok:true});
+   const rows=await rest(env,"clans?tag=eq."+encodeURIComponent(tag)+"&select=tag,removed_at");if(!rows.length)throw new Error("Clan not found.");
+   if(action==="restore"&&rows[0].removed_at)throw new Error("This clan was permanently removed and cannot be restored.");
+   const patch=action==="restore"?{approved:true,tracking_started_at:new Date().toISOString()}:action==="permanent-remove"?{approved:false,tracking_started_at:null,removed_at:new Date().toISOString()}:{approved:false,tracking_started_at:null};
+   await rest(env,"clans?tag=eq."+encodeURIComponent(tag),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(patch)});
+   return json({ok:true,message:action==="permanent-remove"?"Clan permanently removed from live tracking. Saved history was preserved.":undefined});
   }
   if(action==="site-lock"){
    const locked=b.locked===true;
