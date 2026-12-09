@@ -88,7 +88,9 @@ export async function onRequest({request,env}){
     }
     if(!await verifyReceipt(env,b.verification_token,tag,leader))
       return json({ok:false,error:"Verification expired or missing. Please verify the player token again."},400);
-    clan=await getCurrentClan(env,tag,leader);
+    // The short-lived signed receipt is issued only after Supercell confirms the
+    // current clan leader, player details, and in-game token. Avoid repeating
+    // the same external lookups during submit; admin approval rechecks leadership.
     const base=env.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1",key=env.SUPABASE_SERVICE_ROLE_KEY;
     const headers={apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",Prefer:"return=representation"};
     if(action==="submit"){
