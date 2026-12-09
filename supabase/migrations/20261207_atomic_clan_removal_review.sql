@@ -1,5 +1,4 @@
--- Apply once in the Supabase SQL Editor.
--- Makes clan removal approval/rejection and request status change one transaction.
+-- COD removal request approval now hides a clan but keeps its tracking active.
 create or replace function public.cod_review_clan_removal(
   p_request_id bigint,
   p_decision text,
@@ -28,8 +27,8 @@ begin
 
   if p_decision = 'approve' then
     update public.clans
-    set approved = false, tracking_started_at = null
-    where tag = req.tag and approved = true;
+    set approved = false
+    where tag = req.tag and approved = true and removed_at is null;
 
     if not found then
       raise exception 'Approved clan record not found';
