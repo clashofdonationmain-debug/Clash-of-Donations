@@ -76,7 +76,7 @@ export async function onRequest({request,env}){
   if(request.method!=="POST")return json({ok:false,error:"Method not allowed"},405);
   if(!env.SUPABASE_URL||!env.SUPABASE_SERVICE_ROLE_KEY)return json({ok:false,error:"COD request database is not configured."},503);
   let b;try{b=await request.json()}catch{return json({ok:false,error:"Invalid request body."},400)}
-  const tag=String(b.tag||"").trim().toUpperCase(),leader=String(b.leader_player_tag||"").trim().toUpperCase(),token=String(b.leader_api_token||"").trim(),action=String(b.action||"");
+  const tag=String(b.tag||"").trim().toUpperCase(),leader=String(b.leader_player_tag||"").trim().toUpperCase(),token=String(b.leader_api_token||"").trim(),action=String(b.action||""),category=String(b.category||"");
   const valid=/^#[0289PYLQGRJCUV]{3,15}$/;
   if(!valid.test(tag)||!valid.test(leader))return json({ok:false,error:"Enter valid clan and leader player tags."},400);
   if((action==="verify"||action==="verify-remove")&&!token)return json({ok:false,error:"Leader API token is required."},400);
@@ -92,7 +92,8 @@ export async function onRequest({request,env}){
     const base=env.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1",key=env.SUPABASE_SERVICE_ROLE_KEY;
     const headers={apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",Prefer:"return=representation"};
     if(action==="submit"){
-      const res=await fetch(base+"/clan_requests",{method:"POST",headers,body:JSON.stringify({tag,leader_player_tag:leader,status:"pending"})});
+      if(!["ac","fair","private"].includes(category))return json({ok:false,error:"Choose AC Clan, Fair Play Clan or Private Clan."},400);
+      const res=await fetch(base+"/clan_requests",{method:"POST",headers,body:JSON.stringify({tag,leader_player_tag:leader,category,status:"pending"})});
       if(!res.ok)return json({ok:false,error:"Could not save the join request. Check database setup."},502);
       const rows=await res.json(),id=rows?.[0]?.id;
       return json({ok:true,message:"Verified clan join request saved for review in the upcoming COD Admin App."});
