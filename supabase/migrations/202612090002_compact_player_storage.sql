@@ -79,6 +79,23 @@ revoke all on function public.cod_season_player_latest(text,timestamptz,timestam
 grant execute on function public.cod_season_player_latest(text,timestamptz,timestamptz) to service_role;
 
 
+
+-- Compact final clan result for each season; live clan snapshots stay separate.
+create table if not exists public.cod_season_clan_latest (
+  season_key text not null,
+  clan_tag text not null,
+  clan_rank integer,
+  donated bigint not null default 0,
+  received bigint not null default 0,
+  member_count integer not null default 0,
+  captured_at timestamptz not null,
+  primary key (season_key, clan_tag)
+);
+alter table public.cod_season_clan_latest enable row level security;
+grant all on table public.cod_season_clan_latest to service_role;
+create index if not exists cod_season_clan_latest_captured_idx
+  on public.cod_season_clan_latest (captured_at desc);
+
 -- Record one immutable final capture per clan and COD season.
 create table if not exists public.cod_season_freeze_status (
   season_key text not null,
