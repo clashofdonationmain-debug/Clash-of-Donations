@@ -63,6 +63,7 @@ export async function onRequest({ request, env }) {
       const init=await fetch(base+"/cod_site_settings?id=eq.1&season_end_at=is.null",{method:"PATCH",headers:{...dbHeaders,Prefer:"return=minimal"},body:JSON.stringify({season_end_at:automaticEnd,updated_at:new Date().toISOString()})});
       if(!init.ok)return json({ok:false,error:"Could not initialize automatic monthly tournament reset."},502);
       seasonSettings={...seasonSettings,season_end_at:automaticEnd};
+    }
     const configuredSeasonEndMs=new Date(seasonSettings.season_end_at||"").getTime();
     const seasonEnded=Number.isFinite(configuredSeasonEndMs)&&configuredSeasonEndMs<=now;
     const currentSeasonKey=seasonSettings.season_key||"COD";
