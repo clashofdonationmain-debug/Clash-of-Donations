@@ -23,7 +23,7 @@ export async function onRequest({ request, env }) {
       if (!clan || !clan.approved || clan.removed_at || !clan.tracking_started_at || new Date(s.captured_at)<new Date(clan.tracking_started_at)) continue;
       const rawKey = String(s.season_key || "").trim();
       const key = rawKey.replace(/^COD[-_]/i, "");
-      if (!/^\\d{4}-\\d{2}$/.test(key)) continue;
+      if (!/^\d{4}-\d{2}$/.test(key)) continue;
       const groupKey = rawKey+"|"+String(s.clan_tag).toUpperCase();
       const freeze = frozen.get(groupKey);
       if (!freeze) continue;
