@@ -1647,3 +1647,60 @@ body.minus-modal-open { overflow: hidden !important; }
  #page-players .donor-total{font-size:13px}
  #page-players .donor-received{font-size:11px}
 }
+
+
+/* COD player rankings: compact single-metric cards */
+#page-players .selected-player-metric{display:inline-flex;align-items:center;justify-content:flex-end;min-height:28px;font-size:15px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;color:#f2cc67}
+#page-players .selected-player-metric.donor-received,#page-players .selected-player-metric.donor-daily-received{color:#64cfff}
+#page-players .selected-player-metric.donor-daily{color:#f2cc67}
+#page-players .selected-player-metric.donor-level{color:#5bd4ff}
+#page-players .section-heading{font-size:clamp(14px,2vw,18px);line-height:1.25;margin:0}
+#page-players .control-row{align-items:center}
+#page-players .table-card{overflow:hidden}
+#page-players .table-scroll tbody tr.donor-card td{vertical-align:middle}
+@media(max-width:760px){
+ #page-players .filter-panel{padding:9px 10px;gap:7px;margin-bottom:8px;border-radius:12px}
+ #page-players .filter-panel .field{gap:4px}
+ #page-players .filter-panel .field span{font-size:8px}
+ #page-players .filter-panel input{height:36px;font-size:11px}
+ #page-players .filter-panel>.primary-btn{height:35px;font-size:10px}
+ #page-players .control-row{padding:8px 10px;margin:0 0 8px;gap:7px;border-radius:12px}
+ #page-players .control-row .control-right{display:block;width:100%}
+ #page-players .control-right select{width:100%;height:36px;font-size:11px}
+ #page-players .table-card{padding:6px;margin:0 0 9px;border-radius:14px}
+ #page-players .table-scroll{overflow:visible}
+ #page-players .table-scroll thead{display:none}
+ #page-players .table-scroll tbody{display:grid;gap:6px;padding:2px}
+ #page-players .table-scroll tr.donor-card{
+  display:grid;grid-template-columns:38px minmax(0,1fr) 38px;
+  grid-template-areas:"rank clan level" "player player metric";
+  align-items:center;gap:5px 8px;padding:8px 9px;min-height:0;
+  border:1px solid #294b68;border-radius:11px;
+  background:linear-gradient(115deg,#14283b 0%,#101d2c 75%);
+  box-shadow:inset 2px 0 #18a8ef,0 3px 9px #0002;
+ }
+ #page-players .table-scroll td{display:block;min-width:0;padding:1px 0;border:0;font-size:9px;line-height:1.2}
+ #page-players .table-scroll td:before{display:block;margin:0 0 3px;font-size:6px;line-height:1;letter-spacing:.11em;color:#82a8c5;font-weight:800}
+ #page-players .table-scroll td:nth-child(1){grid-area:rank}
+ #page-players .table-scroll td:nth-child(1):before{content:"RANK"}
+ #page-players .table-scroll td:nth-child(2){grid-area:clan;display:flex;align-items:center;min-width:0}
+ #page-players .table-scroll td:nth-child(2):before{display:none}
+ #page-players .table-scroll td:nth-child(3){grid-area:player;min-width:0}
+ #page-players .table-scroll td:nth-child(3):before{content:"PLAYER"}
+ #page-players .table-scroll td:nth-child(4){grid-area:level;text-align:center}
+ #page-players .table-scroll td:nth-child(4):before{content:"LEVEL";text-align:center}
+ #page-players .table-scroll td:nth-child(5){grid-area:metric;text-align:right;min-width:0}
+ #page-players .table-scroll td:nth-child(5):before{content:attr(data-label);text-align:right}
+ #page-players .rank-chip{height:27px;min-width:32px;padding:0 5px;border-radius:8px;font-size:9px}
+ #page-players .donor-clan{gap:7px;min-width:0;width:100%}
+ #page-players .player-clan-badge,#page-players .player-clan-badge-placeholder{width:30px;height:30px;flex:0 0 30px;border-radius:8px;border-width:1px}
+ #page-players .donor-clan-copy{gap:2px;min-width:0}
+ #page-players .donor-clan-copy b{font-size:9px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #page-players .donor-clan-copy small{font-size:7px;line-height:1;white-space:nowrap}
+ #page-players .donor-player{gap:2px}
+ #page-players .donor-player b{font-size:11px;line-height:1.15}
+ #page-players .donor-player small{font-size:7px;line-height:1}
+ #page-players .xp-level-badge{width:30px;height:30px;font-size:9px}
+ #page-players .selected-player-metric{min-height:24px;font-size:13px;line-height:1;letter-spacing:-.02em}
+ #page-players .table-bottom{padding:7px 9px;font-size:8px;gap:5px}
+}
