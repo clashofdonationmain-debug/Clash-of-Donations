@@ -8,17 +8,17 @@ export async function onRequest({ request, env }) {
   try {
     // Only finalized seasons belong in Season History. Ordinary live snapshots
     // remain available for hourly/daily calculations but are never shown here.
-    const [snapRes, freezeRes, clanRes] = await Promise.all([
-      fetch(base+"/clan_snapshots?select=clan_tag,season_key,captured_at,clan_rank,donated,received&order=captured_at.desc&limit=10000",{headers:h}),
+    const [finalRes, freezeRes, clanRes] = await Promise.all([
+      fetch(base+"/cod_season_clan_latest?select=clan_tag,season_key,captured_at,clan_rank,donated,received,member_count&order=captured_at.desc&limit=5000",{headers:h}),
       fetch(base+"/cod_season_freeze_status?select=season_key,clan_tag,frozen_at,ok&ok=eq.true&order=frozen_at.desc&limit=5000",{headers:h}),
       fetch(base+"/clans?select=tag,name,leader_name,badge_url,tracking_started_at,approved,removed_at",{headers:h})
     ]);
-    if (!snapRes.ok || !freezeRes.ok || !clanRes.ok) return Response.json({ok:false,error:"Could not load finalized COD history."},{status:502,headers});
-    const [snapshots, freezes, clans] = await Promise.all([snapRes.json(),freezeRes.json(),clanRes.json()]);
+    if (!finalRes.ok || !freezeRes.ok || !clanRes.ok) return Response.json({ok:false,error:"Could not load finalized COD history."},{status:502,headers});
+    const [finalRows, freezes, clans] = await Promise.all([finalRes.json(),freezeRes.json(),clanRes.json()]);
     const byTag = new Map(clans.map(c=>[String(c.tag).toUpperCase(),c]));
     const frozen = new Map(freezes.map(f=>[String(f.season_key)+"|"+String(f.clan_tag).toUpperCase(),f]));
     const groups = new Map();
-    for (const s of snapshots) {
+    for (const s of finalRows) {
       const clan = byTag.get(String(s.clan_tag).toUpperCase());
       if (!clan || !clan.approved || clan.removed_at || !clan.tracking_started_at || new Date(s.captured_at)<new Date(clan.tracking_started_at)) continue;
       const rawKey = String(s.season_key || "").trim();
@@ -26,9 +26,7 @@ export async function onRequest({ request, env }) {
       if (!/^\d{4}-\d{2}$/.test(key)) continue;
       const groupKey = rawKey+"|"+String(s.clan_tag).toUpperCase();
       const freeze = frozen.get(groupKey);
-      if (!freeze) continue;
-      // The final clan snapshot is written with the same timestamp as its freeze marker.
-      if (new Date(s.captured_at).getTime() !== new Date(freeze.frozen_at).getTime()) continue;
+      if (!freeze || new Date(s.captured_at).getTime() !== new Date(freeze.frozen_at).getTime()) continue;
       groups.set(groupKey,{season_key:key,captured_at:s.captured_at,clan_tag:s.clan_tag,name:clan.name||"Unknown Clan",clan_badge_url:clan.badge_url||null,leader:clan.leader_name||"—",donated:Number(s.donated)||0,received:Number(s.received)||0,clan_rank:s.clan_rank});
     }
     const seasons = [...new Set([...groups.values()].map(x=>x.season_key))].sort().reverse();
