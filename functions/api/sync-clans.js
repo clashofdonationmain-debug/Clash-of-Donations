@@ -317,7 +317,7 @@ export async function onRequest({ request, env }) {
           const [playerCleanup,clanCleanup,seasonCleanup]=await Promise.all([
             fetch(base+"/player_snapshots?clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=lt."+encodeURIComponent(playerCutoff),{method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}}),
             fetch(base+"/clan_snapshots?clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=lt."+encodeURIComponent(historyCutoff),{method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}}),
-            fetch(base+"/cod_season_player_latest?clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=lt."+encodeURIComponent(historyCutoff),{method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}})
+            fetch(base+"/cod_season_player_latest?clan_tag=eq."+encodeURIComponent(tag)+"&season_key=neq."+encodeURIComponent(currentSeasonKey)+"&captured_at=lt."+encodeURIComponent(historyCutoff),{method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}})
           ]);
           retentionCleanupOk=playerCleanup.ok&&clanCleanup.ok&&seasonCleanup.ok;
         }
