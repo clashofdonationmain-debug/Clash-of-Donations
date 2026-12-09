@@ -1716,3 +1716,19 @@ body.minus-modal-open { overflow: hidden !important; }
 .site-header .logo{overflow:visible!important}
 .site-header .logo img{display:block!important;flex:0 0 54px!important;width:54px!important;height:54px!important;max-width:54px!important;max-height:54px!important;object-fit:contain!important;object-position:center!important;border-radius:0!important;overflow:visible!important}
 @media(max-width:1000px){.site-header .logo img{flex-basis:50px!important;width:50px!important;height:50px!important;max-width:50px!important;max-height:50px!important}}
+
+/* Compact About Us popup opened from the quick menu. */
+.cod-about-overlay{position:fixed;inset:0;z-index:10020;display:grid;place-items:center;padding:16px;background:#020812d9;backdrop-filter:blur(9px)}
+.cod-about-overlay[hidden]{display:none}
+.cod-about-dialog{position:relative;width:min(430px,100%);padding:25px 22px 22px;border:1px solid #176b9c;border-radius:20px;background:radial-gradient(ellipse at 50% 0%,#087fbd26,transparent 48%),linear-gradient(145deg,#101f30,#07111d);box-shadow:0 24px 80px #000b,0 0 28px #08a9ef18;color:#eaf7ff;text-align:center}
+.cod-about-close{position:absolute;top:12px;right:12px;width:34px;height:34px;border:1px solid #31516d;border-radius:10px;background:#12283b;color:#eaf7ff;font-size:23px;line-height:1;cursor:pointer}
+.cod-about-logo{display:block;width:94px;height:94px;object-fit:contain;margin:0 auto 10px}
+.cod-about-dialog h2{margin:4px 0;color:#70d6ff;font-size:23px}
+.cod-about-dialog h3{margin:0 0 13px;color:#f4f9ff;font-size:16px;letter-spacing:.02em}
+.cod-about-dialog p{margin:9px 0;color:#b8cadd;font-size:12px;line-height:1.65}
+.cod-about-goal{display:grid;gap:5px;margin:16px 0 13px;padding:12px;border:1px solid #234966;border-radius:12px;background:#0b1b2a}
+.cod-about-goal strong{color:#70d6ff;font-size:12px}
+.cod-about-goal span{color:#c6d7e7;font-size:11px;line-height:1.5}
+.cod-about-tagline{display:block;margin:7px 0 10px;color:#65d4ff;font-size:14px}
+.cod-about-dialog>small{display:block;color:#819bb3;font-size:9px}
+@media(max-width:420px){.cod-about-dialog{padding:22px 17px 18px;border-radius:17px}.cod-about-logo{width:82px;height:82px}}
