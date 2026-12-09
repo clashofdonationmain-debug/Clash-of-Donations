@@ -1624,3 +1624,11 @@ body.minus-modal-open { overflow: hidden !important; }
   color:#36536d!important;
  }
 }
+
+
+/* COD brand lockup: show the full site name beside the logo on desktop and mobile. */
+.site-header .logo{display:flex;align-items:center;gap:11px;min-width:0;text-decoration:none;white-space:nowrap}
+.site-header .logo .logo-name{display:block!important;color:var(--text);font-size:clamp(11px,1.45vw,16px);font-weight:900;letter-spacing:.055em;line-height:1.15}
+.site-header .logo img{flex:0 0 auto;width:48px;height:48px;object-fit:contain}
+@media(max-width:1000px){.site-header .logo{gap:9px}.site-header .logo img{width:44px;height:44px}.site-header .logo .logo-name{display:block!important;font-size:clamp(10px,3.2vw,14px);letter-spacing:.035em}}
+@media(max-width:360px){.site-header .logo{gap:7px}.site-header .logo .logo-name{font-size:10px;letter-spacing:0}}
