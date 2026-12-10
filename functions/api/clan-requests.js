@@ -21,6 +21,14 @@ async function apiError(response, resource){
   if(response.status>=500)return new Error("Proxy/Supercell API is temporarily unavailable (HTTP "+response.status+"). "+reason);
   return new Error("Supercell "+resource+" lookup failed (HTTP "+response.status+"). "+reason);
 }
+function checkClanEligibility(clan){
+  const level=Number(clan?.clanLevel||0);
+  const members=Array.isArray(clan?.memberList)?clan.memberList:[];
+  const totalDonations=members.reduce((sum,member)=>sum+Math.max(0,Number(member?.donations)||0),0);
+  if(level<10)throw new Error("Clan Level 10 or higher is required. This clan is Level "+(level||"unknown")+".");
+  if(totalDonations<100000)throw new Error("At least 100,000 total donations are required across current clan members. Current total: "+totalDonations.toLocaleString("en-IN")+".");
+  return {level,totalDonations};
+}
 async function verifyLeader(env,tag,leaderTag,leaderApiToken){
   if(!env.COC_API_TOKEN)throw new Error("COD official Clash of Clans Developer API token is not configured in Cloudflare.");
   if(!leaderApiToken||leaderApiToken.length>200)throw new Error("Enter the leader API token from in-game Settings.");
@@ -32,6 +40,7 @@ async function verifyLeader(env,tag,leaderTag,leaderApiToken){
   if(!cr.ok)throw await apiError(cr,"Clan");
   if(!pr.ok)throw await apiError(pr,"Leader player");
   const [clan,player]=await Promise.all([cr.json(),pr.json()]);
+  checkClanEligibility(clan);
   const current=String(clan?.memberList?.find(m=>m.role==="leader")?.tag||clan?.leader?.tag||"").toUpperCase();
   if(current!==leaderTag)throw new Error("This player is not the current clan leader.");
   if(String(player?.tag||"").toUpperCase()!==leaderTag)throw new Error("Leader player details do not match.");
@@ -67,6 +76,7 @@ async function getCurrentClan(env,tag,leaderTag){
   if(!cr.ok)throw await apiError(cr,"Clan");
   if(!pr.ok)throw await apiError(pr,"Leader player");
   const [clan,player]=await Promise.all([cr.json(),pr.json()]);
+  checkClanEligibility(clan);
   const current=String(clan?.memberList?.find(m=>m.role==="leader")?.tag||clan?.leader?.tag||"").toUpperCase();
   if(current!==leaderTag)throw new Error("This player is not the current clan leader.");
   if(String(player?.tag||"").toUpperCase()!==leaderTag)throw new Error("Leader player details do not match.");
@@ -95,6 +105,8 @@ export async function onRequest({request,env}){
     const headers={apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",Prefer:"return=representation"};
     if(action==="submit"){
       if(!["ac","fair","private"].includes(category))return json({ok:false,error:"Choose AC Clan, Fair Play Clan or Private Clan."},400);
+      // Recheck official level and live member donation total at final submission.
+      await getCurrentClan(env,tag,leader);
       const res=await fetch(base+"/clan_requests",{method:"POST",headers,body:JSON.stringify({tag,leader_player_tag:leader,category,status:"pending"}),signal:AbortSignal.timeout(12000)});
       if(!res.ok){let detail="";try{const failure=await res.json();detail=failure.message||failure.details||failure.hint||failure.code||"";}catch{}return json({ok:false,error:"Database rejected the clan request (HTTP "+res.status+"). "+(detail||"Check the clan_requests table and Cloudflare Supabase environment.")},502);}
       const rows=await res.json(),id=rows?.[0]?.id;
