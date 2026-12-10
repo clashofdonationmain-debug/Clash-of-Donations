@@ -29,7 +29,7 @@ function checkClanEligibility(clan){
   if(totalDonations<100000)throw new Error("At least 100,000 total donations are required across current clan members. Current total: "+totalDonations.toLocaleString("en-IN")+".");
   return {level,totalDonations};
 }
-async function verifyLeader(env,tag,leaderTag,leaderApiToken){
+async function verifyLeader(env,tag,leaderTag,leaderApiToken,requireEligibility=false){
   if(!env.COC_API_TOKEN)throw new Error("COD official Clash of Clans Developer API token is not configured in Cloudflare.");
   if(!leaderApiToken||leaderApiToken.length>200)throw new Error("Enter the leader API token from in-game Settings.");
   const headers={Authorization:"Bearer "+env.COC_API_TOKEN,Accept:"application/json"};
@@ -40,7 +40,7 @@ async function verifyLeader(env,tag,leaderTag,leaderApiToken){
   if(!cr.ok)throw await apiError(cr,"Clan");
   if(!pr.ok)throw await apiError(pr,"Leader player");
   const [clan,player]=await Promise.all([cr.json(),pr.json()]);
-  checkClanEligibility(clan);
+  if(requireEligibility)checkClanEligibility(clan);
   const current=String(clan?.memberList?.find(m=>m.role==="leader")?.tag||clan?.leader?.tag||"").toUpperCase();
   if(current!==leaderTag)throw new Error("This player is not the current clan leader.");
   if(String(player?.tag||"").toUpperCase()!==leaderTag)throw new Error("Leader player details do not match.");
@@ -93,7 +93,7 @@ export async function onRequest({request,env}){
   try{
     let clan;
     if(action==="verify"||action==="verify-remove"){
-      clan=await verifyLeader(env,tag,leader,token);
+      clan=await verifyLeader(env,tag,leader,token,action==="verify");
       return json({ok:true,message:"Official leader and player token verification successful.",verification_token:await signReceipt(env,tag,leader)});
     }
     if(!await verifyReceipt(env,b.verification_token,tag,leader))
