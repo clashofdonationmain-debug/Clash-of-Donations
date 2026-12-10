@@ -25,8 +25,12 @@ function checkClanEligibility(clan){
   const level=Number(clan?.clanLevel||0);
   const members=Array.isArray(clan?.memberList)?clan.memberList:[];
   const totalDonations=members.reduce((sum,member)=>sum+Math.max(0,Number(member?.donations)||0),0);
-  if(level<10)throw new Error("Clan Level 10 or higher is required. This clan is Level "+(level||"unknown")+".");
-  if(totalDonations<100000)throw new Error("At least 100,000 total donations are required across current clan members. Current total: "+totalDonations.toLocaleString("en-IN")+".");
+  // Both conditions are mandatory: Clan Level >= 10 AND current member donations >= 100,000.
+  const eligible=level>=10&&totalDonations>=100000;
+  if(!eligible){
+    if(level<10)throw new Error("Clan Level 10 or higher is required. This clan is Level "+(level||"unknown")+".");
+    throw new Error("At least 100,000 total donations are required across current clan members. Current total: "+totalDonations.toLocaleString("en-IN")+".");
+  }
   return {level,totalDonations};
 }
 async function verifyLeader(env,tag,leaderTag,leaderApiToken,requireEligibility=false){
