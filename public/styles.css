@@ -1732,3 +1732,8 @@ body.minus-modal-open { overflow: hidden !important; }
 .cod-about-tagline{display:block;margin:7px 0 10px;color:#65d4ff;font-size:14px}
 .cod-about-dialog>small{display:block;color:#819bb3;font-size:9px}
 @media(max-width:420px){.cod-about-dialog{padding:22px 17px 18px;border-radius:17px}.cod-about-logo{width:82px;height:82px}}
+
+
+/* Make official clan badges clearly visible in the leaderboard. */
+#page-clans .clan-badge{display:inline-block;width:34px;height:34px;min-width:34px;object-fit:contain;vertical-align:middle;margin:0 7px 4px 0;border-radius:7px;background:#0b1725;}
+@media(max-width:760px){#page-clans .clan-badge{width:30px;height:30px;min-width:30px;margin-right:5px;}}
