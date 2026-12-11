@@ -1,0 +1,36 @@
+name: COD Full Source Backup
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/cod-full-source-backup.yml"
+jobs:
+  source-backup:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout COD repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Create source archive
+        run: |
+          mkdir -p backup-output
+          zip -r backup-output/COD_Source_Backup.zip . \
+            -x ".git/*" \
+               "backup-output/*" \
+               "**/.DS_Store" \
+               "**/node_modules/*" \
+               "**/.env" \
+               "**/.env.*" \
+               "**/*secret*" \
+               "**/*credential*" \
+               "**/*token*"
+          sha256sum backup-output/COD_Source_Backup.zip > backup-output/SHA256SUMS.txt
+      - name: Upload source backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: COD-Source-Backup
+          path: backup-output/
+          retention-days: 30
