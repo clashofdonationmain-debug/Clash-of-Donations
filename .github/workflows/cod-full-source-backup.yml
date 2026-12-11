@@ -2,8 +2,8 @@ name: COD Full Source Backup
 on:
   workflow_dispatch:
   push:
-    paths:
-      - ".github/workflows/cod-full-source-backup.yml"
+    branches:
+      - main
 jobs:
   source-backup:
     runs-on: ubuntu-latest
