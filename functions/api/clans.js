@@ -1,7 +1,15 @@
 // Cloudflare Pages Function: read approved COD clans and their latest stored snapshot.
 // Supabase service-role credentials remain server-side in Cloudflare Pages secrets.
-export async function onRequest({ request, env }) {
-  const headers = { "Cache-Control": "no-store, no-cache, must-revalidate", "Content-Type": "application/json" };
+export async function onRequest({ request, env, ctx }) {
+  const headers = { "Cache-Control": "public, max-age=0, s-maxage=60, stale-while-revalidate=30", "Content-Type": "application/json" };
+  // Cache the public leaderboard at Cloudflare's edge. The uncached handler
+  // performs several Supabase queries, including one daily-total RPC per clan.
+  const cache = caches.default;
+  const cacheKey = new Request(new URL("/api/clans", request.url).toString(), { method: "GET" });
+  if (request.method === "GET") {
+    const cached = await cache.match(cacheKey);
+    if (cached) return cached;
+  }
   if (request.method !== "GET") {
     return Response.json({ clans: [], configured: false, error: "Method not allowed" }, { status: 405, headers });
   }
@@ -151,7 +159,9 @@ export async function onRequest({ request, env }) {
         }
       }
     }
-    return Response.json({ clans, banned, configured: true }, { headers });
+    const response = Response.json({ clans, banned, configured: true }, { headers });
+    ctx.waitUntil(cache.put(cacheKey, response.clone()));
+    return response;
   } catch {
     return Response.json({ clans: [], configured: true, error: "Could not reach Supabase." }, { status: 502, headers });
   }
