@@ -2,6 +2,10 @@ name: COD Database Backup
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/cod-database-backup.yml"
 
 permissions:
   contents: read
