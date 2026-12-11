@@ -286,7 +286,7 @@ export async function onRequest({ request, env }) {
         // Capture Season History only once, five minutes before the configured
         // season boundary. The live roster/API sync above continues every minute.
         const seasonEndMs=new Date(seasonSettings.season_end_at).getTime();
-        const freezeWindowOpen=Number.isFinite(seasonEndMs)&&Date.now()>=seasonEndMs-5*60*1000&&Date.now()<=seasonEndMs+10*60*1000;
+        const freezeWindowOpen=Number.isFinite(seasonEndMs)&&Date.now()>=seasonEndMs-5*60*1000;
         if(freezeWindowOpen){
           const freezeCheck=await fetch(base+"/cod_season_freeze_status?select=season_key,clan_tag&season_key=eq."+encodeURIComponent(currentSeasonKey)+"&clan_tag=eq."+encodeURIComponent(tag)+"&limit=1",{headers:dbHeaders});
           if(!freezeCheck.ok){
@@ -352,40 +352,30 @@ export async function onRequest({ request, env }) {
     // Launch all clans in parallel; apiRequest globally spaces outbound starts.
     // This prevents a slow/maintenance response for one clan from starving later clans.
     await Promise.all(selected.map(clan => processClan(clan)));
-    // Do not roll the season forward until every approved clan has a successful
-    // final freeze. The ten-minute post-boundary grace lets failed API calls retry.
+    // Finalize only after every approved clan has frozen successfully.
+    // The database RPC validates completeness and performs archive replacement
+    // plus season settings update in one transaction. Failed clans can retry
+    // on later cron runs; there is intentionally no short post-boundary cutoff.
     const isLastBatch=(batchIndex+1)*batchSize>=approved.length;
-    if(isLastBatch&&seasonEnded&&Date.now()<=configuredSeasonEndMs+10*60*1000){
+    if(isLastBatch&&seasonEnded){
       const frozenRes=await fetch(base+"/cod_season_freeze_status?select=clan_tag&season_key=eq."+encodeURIComponent(currentSeasonKey)+"&ok=eq.true&limit=100",{headers:dbHeaders});
       if(frozenRes.ok){
         const frozenTags=new Set((await frozenRes.json()).map(row=>cleanTag(row.clan_tag)));
         const allFrozen=approved.every(row=>frozenTags.has(cleanTag(row.tag)));
         if(allFrozen){
-          // The just-frozen season becomes the only completed season. Remove
-          // older archive rows only after every approved clan has a verified
-          // final snapshot; if any delete fails, keep the old archive and do
-          // not roll the season forward.
-          const archiveFilters=[
-            "/cod_season_player_latest?season_key=neq."+encodeURIComponent(currentSeasonKey),
-            "/cod_season_clan_latest?season_key=neq."+encodeURIComponent(currentSeasonKey),
-            "/cod_season_freeze_status?season_key=neq."+encodeURIComponent(currentSeasonKey)
-          ];
-          const archiveDeletes=await Promise.all(archiveFilters.map(path=>fetch(base+path,{
-            method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}
-          })));
-          if(!archiveDeletes.every(response=>response.ok)){
-            console.error("Season archive cleanup failed; rollover held to protect the previous completed season.");
-            return json({ok:false,error:"Could not safely replace the previous Season History; season rollover was held."},502);
-          }
           const boundary=new Date(configuredSeasonEndMs).toISOString();
           const nextEnd=nextTournamentReset(configuredSeasonEndMs+1000);
           const nextMonth=new Date(Date.UTC(new Date(boundary).getUTCFullYear(),new Date(boundary).getUTCMonth()+1,1));
           const nextKey="COD-"+nextMonth.getUTCFullYear()+"-"+String(nextMonth.getUTCMonth()+1).padStart(2,"0");
-          const rollover=await fetch(base+"/cod_site_settings?id=eq.1&season_key=eq."+encodeURIComponent(currentSeasonKey),{
-            method:"PATCH",headers:{...dbHeaders,Prefer:"return=minimal"},
-            body:JSON.stringify({season_start_at:boundary,season_end_at:nextEnd,season_key:nextKey,updated_at:new Date().toISOString()})
+          const finalize=await fetch(base+"/rpc/cod_finalize_season_rollover",{
+            method:"POST",headers:{...dbHeaders,Prefer:"return=representation"},
+            body:JSON.stringify({p_current_season_key:currentSeasonKey,p_boundary:boundary,p_next_end:nextEnd,p_next_key:nextKey})
           });
-          if(!rollover.ok)console.error("All COD clans froze, but season rollover settings could not be updated.");
+          if(!finalize.ok){
+            const detail=(await finalize.text()).slice(0,1000);
+            console.error("Atomic COD season rollover failed; previous archive retained.",detail);
+            return json({ok:false,error:"Season rollover was held safely; the previous archive was not replaced.",detail},502);
+          }
         }else{
           console.warn("COD season rollover delayed: not every approved clan has a successful final freeze.",JSON.stringify({frozen:frozenTags.size,total:approved.length}));
         }
