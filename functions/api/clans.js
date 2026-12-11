@@ -88,6 +88,19 @@ export async function onRequest({ request, env }) {
         const trackingStart = new Date(clan.tracking_started_at);
         const firstWindow = trackingStart > windowStart;
         const baselineAt = firstWindow ? trackingStart : windowStart;
+        const cacheHeaders={apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,Accept:"application/json"};
+        // Reuse a verified result for at most 75 seconds. This keeps the
+        // leaderboard fresh within the 90-second refresh target while avoiding
+        // one expensive snapshot RPC per clan for every visitor request.
+        const cacheUrl=base+"/cod_daily_clan_totals_cache?select=daily_donated,daily_received,calculated_at,window_start&clan_tag=eq."+encodeURIComponent(clan.tag)+"&window_start=eq."+encodeURIComponent(baselineAt.toISOString())+"&limit=1";
+        const readRows=async url=>{const cacheRes=await fetch(url,{headers:cacheHeaders,cache:"no-store"});if(!cacheRes.ok)return null;const rows=await cacheRes.json();return rows[0]||null;};
+        const readCache=async()=>await readRows(cacheUrl);
+        const cachedBeforeRpc=await readCache();
+        const cachedAge=cachedBeforeRpc?.calculated_at?Date.now()-new Date(cachedBeforeRpc.calculated_at).getTime():Infinity;
+        if(cachedBeforeRpc && cachedAge>=0 && cachedAge<=75000 &&
+          Number.isFinite(Number(cachedBeforeRpc.daily_donated)) && Number.isFinite(Number(cachedBeforeRpc.daily_received))) {
+          return {tag:clan.tag,donated:Number(cachedBeforeRpc.daily_donated),received:Number(cachedBeforeRpc.daily_received),complete:true,stale:false,cached_at:cachedBeforeRpc.calculated_at};
+        }
         const rpcRes = await fetch(base + "/rpc/cod_daily_clan_totals", {
           method:"POST",
           headers:{
@@ -104,12 +117,6 @@ export async function onRequest({ request, env }) {
             p_first_window:firstWindow
           })
         });
-        const cacheHeaders={apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,Accept:"application/json"};
-        // Use only this reset-window's verified cache as a short-lived
-        // fallback; never carry a prior day's daily total into this window.
-        const cacheUrl=base+"/cod_daily_clan_totals_cache?select=daily_donated,daily_received,calculated_at,window_start&clan_tag=eq."+encodeURIComponent(clan.tag)+"&window_start=eq."+encodeURIComponent(baselineAt.toISOString())+"&limit=1";
-        const readRows=async url=>{const cacheRes=await fetch(url,{headers:cacheHeaders,cache:"no-store"});if(!cacheRes.ok)return null;const rows=await cacheRes.json();return rows[0]||null;};
-        const readCache=async()=>await readRows(cacheUrl);
         if (rpcRes.ok) {
           const result=await rpcRes.json();
           const total=Array.isArray(result)?result[0]:result;
