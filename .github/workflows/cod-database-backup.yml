@@ -37,7 +37,7 @@ jobs:
           cd ..
           zip -j COD_Database_Backup.zip backup/roles.sql backup/schema.sql backup/data.sql backup/SHA256SUMS.txt
 
-      - name: Upload encrypted-by-GitHub-access artifact
+      - name: Upload database backup artifact
         uses: actions/upload-artifact@v4
         with:
           name: COD-Database-Backup
