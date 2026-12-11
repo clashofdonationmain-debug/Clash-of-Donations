@@ -40,7 +40,7 @@ export async function onRequest({ request, env }) {
   const dbKey = env.SUPABASE_SERVICE_ROLE_KEY;
   const dbHeaders = { apikey:dbKey, Authorization:"Bearer "+dbKey, Accept:"application/json", "Content-Type":"application/json" };
   try {
-    const listRes = await fetch(base + "/clans?select=tag,tracking_started_at&removed_at=is.null&tracking_started_at=not.is.null&order=tag.asc", { headers:dbHeaders });
+    const listRes = await fetch(base + "/clans?select=tag,tracking_started_at&approved=eq.true&removed_at=is.null&tracking_started_at=not.is.null&order=tag.asc", { headers:dbHeaders });
     if (!listRes.ok) return json({ok:false,error:"Could not load approved clans from Supabase."},502);
     const approved = await listRes.json();
     // Clash of Clans Tournament reset: every month on the 28th at 10:30 Asia/Kolkata.
