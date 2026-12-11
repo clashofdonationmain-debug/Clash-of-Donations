@@ -28,11 +28,15 @@ export async function onRequest({ request, env }) {
       if(!freeze||new Date(s.captured_at).getTime()!==new Date(freeze.frozen_at).getTime())continue;
       recordsByKey.set(season+"|"+tag,{season_key:season,clan_tag:s.clan_tag,name:clan.name||"Unknown Clan",clan_badge_url:clan.badge_url||null,leader:clan.leader_name||"—",donated:Number(s.donated)||0,received:Number(s.received)||0,clan_rank:s.clan_rank,rank:s.clan_rank||0,status:"Completed",is_current:false,captured_at:s.captured_at});
     }
-    const records=[...recordsByKey.values()];
-    const seasons=[...new Set(records.map(x=>x.season_key))].sort((a,b)=>b.localeCompare(a));
+    const allRecords=[...recordsByKey.values()];
+    // Public Season History is deliberately a single-season view: expose only
+    // the newest fully frozen season, never a selectable multi-season archive.
+    const latestSeason=[...new Set(allRecords.map(x=>x.season_key))].sort((a,b)=>b.localeCompare(a))[0]||null;
+    const seasons=latestSeason?[latestSeason]:[];
+    const records=latestSeason?allRecords.filter(x=>x.season_key===latestSeason):[];
     const statusBySeason={};
     for(const season of seasons){statusBySeason[season]="Completed";records.filter(x=>x.season_key===season).sort((a,b)=>b.donated-a.donated).forEach((x,i)=>{if(!x.rank)x.rank=i+1;});}
     const updatedAt=records.reduce((latest,row)=>!latest||new Date(row.captured_at)>new Date(latest)?row.captured_at:latest,null);
-    return json({ok:true,seasons,records,season_status:statusBySeason,current_season:currentKey||null,period_label:"Completed COD seasons only",updated_at:updatedAt});
+    return json({ok:true,seasons,records,season_status:statusBySeason,current_season:currentKey||null,period_label:"Latest completed COD season only",updated_at:updatedAt});
   } catch { return json({ok:false,error:"History service could not reach Supabase."},502); }
 }

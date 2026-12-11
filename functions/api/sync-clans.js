@@ -329,22 +329,20 @@ export async function onRequest({ request, env }) {
             }
           }
         }
-        // Keep detailed player samples for 7 days (enough for hourly/daily baselines).
-        // Keep compact per-player season summaries and clan history for 90 days (three months).
-        // Cleanup runs once daily at 03:00 UTC, not on every one-minute sync.
+        // Keep detailed player samples for 7 days (hourly/daily baselines).
+        // Generic live clan snapshots are pruned after 90 days. Season archive
+        // tables are managed atomically at rollover and retain exactly one
+        // completed season; never prune a partially frozen current season here.
         let retentionCleanupOk=true;
         const cleanupTime=new Date();
         if(cleanupTime.getUTCHours()===3&&cleanupTime.getUTCMinutes()===0){
           const playerCutoff=new Date(Date.now()-7*24*60*60*1000).toISOString();
           const historyCutoff=new Date(Date.now()-90*24*60*60*1000).toISOString();
-          const [playerCleanup,clanCleanup,seasonPlayerCleanup,seasonClanCleanup,freezeCleanup]=await Promise.all([
+          const [playerCleanup,clanCleanup]=await Promise.all([
             fetch(base+"/player_snapshots?clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=lt."+encodeURIComponent(playerCutoff),{method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}}),
-            fetch(base+"/clan_snapshots?clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=lt."+encodeURIComponent(historyCutoff),{method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}}),
-            fetch(base+"/cod_season_player_latest?clan_tag=eq."+encodeURIComponent(tag)+"&season_key=neq."+encodeURIComponent(currentSeasonKey)+"&captured_at=lt."+encodeURIComponent(historyCutoff),{method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}}),
-            fetch(base+"/cod_season_clan_latest?clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=lt."+encodeURIComponent(historyCutoff),{method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}}),
-            fetch(base+"/cod_season_freeze_status?clan_tag=eq."+encodeURIComponent(tag)+"&frozen_at=lt."+encodeURIComponent(historyCutoff),{method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}})
+            fetch(base+"/clan_snapshots?clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=lt."+encodeURIComponent(historyCutoff),{method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}})
           ]);
-          retentionCleanupOk=[playerCleanup,clanCleanup,seasonPlayerCleanup,seasonClanCleanup,freezeCleanup].every(response=>response.ok);
+          retentionCleanupOk=[playerCleanup,clanCleanup].every(response=>response.ok);
         }
         await recordResult({tag,ok:playerSnapshotSaved,donated,received,member_count:members.length,player_snapshots_saved:playerSnapshotSaved?snapshotRows.length:0,current_members_saved:playerRows.length,departed_members_saved:departed.length,snapshot_rows_skipped:playerRows.length-snapshotRows.length,retention_cleanup_ok:retentionCleanupOk});
       } catch (error) {
@@ -363,6 +361,22 @@ export async function onRequest({ request, env }) {
         const frozenTags=new Set((await frozenRes.json()).map(row=>cleanTag(row.clan_tag)));
         const allFrozen=approved.every(row=>frozenTags.has(cleanTag(row.tag)));
         if(allFrozen){
+          // The just-frozen season becomes the only completed season. Remove
+          // older archive rows only after every approved clan has a verified
+          // final snapshot; if any delete fails, keep the old archive and do
+          // not roll the season forward.
+          const archiveFilters=[
+            "/cod_season_player_latest?season_key=neq."+encodeURIComponent(currentSeasonKey),
+            "/cod_season_clan_latest?season_key=neq."+encodeURIComponent(currentSeasonKey),
+            "/cod_season_freeze_status?season_key=neq."+encodeURIComponent(currentSeasonKey)
+          ];
+          const archiveDeletes=await Promise.all(archiveFilters.map(path=>fetch(base+path,{
+            method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}
+          })));
+          if(!archiveDeletes.every(response=>response.ok)){
+            console.error("Season archive cleanup failed; rollover held to protect the previous completed season.");
+            return json({ok:false,error:"Could not safely replace the previous Season History; season rollover was held."},502);
+          }
           const boundary=new Date(configuredSeasonEndMs).toISOString();
           const nextEnd=nextTournamentReset(configuredSeasonEndMs+1000);
           const nextMonth=new Date(Date.UTC(new Date(boundary).getUTCFullYear(),new Date(boundary).getUTCMonth()+1,1));
