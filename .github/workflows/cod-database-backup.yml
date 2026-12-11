@@ -1,4 +1,5 @@
 name: COD Database Backup
+# Trigger a fresh run after the repository secret is updated.
 
 on:
   workflow_dispatch:
