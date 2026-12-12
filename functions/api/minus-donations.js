@@ -1,11 +1,13 @@
 // Minus Donation history: only departed players with recorded donations are counted.
-const json=(body,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"public, max-age=5, s-maxage=15, stale-while-revalidate=30","Content-Type":"application/json"}});
+const json=(body,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"public, max-age=0, s-maxage=30, stale-while-revalidate=15","Content-Type":"application/json"}});
 const clean=v=>String(v||"").trim().toUpperCase();
 export async function onRequest({request,env}){
   if(request.method!=="GET")return json({ok:false,error:"Method not allowed"},405);
   if(!env.SUPABASE_URL||!env.SUPABASE_SERVICE_ROLE_KEY)return json({ok:false,error:"Database service is not configured"},503);
   const tag=clean(new URL(request.url).searchParams.get("tag"));
   if(!/^#[0289PYLQGRJCUV]{3,15}$/.test(tag))return json({ok:false,error:"Valid clan tag is required"},400);
+  const cacheKey=new Request(new URL(request.url).toString(),{method:"GET"});
+  try{const cached=await caches.default.match(cacheKey);if(cached)return cached;}catch{}
   const base=env.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1",key=env.SUPABASE_SERVICE_ROLE_KEY;
   const headers={apikey:key,Authorization:"Bearer "+key,Accept:"application/json"};
   try{
@@ -27,12 +29,14 @@ export async function onRequest({request,env}){
       byPlayer.set(playerTag,current);
     }
     const players=[...byPlayer.values()];
-    return json({
+    const response=json({
       ok:true,
       clan:{tag:clan.tag,name:clan.name},
       players,
       minus_donated:players.reduce((n,p)=>n+p.minus_donated,0),
       player_count:players.length
     });
+    try{await caches.default.put(cacheKey,response.clone());}catch{}
+    return response;
   }catch{return json({ok:false,error:"Minus Donation service could not reach database"},502);}
 }

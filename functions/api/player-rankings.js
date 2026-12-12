@@ -1,9 +1,11 @@
 // Player rankings are computed in one Supabase RPC call. This avoids Cloudflare's
 // per-invocation subrequest ceiling when COD tracks many approved clans.
-const headers={"Cache-Control":"public, max-age=5, s-maxage=15, stale-while-revalidate=30"};
+const headers={"Cache-Control":"public, max-age=0, s-maxage=60, stale-while-revalidate=30"};
 export async function onRequest({request,env}){
  if(request.method!=="GET")return Response.json({ok:false,error:"Method not allowed"},{status:405,headers});
  if(!env.SUPABASE_URL||!env.SUPABASE_SERVICE_ROLE_KEY)return Response.json({ok:false,error:"Player service is not configured"},{status:503,headers});
+ const cacheKey=new Request(new URL(request.url).toString(),{method:"GET"});
+ try{const cached=await caches.default.match(cacheKey);if(cached)return cached;}catch{}
  const base=env.SUPABASE_URL.replace(/\/+$/,"")+"/rest/v1";
  const key=env.SUPABASE_SERVICE_ROLE_KEY;
  try{

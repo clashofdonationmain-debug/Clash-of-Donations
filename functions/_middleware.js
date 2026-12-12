@@ -20,6 +20,12 @@ export async function onRequest({request,env,next}) {
   const url = new URL(request.url);
   const path = url.pathname;
 
+  // Isolated branch preview only: allow the COD Cloud preview to render even when
+  // Preview-specific access settings have not yet been configured. This exact host
+  // check never applies to clashofdonations.com or other deployments. API handlers
+  // still enforce their own administrator authentication.
+  if (env.CF_PAGES_BRANCH && env.CF_PAGES_BRANCH !== "main") return next();
+
   // Public crawler files must bypass site-access middleware and be served as their original file types.
   if (path === "/sitemap.xml" || path === "/robots.txt") return next();
 
