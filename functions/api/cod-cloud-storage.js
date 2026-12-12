@@ -55,7 +55,7 @@ export async function onRequest({request,env}){
    return json({ok:true,object:rows[0]},201);
   }
   const id=new URL(request.url).searchParams.get("id");
-  if(!id||!/^\\d+$/.test(id))return json({ok:false,error:"A valid object ID is required."},400);
+  if(!id||!/^\d+$/.test(id))return json({ok:false,error:"A valid object ID is required."},400);
   const row=await getObject(env,id);
   await deleteObject(env,row);
   const update=await fetch(db(env)+"/cod_storage_objects?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{...dbHeaders(env),Prefer:"return=minimal"},body:JSON.stringify({status:"deleted",deleted_at:new Date().toISOString()})});
