@@ -3,6 +3,10 @@ import { verifyAdminToken } from "./api/admin-auth.js";
 const ADMIN_PATH = "/cod-control-7x9-private-4m2q.html";
 const STATIC_EXT = /\.(?:css|js|svg|png|jpe?g|webp|gif|ico|woff2?|ttf|map|webmanifest)$/i;
 
+// Cache the small access-settings row per Pages isolate for 30 seconds.
+// Maintenance changes therefore propagate within at most 30 seconds per isolate.
+let siteSettingsCache = { expiresAt: 0, value: null };
+
 function maintenancePage(message, unavailable=false) {
   const safe = String(message || "We are performing a scheduled update. Please check back soon.")
     .replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -31,11 +35,16 @@ export async function onRequest({request,env,next}) {
   }
 
   try {
-    const endpoint = env.SUPABASE_URL.replace(/\/$/,"") + "/rest/v1/cod_site_settings?id=eq.1&select=maintenance_mode,maintenance_message";
-    const response = await fetch(endpoint,{headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,Accept:"application/json"}});
-    if (!response.ok) throw new Error("Could not read site access settings.");
-    const rows = await response.json();
-    const settings = rows[0] || {};
+
+    let settings = siteSettingsCache.expiresAt > Date.now() ? siteSettingsCache.value : null;
+    if (!settings) {
+      const endpoint = env.SUPABASE_URL.replace(/\/$/,"") + "/rest/v1/cod_site_settings?id=eq.1&select=maintenance_mode,maintenance_message";
+      const response = await fetch(endpoint,{headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,Accept:"application/json"}});
+      if (!response.ok) throw new Error("Could not read site access settings.");
+      const rows = await response.json();
+      settings = rows[0] || {};
+      siteSettingsCache = { value: settings, expiresAt: Date.now() + 30000 };
+    }
     if (settings.maintenance_mode !== true) return next();
 
     // While locked, only a valid administrator session may reach the site or APIs.
