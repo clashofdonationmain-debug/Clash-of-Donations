@@ -62,10 +62,10 @@ export async function onRequest({ request, env }) {
     const minusByClan = new Map();
     for (const player of departedRows) {
       const tag = player.clan_tag;
-      const totals = minusByClan.get(tag) || { donated: 0, players: [] };
-      totals.donated = Number(player.donated) || 0;
-      totals.players = Array(Number(player.player_count) || 0).fill(null);
-      minusByClan.set(tag, totals);
+      minusByClan.set(tag, {
+        donated: Number(player.donated) || 0,
+        player_count: Number(player.player_count) || 0
+      });
     }
     const activeRows = rows.filter(row => row.approved === true && !row.removed_at); 
     const banned = rows.filter(row => row.removed_at).map(row => ({tag:row.tag,name:row.name,badge_url:row.badge_url||null,removed_at:row.removed_at}));
@@ -73,7 +73,7 @@ export async function onRequest({ request, env }) {
       const snapshots = Array.isArray(row.clan_snapshots) ? row.clan_snapshots : [];
       snapshots.sort((a,b) => String(b.captured_at).localeCompare(String(a.captured_at)));
       const latest = snapshots[0] || {};
-      const minus = minusByClan.get(row.tag) || { donated: 0, players: [] };
+      const minus = minusByClan.get(row.tag) || { donated: 0, player_count: 0 };
       return {
         tag: row.tag,
         badge_url: row.badge_url || null,
@@ -85,7 +85,7 @@ export async function onRequest({ request, env }) {
         donated: Number(latest.donated || 0),
         received: Number(latest.received || 0),
         minus_donated: minus.donated,
-        minus_player_count: minus.players.length,
+        minus_player_count: minus.player_count,
         daily_donated: null,
         daily_received: null,
         captured_at: latest.captured_at || null
