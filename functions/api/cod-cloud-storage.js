@@ -4,6 +4,12 @@ import { listProviders, uploadToPool, readObject, deleteObject } from "../lib/co
 const json=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store","Content-Type":"application/json"}});
 const db=(env)=>env.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1";
 const dbHeaders=env=>({apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,Accept:"application/json","Content-Type":"application/json"});
+const attachmentHeader=name=>{
+ const value=String(name||"download").replace(/[\\/\r\n\0]/g,"_").slice(0,180)||"download";
+ const fallback=value.replace(/[^\x20-\x7E]/g,"_").replace(/["\\]/g,"_");
+ const encoded=encodeURIComponent(value).replace(/['()*]/g,c=>"%"+c.charCodeAt(0).toString(16).toUpperCase());
+ return "attachment; filename=\""+fallback+"\"; filename*=UTF-8''"+encoded;
+};
 async function settings(env){
  const r=await fetch(db(env)+"/cod_storage_pool_settings?id=eq.1&select=*",{headers:dbHeaders(env)});
  if(!r.ok)throw new Error("Storage settings are unavailable. Apply the storage foundation migration in the test database first.");
@@ -30,7 +36,7 @@ export async function onRequest({request,env}){
     return new Response(object.body,{status:200,headers:{
      "Content-Type":row.content_type||"application/octet-stream",
      "Content-Length":String(row.size_bytes),
-     "Content-Disposition":"attachment; filename="+JSON.stringify(row.original_name||"download"),
+     "Content-Disposition":attachmentHeader(row.original_name),
      "Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"
     }});
    }
@@ -61,5 +67,9 @@ export async function onRequest({request,env}){
   const update=await fetch(db(env)+"/cod_storage_objects?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{...dbHeaders(env),Prefer:"return=minimal"},body:JSON.stringify({status:"deleted",deleted_at:new Date().toISOString()})});
   if(!update.ok)return json({ok:false,error:"Object was deleted, but metadata update failed. Reconcile this record before retrying."},502);
   return json({ok:true,deleted:true});
- }catch(error){return json({ok:false,error:error.message||"Storage operation failed."},error.message==="Admin login required."?401:503);}
+ }catch(error){
+  const message=error.message||"Storage operation failed.";
+  const status=/admin login required|invalid admin session|admin session expired|admin credentials changed/i.test(message)?401:503;
+  return json({ok:false,error:message},status);
+ }
 }
