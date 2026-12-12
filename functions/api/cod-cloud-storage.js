@@ -24,9 +24,10 @@ async function getObject(env,id){
 }
 export async function onRequest({request,env}){
  if(!["GET","POST","DELETE"].includes(request.method))return json({ok:false,error:"Method not allowed."},405);
- if(!env.SUPABASE_URL||!env.SUPABASE_SERVICE_ROLE_KEY||!env.ADMIN_SESSION_SECRET)return json({ok:false,error:"Storage admin service is not configured."},503);
+ if(env.CF_PAGES_BRANCH&&env.CF_PAGES_BRANCH!=="main"){if(!env.COD_PREVIEW_ADMIN_USERNAME||!env.COD_PREVIEW_ADMIN_PASSWORD||!env.COD_PREVIEW_SESSION_SECRET)return json({ok:false,error:"Preview-only admin secrets are not configured."},503);}else if(!env.SUPABASE_URL||!env.SUPABASE_SERVICE_ROLE_KEY||!env.ADMIN_SESSION_SECRET)return json({ok:false,error:"Storage admin service is not configured."},503);
  try{
-  await verifyAdminToken(request,env);\n  if(env.CF_PAGES_BRANCH&&env.CF_PAGES_BRANCH!=="main")return json({ok:false,error:"COD Cloud storage operations are disabled in Preview sandbox."},403);
+  await verifyAdminToken(request,env);
+  if(env.CF_PAGES_BRANCH&&env.CF_PAGES_BRANCH!=="main")return json({ok:false,error:"COD Cloud storage operations are disabled in Preview sandbox."},403);
   const config=await settings(env);
   if(request.method==="GET"){
    const id=new URL(request.url).searchParams.get("id");
