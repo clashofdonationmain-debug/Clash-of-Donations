@@ -28,15 +28,27 @@ export async function onRequest({request,env}){
   // One latest leave event per player: rejoining restores active status without erasing the previous minus record.
   const minusDonated=departedRows.reduce((sum,r)=>sum+Math.max(0,Number(r.donations_at_leave)||0),0);
   const minusReceived=departedRows.reduce((sum,r)=>sum+Math.max(0,Number(r.received_at_leave)||0),0);
-  const [cur,hr,dr,hf,df]=await Promise.all([
-   get("/player_snapshots?select=clan_tag,player_tag,player_name,exp_level,donations,donations_received,captured_at&clan_tag=eq."+encodeURIComponent(tag)+"&order=captured_at.desc&limit=750"),
-   get("/player_snapshots?select=player_tag,donations,donations_received,captured_at&clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=lte."+enc(p.hourly)+"&order=captured_at.desc&limit=750"),
-   get("/player_snapshots?select=player_tag,donations,donations_received,captured_at&clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=lte."+enc(p.daily)+"&order=captured_at.desc&limit=750"),
-   get("/player_snapshots?select=player_tag,donations,donations_received,captured_at&clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=gt."+enc(p.hourly)+"&order=captured_at.asc&limit=750"),
-   get("/player_snapshots?select=player_tag,donations,donations_received,captured_at&clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=gt."+enc(p.daily)+"&order=captured_at.asc&limit=10000")
-  ]);
-  if(!cur.ok||!hr.ok||!dr.ok||!hf.ok||!df.ok)return json({ok:false,error:"Could not load saved player snapshots"},502);
-  const [currentRows,hourRows,dayRows,hourFirstRows,dayFirstRows]=await Promise.all([cur.json(),hr.json(),dr.json(),hf.json(),df.json()]);
+  // Fetch only the five per-player boundary snapshots needed for donation deltas.
+  // The SQL RPC uses DISTINCT ON in Postgres so old daily/hourly rows are never
+  // transferred to this function in bulk.
+  const snapshotRes=await fetch(base+"/rpc/cod_clan_detail_snapshots",{
+   method:"POST",
+   headers:{...h,"Content-Type":"application/json"},
+   body:JSON.stringify({
+    p_clan_tag:tag,
+    p_now:now.toISOString(),
+    p_hourly_start:p.hourly.toISOString(),
+    p_daily_start:p.daily.toISOString(),
+    p_tracking_start:p.trackingStart.toISOString()
+   })
+  });
+  if(!snapshotRes.ok)return json({ok:false,error:"Could not load compact player snapshots"},502);
+  const snapshotData=await snapshotRes.json();
+  const currentRows=Array.isArray(snapshotData?.current)?snapshotData.current:[];
+  const hourRows=Array.isArray(snapshotData?.hour_before)?snapshotData.hour_before:[];
+  const dayRows=Array.isArray(snapshotData?.day_before)?snapshotData.day_before:[];
+  const hourFirstRows=Array.isArray(snapshotData?.hour_after)?snapshotData.hour_after:[];
+  const dayFirstRows=Array.isArray(snapshotData?.day_after)?snapshotData.day_after:[];
   const afterTracking=rows=>rows.filter(r=>new Date(r.captured_at)>=p.trackingStart);
   const current=byPlayer(currentRows.filter(r=>activePlayerTags.has(clean(r.player_tag))&&new Date(r.captured_at)<=now));
   // Rejoined/current members can appear in the live roster before their next player snapshot is stored.
