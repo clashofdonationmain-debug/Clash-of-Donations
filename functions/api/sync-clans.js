@@ -187,118 +187,40 @@ export async function onRequest({ request, env }) {
           badge_url: clan.badgeUrls?.medium || clan.badgeUrls?.small || null,
         };
         const memberCount=Number(clan.members)||members.length;
-        const snapshotLookback = new Date(Date.now() - 12 * 60 * 1000).toISOString();
-        const baselineRes=await fetch(base+"/rpc/cod_sync_baseline",{
-          method:"POST",headers:{...dbHeaders,Prefer:"return=representation"},
-          body:JSON.stringify({p_clan_tag:tag,p_season_key:currentSeasonKey,p_snapshot_since:snapshotLookback})
-        });
-        if(!baselineRes.ok){await recordResult({tag,ok:false,error:"Could not load compact sync baseline.",http_status:baselineRes.status,detail:(await baselineRes.text()).slice(0,500)});return;}
-        const baseline=await baselineRes.json();
-        const latestClan=baseline?.clan_snapshot||null;
-        const existingProfile=baseline?.clan_profile||{};
-        const profileChanged=Object.keys(update).some(key=>(existingProfile[key]??null)!==(update[key]??null));
-        if(profileChanged){
-          const patch=await fetch(base+"/clans?tag=eq."+encodeURIComponent(tag),{method:"PATCH",headers:{...dbHeaders,Prefer:"return=minimal"},body:JSON.stringify(update)});
-          if(!patch.ok){await recordResult({tag,ok:false,error:"Could not update clan profile in Supabase."});return;}
-        }
-        const clanSnapshotDue=!latestClan||Number(latestClan.donated)!==donated||Number(latestClan.received)!==received||Number(latestClan.member_count)!==memberCount||Date.now()-new Date(latestClan.captured_at).getTime()>=10*60*1000;
-        if(clanSnapshotDue){
-          const snapshot=await fetch(base+"/clan_snapshots",{
-            method:"POST",headers:{...dbHeaders,Prefer:"return=minimal"},
-            body:JSON.stringify({clan_tag:tag,season_key:currentSeasonKey,clan_rank:null,donated,received,member_count:memberCount})
-          });
-          if(!snapshot.ok){await recordResult({tag,ok:false,error:"Clan profile refreshed, but snapshot could not be saved."});return;}
-        }
         const playerRows = members.filter(m => m.tag).map(m => ({
-          clan_tag: tag,
           player_tag: cleanTag(m.tag),
           player_name: String(m.name || ""),
           exp_level: Math.max(0, Number(m.expLevel) || 0),
           town_hall_level: m.townHallLevel===null || m.townHallLevel===undefined || !Number.isInteger(Number(m.townHallLevel)) || Number(m.townHallLevel)<1 || Number(m.townHallLevel)>19 ? null : Number(m.townHallLevel),
           donations: Math.max(0, Number(m.donations) || 0),
-          donations_received: Math.max(0, Number(m.donationsReceived) || 0),
-          last_seen_at: new Date().toISOString()
+          donations_received: Math.max(0, Number(m.donationsReceived) || 0)
         }));
-        // Maintain a current roster and preserve the final counters of players who leave.
-        const previousMembers = Array.isArray(baseline?.members) ? baseline.members : [];
-        const previousByTag = new Map(previousMembers.map(m=>[cleanTag(m.player_tag),m]));
-        // The compact baseline RPC returns only recent snapshots needed for the heartbeat.
-        const latestSnapshotByTag=new Map();
-        for(const snapshot of (Array.isArray(baseline?.snapshots) ? baseline.snapshots : [])){
-          const playerTag=cleanTag(snapshot.player_tag);
-          if(playerTag&&!latestSnapshotByTag.has(playerTag))latestSnapshotByTag.set(playerTag,snapshot);
-        }
-        const joinedAt = new Date().toISOString();
-        for (const member of playerRows) member.joined_at = previousByTag.get(member.player_tag)?.joined_at || joinedAt;
-        const presentTags = new Set(playerRows.map(m=>m.player_tag));
-        const departed = previousMembers.filter(m=>!presentTags.has(cleanTag(m.player_tag))).map(m=>({
-          clan_tag:tag, player_tag:cleanTag(m.player_tag), player_name:String(m.player_name||""),
-          exp_level:Math.max(0,Number(m.exp_level)||0), town_hall_level:m.town_hall_level||null,
-          donations_at_leave:Math.max(0,Number(m.donations)||0),
-          received_at_leave:Math.max(0,Number(m.donations_received)||0),
-          left_at:new Date().toISOString()
-        })).filter(m=>m.donations_at_leave>0||m.received_at_leave>0);
-        if (departed.length) {
-          const departedSave = await fetch(base+"/cod_departed_members", {
-            method:"POST", headers:{...dbHeaders,Prefer:"return=minimal"},
-            body:JSON.stringify(departed)
-          });
-          if (!departedSave.ok) {
-            await recordResult({tag,ok:false,error:"Could not preserve departed-player totals; current roster was not changed."});
-            return;
-          }
-        }
-        const departedTags = previousMembers.filter(m=>!presentTags.has(cleanTag(m.player_tag))).map(m=>cleanTag(m.player_tag));
-        if (departedTags.length) {
-          const inTags="("+departedTags.map(t=>'"'+t.replace(/"/g,"")+'"').join(",")+")";
-          const removeRes=await fetch(base+"/cod_current_members?clan_tag=eq."+encodeURIComponent(tag)+"&player_tag=in."+encodeURIComponent(inTags),{
-            method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}
-          });
-          if (!removeRes.ok) {
-            await recordResult({tag,ok:false,error:"Departed players were preserved, but stale current-roster rows could not be removed."});
-            return;
-          }
-        }
-        const currentChanged=playerRows.some(member=>{
-          const prev=previousByTag.get(member.player_tag);
-          return !prev||Number(prev.exp_level)!==member.exp_level||Number(prev.town_hall_level||0)!==Number(member.town_hall_level||0)||Number(prev.donations)!==member.donations||Number(prev.donations_received)!==member.donations_received||String(prev.player_name||"")!==member.player_name||new Date(member.joined_at).getTime()!==new Date(prev.joined_at).getTime();
+        // Database-side ingestion keeps the full existing roster and snapshot
+        // baseline inside Postgres; only compact counters return to this Worker.
+        const ingestRes = await fetch(base + "/rpc/cod_sync_ingest", {
+          method:"POST",
+          headers:{...dbHeaders,Prefer:"return=representation"},
+          body:JSON.stringify({
+            p_clan_tag:tag,
+            p_season_key:currentSeasonKey,
+            p_clan_profile:update,
+            p_donated:donated,
+            p_received:received,
+            p_member_count:memberCount,
+            p_player_rows:playerRows,
+            p_dry_run:false
+          })
         });
-        const heartbeatRosterDue=previousMembers.some(prev=>!prev.last_seen_at||Date.now()-new Date(prev.last_seen_at).getTime()>=10*60*1000);
-        let currentSaved = true;
-        if (playerRows.length&&(currentChanged||heartbeatRosterDue||departedTags.length)) {
-          const currentSave=await fetch(base+"/cod_current_members?on_conflict=clan_tag,player_tag",{
-            method:"POST",headers:{...dbHeaders,Prefer:"resolution=merge-duplicates,return=minimal"},
-            body:JSON.stringify(playerRows)
-          });
-          currentSaved=currentSave.ok;
-        }
-        if (!currentSaved) {
-          await recordResult({tag,ok:false,error:"Player snapshots saved, but current roster totals could not be refreshed."});
+        if (!ingestRes.ok) {
+          const detail=(await ingestRes.text()).slice(0,1200);
+          await recordResult({tag,ok:false,error:"Database-side sync ingestion failed; existing records were not confirmed updated.",http_status:ingestRes.status,detail});
           return;
         }
-        // Store player snapshots only when tracked values change, a player rejoins,
-        // or a 10-minute heartbeat is due. This cuts duplicate rows without losing
-        // the fresh boundary samples required by hourly and daily donation calculations.
-        const snapshotRows=playerRows.filter(member=>{
-          const previous=latestSnapshotByTag.get(member.player_tag);
-          if(!previous)return true;
-          if(new Date(member.joined_at)>new Date(previous.captured_at))return true;
-          if(Number(previous.donations)!==Number(member.donations)||Number(previous.donations_received)!==Number(member.donations_received))return true;
-          if(Number(previous.exp_level)!==Number(member.exp_level)||Number(previous.town_hall_level)!==Number(member.town_hall_level))return true;
-          return Date.now()-new Date(previous.captured_at).getTime()>=10*60*1000;
-        });
-        let playerSnapshotSaved=true;
-        if(snapshotRows.length){
-          const playerSave=await fetch(base+"/player_snapshots?on_conflict=clan_tag,player_tag,snapshot_bucket",{
-            method:"POST",headers:{...dbHeaders,Prefer:"resolution=merge-duplicates,return=minimal"},
-            body:JSON.stringify(snapshotRows.map(({last_seen_at,joined_at,...row})=>row))
-          });
-          playerSnapshotSaved=playerSave.ok;
-          if(!playerSnapshotSaved){
-            const detail=(await playerSave.text()).slice(0,1200);
-            await recordResult({tag,ok:false,error:"Current roster refreshed, but player snapshot insert failed.",http_status:playerSave.status,detail,member_count:members.length,current_members_saved:playerRows.length,player_snapshots_saved:0});
-            return;
-          }
+        const ingestPayload=await ingestRes.json();
+        const ingest=Array.isArray(ingestPayload)?ingestPayload[0]:ingestPayload;
+        if (!ingest || ingest.ok!==true || ingest.dry_run!==false) {
+          await recordResult({tag,ok:false,error:"Database-side sync ingestion returned an unexpected result.",detail:JSON.stringify(ingest||{}).slice(0,1000)});
+          return;
         }
         // Capture Season History only once, five minutes before the configured
         // season boundary. The live roster/API sync above continues every minute.
