@@ -170,13 +170,6 @@ export async function onRequest({ request, env }) {
           description: String(clan.description || ""),
           badge_url: clan.badgeUrls?.medium || clan.badgeUrls?.small || null,
         };
-        const patch = await fetch(base+"/clans?tag=eq."+encodeURIComponent(tag), {
-          method:"PATCH", headers:{...dbHeaders,Prefer:"return=minimal"}, body:JSON.stringify(update)
-        });
-        if (!patch.ok) {
-          await recordResult({tag,ok:false,error:"Could not update clan profile in Supabase."});
-          return;
-        }
         const memberCount=Number(clan.members)||members.length;
         const snapshotLookback = new Date(Date.now() - 12 * 60 * 1000).toISOString();
         const baselineRes=await fetch(base+"/rpc/cod_sync_baseline",{
@@ -186,6 +179,12 @@ export async function onRequest({ request, env }) {
         if(!baselineRes.ok){await recordResult({tag,ok:false,error:"Could not load compact sync baseline.",http_status:baselineRes.status,detail:(await baselineRes.text()).slice(0,500)});return;}
         const baseline=await baselineRes.json();
         const latestClan=baseline?.clan_snapshot||null;
+        const existingProfile=baseline?.clan_profile||{};
+        const profileChanged=Object.keys(update).some(key=>(existingProfile[key]??null)!==(update[key]??null));
+        if(profileChanged){
+          const patch=await fetch(base+"/clans?tag=eq."+encodeURIComponent(tag),{method:"PATCH",headers:{...dbHeaders,Prefer:"return=minimal"},body:JSON.stringify(update)});
+          if(!patch.ok){await recordResult({tag,ok:false,error:"Could not update clan profile in Supabase."});return;}
+        }
         const clanSnapshotDue=!latestClan||Number(latestClan.donated)!==donated||Number(latestClan.received)!==received||Number(latestClan.member_count)!==memberCount||Date.now()-new Date(latestClan.captured_at).getTime()>=10*60*1000;
         if(clanSnapshotDue){
           const snapshot=await fetch(base+"/clan_snapshots",{
@@ -244,8 +243,13 @@ export async function onRequest({ request, env }) {
             return;
           }
         }
+        const currentChanged=playerRows.some(member=>{
+          const prev=previousByTag.get(member.player_tag);
+          return !prev||Number(prev.exp_level)!==member.exp_level||Number(prev.town_hall_level||0)!==Number(member.town_hall_level||0)||Number(prev.donations)!==member.donations||Number(prev.donations_received)!==member.donations_received||String(prev.player_name||"")!==member.player_name||new Date(member.joined_at).getTime()!==new Date(prev.joined_at).getTime();
+        });
+        const heartbeatRosterDue=previousMembers.some(prev=>!prev.last_seen_at||Date.now()-new Date(prev.last_seen_at).getTime()>=10*60*1000);
         let currentSaved = true;
-        if (playerRows.length) {
+        if (playerRows.length&&(currentChanged||heartbeatRosterDue||departedTags.length)) {
           const currentSave=await fetch(base+"/cod_current_members?on_conflict=clan_tag,player_tag",{
             method:"POST",headers:{...dbHeaders,Prefer:"resolution=merge-duplicates,return=minimal"},
             body:JSON.stringify(playerRows)
