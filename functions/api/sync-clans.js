@@ -122,7 +122,8 @@ export async function onRequest({ request, env }) {
   const recordResult = async (result) => {
     results.push(result);
     try {
-      await fetch(base + "/cod_sync_status?on_conflict=clan_tag", {
+      const shouldPersist=result.ok!==true||!result.previous_checked_at||Date.now()-new Date(result.previous_checked_at).getTime()>=5*60*1000;
+      if(shouldPersist) await fetch(base + "/cod_sync_status?on_conflict=clan_tag", {
         method: "POST",
         headers: { ...dbHeaders, Prefer: "resolution=merge-duplicates,return=minimal" },
         body: JSON.stringify({
@@ -345,7 +346,7 @@ export async function onRequest({ request, env }) {
           ]);
           retentionCleanupOk=[playerCleanup,clanCleanup].every(response=>response.ok);
         }
-        await recordResult({tag,ok:playerSnapshotSaved,donated,received,member_count:members.length,player_snapshots_saved:playerSnapshotSaved?snapshotRows.length:0,current_members_saved:playerRows.length,departed_members_saved:departed.length,snapshot_rows_skipped:playerRows.length-snapshotRows.length,retention_cleanup_ok:retentionCleanupOk});
+        await recordResult({tag,ok:playerSnapshotSaved,donated,received,member_count:members.length,player_snapshots_saved:playerSnapshotSaved?snapshotRows.length:0,current_members_saved:playerRows.length,departed_members_saved:departed.length,snapshot_rows_skipped:playerRows.length-snapshotRows.length,retention_cleanup_ok:retentionCleanupOk,previous_checked_at:baseline?.sync_status?.checked_at||null});
       } catch (error) {
         await recordResult({tag,ok:false,error:String(error?.message||"Fetch failed").slice(0,180),detail:String(error?.stack||"").slice(0,1200)});
       }
