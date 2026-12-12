@@ -27,7 +27,9 @@ async function signingKey(secret, date, region) {
 
 async function s3Request(provider, method, key="", body=null, extraHeaders={}, query={}) {
   const endpoint = new URL(provider.endpoint);
-  const path = "/" + provider.bucket + (key ? "/" + key.split("/").map(awsEncode).join("/") : "");
+  // Preserve an endpoint path prefix (some S3-compatible providers use one).
+  const endpointPrefix = endpoint.pathname.replace(/\/+$/, "");
+  const path = endpointPrefix + "/" + awsEncode(provider.bucket) + (key ? "/" + key.split("/").map(awsEncode).join("/") : "");
   const params = new URLSearchParams();
   for (const [k,v] of Object.entries(query)) if (v !== undefined && v !== null) params.set(k, String(v));
   const q = canonicalQuery(params);
@@ -95,17 +97,28 @@ export async function listProviders(env, settings) {
 export async function uploadToPool(env, settings, file, metadata={}) {
   const statuses = await listProviders(env,settings);
   const configs = providerConfigs(env);
+  const providerFailures = [];
   for (const status of statuses) {
     if (!status.configured || !status.usage_known || !status.eligible) continue;
     if (file.byteLength > status.available_bytes) continue;
     const p = configs.find(x=>x.id===status.provider);
     const key = "cod/" + new Date().toISOString().slice(0,10) + "/" + crypto.randomUUID();
     const headers = {"content-type":metadata.contentType||"application/octet-stream","cache-control":"private, no-store"};
-    const put = await s3Request(p,"PUT",key,file,headers);
-    if (!put.ok) continue;
+    let put;
+    try {
+      put = await s3Request(p,"PUT",key,file,headers);
+    } catch (error) {
+      providerFailures.push(p.id + ": request error");
+      continue;
+    }
+    if (!put.ok) {
+      providerFailures.push(p.id + ": HTTP " + put.status);
+      continue;
+    }
     return {provider:p.id,bucket_name:p.bucket,object_key:key,size_bytes:file.byteLength,content_type:headers["content-type"],sha256:await sha256(file)};
   }
-  throw new Error("No provider has verified free capacity. Upload blocked; no paid fallback was attempted.");
+  const detail = providerFailures.length ? " Provider upload failures: " + providerFailures.join(", ") + "." : "";
+  throw new Error("No provider has verified free capacity. Upload blocked; no paid fallback was attempted." + detail);
 }
 
 export async function readObject(env, row) {
