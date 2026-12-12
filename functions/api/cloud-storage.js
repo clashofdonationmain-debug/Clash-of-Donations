@@ -121,7 +121,7 @@ export async function onRequest({ request, env }) {
         body: request.body
       });
       const result = await response.json();
-      return json({ ok: true, key, size: length || result.Key ? (length || null) : null, path: result.Key || key }, 201);
+      return json({ ok: true, key, size: length || null, path: result.Key || key }, 201);
     }
 
     if (request.method === "DELETE") {
