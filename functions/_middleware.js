@@ -3,8 +3,8 @@ import { verifyAdminToken } from "./api/admin-auth.js";
 const ADMIN_PATH = "/cod-control-7x9-private-4m2q.html";
 const STATIC_EXT = /\.(?:css|js|svg|png|jpe?g|webp|gif|ico|woff2?|ttf|map|webmanifest)$/i;
 
-// Cache the small access-settings row per Pages isolate for 30 seconds.
-// Maintenance changes therefore propagate within at most 30 seconds per isolate.
+// Cache the small access-settings row per Pages isolate for 5 minutes.
+// Maintenance changes therefore propagate within at most 5 minutes per isolate.
 let siteSettingsCache = { expiresAt: 0, value: null };
 
 function maintenancePage(message, unavailable=false) {
@@ -43,7 +43,7 @@ export async function onRequest({request,env,next}) {
     let settings = siteSettingsCache.expiresAt > Date.now() ? siteSettingsCache.value : null;
     if (!settings) {
       // Share the small public access-settings result across requests in the same Cloudflare edge location.
-      // Maintenance changes propagate within at most 60 seconds.
+      // Maintenance changes propagate within at most 5 minutes.
       const edgeKey = new Request(new URL("/__cod_internal/site-access-settings", request.url).toString(), { method:"GET" });
       let edgeResponse = null;
       try { edgeResponse = await caches.default.match(edgeKey); } catch {}
@@ -57,11 +57,11 @@ export async function onRequest({request,env,next}) {
         settings = rows[0] || {};
         try {
           await caches.default.put(edgeKey, new Response(JSON.stringify(settings), {
-            headers:{"Content-Type":"application/json","Cache-Control":"public, max-age=60"}
+            headers:{"Content-Type":"application/json","Cache-Control":"public, max-age=300"}
           }));
         } catch {}
       }
-      siteSettingsCache = { value: settings, expiresAt: Date.now() + 60000 };
+      siteSettingsCache = { value: settings, expiresAt: Date.now() + 300000 };
     }
     if (settings.maintenance_mode !== true) return next();
 
