@@ -24,7 +24,7 @@ export async function onRequest({ request, env }) {
       });
     }
 
-    if (request.method === "GET") {
+    if (request.method === "GET" && !new URL(request.url).searchParams.has("key")) {
       const url = new URL(request.url);
       const limit = Math.min(1000, Math.max(1, Number(url.searchParams.get("limit") || 100)));
       const cursor = url.searchParams.get("cursor") || undefined;
