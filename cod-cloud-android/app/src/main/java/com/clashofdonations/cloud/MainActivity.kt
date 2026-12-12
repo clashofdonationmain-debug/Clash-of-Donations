@@ -1,8 +1,10 @@
 package com.clashofdonations.cloud
 
+import android.app.DownloadManager
 import android.content.Context
 import android.net.Uri
 import android.os.Bundle
+import android.os.Environment
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -212,6 +214,10 @@ private fun CloudApp(
                             storage = storage,
                             busy = busy,
                             onUpload = { picker.launch(arrayOf("*/*")) },
+                            onDownload = { key ->
+                                enqueueDownload(context, base, token, key)
+                                message = "Download started. Check the Android download notification."
+                            },
                             onDelete = { key ->
                                 scope.launch {
                                     busy = true
@@ -293,7 +299,7 @@ private fun SyncTab(data: JSONObject) {
 }
 
 @Composable
-private fun StorageTab(storage: JSONObject, busy: Boolean, onUpload: () -> Unit, onDelete: (String) -> Unit) {
+private fun StorageTab(storage: JSONObject, busy: Boolean, onUpload: () -> Unit, onDownload: (String) -> Unit, onDelete: (String) -> Unit) {
     val configured = storage.optBoolean("configured")
     val objects = storage.optJSONArray("objects") ?: JSONArray()
     Column(Modifier.fillMaxSize()) {
@@ -316,6 +322,7 @@ private fun StorageTab(storage: JSONObject, busy: Boolean, onUpload: () -> Unit,
                         Text(obj.optString("key"), color = Color.White, fontSize = 12.sp)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(readableBytes(obj.optLong("size")), color = Muted, modifier = Modifier.weight(1f))
+                            TextButton(enabled = !busy, onClick = { onDownload(obj.optString("key")) }) { Text("DOWNLOAD", color = Blue) }
                             TextButton(enabled = !busy, onClick = { onDelete(obj.optString("key")) }) { Text("DELETE", color = Red) }
                         }
                     }
@@ -332,6 +339,21 @@ private fun Metric(label: String, value: String, modifier: Modifier = Modifier) 
         Spacer(Modifier.height(8.dp))
         Text(value, color = Color.White, style = MaterialTheme.typography.titleLarge)
     }
+}
+
+
+private fun enqueueDownload(context: Context, base: String, token: String, key: String) {
+    val encoded = URLEncoder.encode(key, "UTF-8")
+    val uri = Uri.parse(base.trimEnd('/') + "/api/cloud-storage?key=" + encoded)
+    val filename = key.substringAfterLast('/').ifBlank { "cod-cloud-file.bin" }
+    val request = DownloadManager.Request(uri)
+        .setTitle(filename)
+        .setDescription("COD Cloud private file")
+        .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+        .setDestinationInExternalFilesDir(context, Environment.DIRECTORY_DOWNLOADS, filename)
+    request.addRequestHeader("Authorization", "Bearer $token")
+    val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+    manager.enqueue(request)
 }
 
 private suspend fun uploadFile(context: Context, base: String, token: String, uri: Uri) = withContext(Dispatchers.IO) {
