@@ -1,6 +1,8 @@
 // Cloudflare Pages Function: read approved COD clans and their latest stored snapshot.
 // Reuse the departed-player aggregate input briefly; live clan snapshots remain uncached.
 let departedCache = { expiresAt: 0, tagsKey: "", rows: [] };
+// Short per-isolate response cache: visitor refreshes should not repeat identical Supabase reads.
+let clansApiCache = { expiresAt: 0, payload: null };
 // Supabase service-role credentials remain server-side in Cloudflare Pages secrets.
 export async function onRequest({ request, env }) {
   const headers = { "Cache-Control": "no-store, no-cache, must-revalidate", "Content-Type": "application/json" };
@@ -9,6 +11,9 @@ export async function onRequest({ request, env }) {
   }
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
     return Response.json({ clans: [], configured: false, message: "Supabase secrets are not configured." }, { headers });
+  }
+  if (clansApiCache.payload && clansApiCache.expiresAt > Date.now()) {
+    return Response.json(clansApiCache.payload, { headers });
   }
   const base = env.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1";
   const url = base + "/clans?select=tag,name,leader_name,description,category,badge_url,approved,removed_at,tracking_started_at,clan_snapshots(donated,received,captured_at)&clan_snapshots.order=captured_at.desc&clan_snapshots.limit=1&order=name.asc";
@@ -167,7 +172,9 @@ export async function onRequest({ request, env }) {
         }
       }
     }
-    return Response.json({ clans, banned, configured: true }, { headers });
+    const payload = { clans, banned, configured: true };
+    clansApiCache = { payload, expiresAt: Date.now() + 45000 };
+    return Response.json(payload, { headers });
   } catch {
     return Response.json({ clans: [], configured: true, error: "Could not reach Supabase." }, { status: 502, headers });
   }
