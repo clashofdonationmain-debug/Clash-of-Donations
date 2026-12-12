@@ -107,6 +107,8 @@ export async function onRequest({request,env}){
    };
   }).sort((a,b)=>b.total_donated-a.total_donated);
   const updated=players.reduce((v,r)=>!v||new Date(r.captured_at)>new Date(v)?r.captured_at:v,null);
-  const response=json({ok:true,clan:{tag:clan.tag,name:clan.name,leader:clan.leader_name,leader_player_tag:clan.leader_player_tag,description:clan.description,badge_url:clan.badge_url,total_donated:Number(clanLatest.donated)||0,total_received:Number(clanLatest.received)||0,minus_donated:minusDonated,minus_received:minusReceived,member_count:activeMembers.length||Number(clanLatest.member_count)||players.length},players,periods:{hour_start:p.hourly.toISOString(),daily_start:p.daily.toISOString(),timezone:"Asia/Kolkata"},updated_at:updated});\n  try{await caches.default.put(cacheKey,response.clone());}catch{}\n  return response;
+  const response=json({ok:true,clan:{tag:clan.tag,name:clan.name,leader:clan.leader_name,leader_player_tag:clan.leader_player_tag,description:clan.description,badge_url:clan.badge_url,total_donated:Number(clanLatest.donated)||0,total_received:Number(clanLatest.received)||0,minus_donated:minusDonated,minus_received:minusReceived,member_count:activeMembers.length||Number(clanLatest.member_count)||players.length},players,periods:{hour_start:p.hourly.toISOString(),daily_start:p.daily.toISOString(),timezone:"Asia/Kolkata"},updated_at:updated});
+  try{await caches.default.put(cacheKey,response.clone());}catch{}
+  return response;
  }catch{return json({ok:false,error:"Clan detail service could not reach Supabase"},502);}
 }
