@@ -43,7 +43,7 @@ export async function onRequest({ request, env }) {
     const requestUrl = new URL(request.url);
     let approved = [];
     let seasonSettings = {};
-    const internalBatch = request.headers.get("X-COD-Internal-Batch") === "1";
+    const internalBatch = request.headers.get("X-COD-Internal-Batch") === "1" || requestUrl.searchParams.has("batch");
     if (internalBatch) {
       const context = await request.json();
       if (!Array.isArray(context.approved) || !context.seasonSettings || typeof context.seasonSettings !== "object") {
