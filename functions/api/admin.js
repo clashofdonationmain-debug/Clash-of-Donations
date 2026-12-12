@@ -7,7 +7,8 @@ async function rpc(env,name,args){return rest(env,"rpc/"+name,{method:"POST",bod
 export async function onRequest({request,env}){
  try{
   const user=await verifyAdminToken(request,env);
-  if(env.CF_PAGES_BRANCH&&env.CF_PAGES_BRANCH!=="main")return json({ok:false,error:"Preview sandbox is isolated. Live admin actions are disabled."},403);
+  const host=new URL(request.url).hostname.toLowerCase();
+  if(host!=="clashofdonations.com"&&host!=="www.clashofdonations.com"&&env.CF_PAGES_BRANCH&&env.CF_PAGES_BRANCH!=="main")return json({ok:false,error:"Preview sandbox is isolated. Live admin actions are disabled."},403);
   if(request.method==="GET"){
    const [requests,removals,clans,settings]=await Promise.all([
     rest(env,"clan_requests?status=eq.pending&select=id,tag,leader_player_tag,category,requested_at&order=requested_at.asc"),
