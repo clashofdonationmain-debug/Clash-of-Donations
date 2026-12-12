@@ -46,6 +46,23 @@ export async function onRequest({ request, env }) {
       });
     }
 
+    if (request.method === "GET" && new URL(request.url).searchParams.has("key")) {
+      const url = new URL(request.url);
+      const key = url.searchParams.get("key") || "";
+      if (!key.startsWith(PREFIX) || key.includes("..")) {
+        return json({ ok: false, error: "Invalid COD Cloud object key." }, 400);
+      }
+      const object = await env.COD_CLOUD_STORAGE.get(key);
+      if (!object) return json({ ok: false, error: "File not found." }, 404);
+      const filename = safeName(key.split("/").pop());
+      return new Response(object.body, {
+        headers: {
+          "Content-Type": object.httpMetadata?.contentType || "application/octet-stream",
+          "Content-Disposition": "attachment; filename*=UTF-8''" + encodeURIComponent(filename),
+          "Cache-Control": "private, no-store"
+        }
+      });
+    }
     if (request.method === "PUT") {
       const name = safeName(request.headers.get("x-file-name"));
       const key = PREFIX + crypto.randomUUID() + "/" + name;
