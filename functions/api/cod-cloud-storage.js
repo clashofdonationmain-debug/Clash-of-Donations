@@ -41,6 +41,11 @@ export async function onRequest({request,env}){
     }});
    }
    const providers=await listProviders(env,config);
+   if(new URL(request.url).searchParams.get("list")==="1"){
+    const objectsRes=await fetch(db(env)+"/cod_storage_objects?select=id,provider,original_name,size_bytes,content_type,status,created_at&order=created_at.desc&limit=50",{headers:dbHeaders(env)});
+    if(!objectsRes.ok)return json({ok:false,error:"Could not load COD Cloud object list."},502);
+    return json({ok:true,enabled:config.enabled===true,cutover_at:config.cutover_at||null,providers,objects:await objectsRes.json()});
+   }
    return json({ok:true,enabled:config.enabled===true,cutover_at:config.cutover_at||null,providers});
   }
   if(request.method==="POST"){
