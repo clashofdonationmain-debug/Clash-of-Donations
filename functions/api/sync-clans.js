@@ -178,9 +178,14 @@ export async function onRequest({ request, env }) {
           return;
         }
         const memberCount=Number(clan.members)||members.length;
-        const latestClanRes=await fetch(base+"/clan_snapshots?select=donated,received,member_count,captured_at&clan_tag=eq."+encodeURIComponent(tag)+"&season_key=eq."+encodeURIComponent(currentSeasonKey)+"&order=captured_at.desc&limit=1",{headers:dbHeaders});
-        if(!latestClanRes.ok){await recordResult({tag,ok:false,error:"Could not check the latest clan snapshot."});return;}
-        const latestClan=(await latestClanRes.json())[0];
+        const snapshotLookback = new Date(Date.now() - 12 * 60 * 1000).toISOString();
+        const baselineRes=await fetch(base+"/rpc/cod_sync_baseline",{
+          method:"POST",headers:{...dbHeaders,Prefer:"return=representation"},
+          body:JSON.stringify({p_clan_tag:tag,p_season_key:currentSeasonKey,p_snapshot_since:snapshotLookback})
+        });
+        if(!baselineRes.ok){await recordResult({tag,ok:false,error:"Could not load compact sync baseline.",http_status:baselineRes.status,detail:(await baselineRes.text()).slice(0,500)});return;}
+        const baseline=await baselineRes.json();
+        const latestClan=baseline?.clan_snapshot||null;
         const clanSnapshotDue=!latestClan||Number(latestClan.donated)!==donated||Number(latestClan.received)!==received||Number(latestClan.member_count)!==memberCount||Date.now()-new Date(latestClan.captured_at).getTime()>=10*60*1000;
         if(clanSnapshotDue){
           const snapshot=await fetch(base+"/clan_snapshots",{
@@ -200,23 +205,11 @@ export async function onRequest({ request, env }) {
           last_seen_at: new Date().toISOString()
         }));
         // Maintain a current roster and preserve the final counters of players who leave.
-        const currentRes = await fetch(base+"/cod_current_members?select=player_tag,player_name,exp_level,town_hall_level,donations,donations_received,joined_at&clan_tag=eq."+encodeURIComponent(tag)+"&limit=100", {headers:dbHeaders});
-        if (!currentRes.ok) {
-          await recordResult({tag,ok:false,error:"Could not read the previous member roster; roster history was not changed."});
-          return;
-        }
-        const previousMembers = await currentRes.json();
+        const previousMembers = Array.isArray(baseline?.members) ? baseline.members : [];
         const previousByTag = new Map(previousMembers.map(m=>[cleanTag(m.player_tag),m]));
-        // Only the latest heartbeat window is needed to decide whether a new
-        // sample is due. Reading seven days of history on every one-minute sync
-        // multiplied Supabase egress without improving the baseline calculation.
-        // A 12-minute lookback covers the 10-minute heartbeat plus scheduling jitter;
-        // older/missing players are correctly treated as due for a fresh sample.
-        const snapshotLookback = new Date(Date.now() - 12 * 60 * 1000).toISOString();
-        const recentSnapshotRes=await fetch(base+"/player_snapshots?select=player_tag,donations,donations_received,exp_level,town_hall_level,captured_at&clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=gte."+encodeURIComponent(snapshotLookback)+"&order=captured_at.desc&limit=1000",{headers:dbHeaders});
-        if(!recentSnapshotRes.ok){await recordResult({tag,ok:false,error:"Could not check recent player snapshots; snapshot storage was not changed."});return;}
+        // The compact baseline RPC returns only recent snapshots needed for the heartbeat.
         const latestSnapshotByTag=new Map();
-        for(const snapshot of await recentSnapshotRes.json()){
+        for(const snapshot of (Array.isArray(baseline?.snapshots) ? baseline.snapshots : [])){
           const playerTag=cleanTag(snapshot.player_tag);
           if(playerTag&&!latestSnapshotByTag.has(playerTag))latestSnapshotByTag.set(playerTag,snapshot);
         }
