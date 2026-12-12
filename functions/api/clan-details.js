@@ -11,6 +11,8 @@ export async function onRequest({request,env}){
  if(!env.SUPABASE_URL||!env.SUPABASE_SERVICE_ROLE_KEY)return json({ok:false,error:"Clan detail service is not configured"},503);
  const tag=clean(new URL(request.url).searchParams.get("tag"));
  if(!/^#[0289PYLQGRJCUV]{3,15}$/.test(tag))return json({ok:false,error:"Valid clan tag is required"},400);
+ const cacheKey=new Request(new URL(request.url).toString(),{method:"GET"});
+ try{const cached=await caches.default.match(cacheKey);if(cached)return cached;}catch{}
  const base=env.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1",key=env.SUPABASE_SERVICE_ROLE_KEY,headers={apikey:key,Authorization:"Bearer "+key,Accept:"application/json"};
  const now=new Date(),enc=d=>encodeURIComponent(d.toISOString()),get=path=>fetch(base+path,{headers});
  try{
