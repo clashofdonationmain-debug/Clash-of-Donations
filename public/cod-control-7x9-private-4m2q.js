@@ -3,8 +3,19 @@ function renderClans(id,clans){const root=$(id);if(!root)return;root.innerHTML=(
 function setAdminPage(target){
  const pages={controlPage:$("controlPage"),cloudPage:$("cloudPage"),clanPage:$("clanPage"),credentialPage:$("credentialPage")};
  document.querySelectorAll("[data-page]").forEach(btn=>btn.classList.toggle("active",btn.dataset.page===target));
- for(const [id,node] of Object.entries(pages)){const active=id===target||(id==="credentialPage"&&target==="controlPage");node.classList.toggle("active",active);node.style.display=active?"block":"none";}
- if(target==="cloudPage")loadCloud();
+ for(const [id,node] of Object.entries(pages)){
+  if(!node)continue;
+  const active=id===target||(id==="credentialPage"&&target==="controlPage");
+  node.classList.toggle("active",active);
+  node.hidden=!active;
+  node.style.setProperty("display",active?"block":"none","important");
+  node.setAttribute("aria-hidden",active?"false":"true");
+ }
+ if(target==="cloudPage"){
+  const status=$("cloudPoolStatus");
+  if(status)status.textContent="Loading COD Cloud status…";
+  loadCloud();
+ }
  if(target==="clanPage")load();
 }
 document.querySelectorAll("[data-page]").forEach(btn=>btn.addEventListener("click",()=>setAdminPage(btn.dataset.page)));
