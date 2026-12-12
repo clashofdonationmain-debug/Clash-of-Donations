@@ -43,27 +43,29 @@ export async function onRequest({ request, env }) {
       if (departedCache.expiresAt > Date.now() && departedCache.tagsKey === tagsKey) {
         departedRows = departedCache.rows;
       } else {
-        const inTags = "(" + approvedTags.map(tag => '"' + String(tag).replace(/"/g, '') + '"').join(",") + ")";
-        // Only the two fields needed for the clan-level total; skip zero/negative rows.
-        const departedUrl = base + "/cod_departed_members?select=clan_tag,donations_at_leave&clan_tag=in." + encodeURIComponent(inTags) + "&donations_at_leave=gt.0&order=left_at.desc&limit=10000";
-        const departedRes = await fetch(departedUrl, { headers: {
-          "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
-          "Authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
-          "Accept": "application/json"
-        }});
-        if (!departedRes.ok) return Response.json({ clans: [], configured: true, error: "Could not load departed player records." }, { status: 502, headers });
+        // Aggregate departed-player totals inside Postgres; only one compact row per clan crosses the network.
+        const departedRes = await fetch(base + "/rpc/cod_departed_totals", {
+          method: "POST",
+          headers: {
+            "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
+            "Authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({ p_clan_tags: approvedTags })
+        });
+        if (!departedRes.ok) return Response.json({ clans: [], configured: true, error: "Could not load departed donation totals." }, { status: 502, headers });
         departedRows = await departedRes.json();
         departedCache = { rows: departedRows, tagsKey, expiresAt: Date.now() + 60000 };
       }
     }
     const minusByClan = new Map();
     for (const player of departedRows) {
-      if (!(Number(player.donations_at_leave) > 0)) continue;
       const tag = player.clan_tag;
-      const totals = minusByClan.get(tag) || { donated: 0, players: [] };
-      totals.donated += Math.max(0, Number(player.donations_at_leave) || 0);
-      totals.players.push(player);
-      minusByClan.set(tag, totals);
+      minusByClan.set(tag, {
+        donated: Number(player.donated) || 0,
+        player_count: Number(player.player_count) || 0
+      });
     }
     const activeRows = rows.filter(row => row.approved === true && !row.removed_at); 
     const banned = rows.filter(row => row.removed_at).map(row => ({tag:row.tag,name:row.name,badge_url:row.badge_url||null,removed_at:row.removed_at}));
@@ -71,7 +73,7 @@ export async function onRequest({ request, env }) {
       const snapshots = Array.isArray(row.clan_snapshots) ? row.clan_snapshots : [];
       snapshots.sort((a,b) => String(b.captured_at).localeCompare(String(a.captured_at)));
       const latest = snapshots[0] || {};
-      const minus = minusByClan.get(row.tag) || { donated: 0, players: [] };
+      const minus = minusByClan.get(row.tag) || { donated: 0, player_count: 0 };
       return {
         tag: row.tag,
         badge_url: row.badge_url || null,
@@ -83,7 +85,7 @@ export async function onRequest({ request, env }) {
         donated: Number(latest.donated || 0),
         received: Number(latest.received || 0),
         minus_donated: minus.donated,
-        minus_player_count: minus.players.length,
+        minus_player_count: minus.player_count,
         daily_donated: null,
         daily_received: null,
         captured_at: latest.captured_at || null
