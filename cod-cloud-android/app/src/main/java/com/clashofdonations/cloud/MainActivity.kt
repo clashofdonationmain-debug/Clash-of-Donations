@@ -316,7 +316,7 @@ private fun StorageTab(storage: JSONObject, busy: Boolean, onUpload: () -> Unit,
             Text("The storage UI is ready. Connect a private R2 bucket named COD_CLOUD_STORAGE in Cloudflare Pages settings to enable file operations.", color = Blue, fontSize = 12.sp, modifier = Modifier.padding(top = 12.dp))
         } else {
             Text("Listed page usage: " + readableBytes(storage.optLong("pageBytes")) + if (storage.optBoolean("truncated")) " · more files available" else "", color = Muted, fontSize = 12.sp)
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items((0 until objects.length()).map { objects.optJSONObject(it) ?: JSONObject() }) { obj ->
                     Column(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(12.dp)).padding(12.dp)) {
                         Text(obj.optString("key"), color = Color.White, fontSize = 12.sp)
