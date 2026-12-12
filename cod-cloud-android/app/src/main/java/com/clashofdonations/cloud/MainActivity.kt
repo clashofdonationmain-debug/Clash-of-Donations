@@ -32,7 +32,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 
-private const val DEFAULT_API = "https://clash-of-donations.pages.dev"
+private const val DEFAULT_API = "https://cod-cloud-foundation.clash-of-donations.pages.dev"
 private val Navy = Color(0xFF070B12)
 private val Panel = Color(0xFF101A29)
 private val Blue = Color(0xFF299DFF)
