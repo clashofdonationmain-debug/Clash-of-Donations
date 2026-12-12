@@ -24,7 +24,7 @@ export async function onRequest({request,env,next}) {
   // Preview-specific access settings have not yet been configured. This exact host
   // check never applies to clashofdonations.com or other deployments. API handlers
   // still enforce their own administrator authentication.
-  if (url.hostname === "cod-cloud-storage-foundation.clash-of-donations.pages.dev") return next();
+  if (env.CF_PAGES_BRANCH && env.CF_PAGES_BRANCH !== "main") return next();
 
   // Public crawler files must bypass site-access middleware and be served as their original file types.
   if (path === "/sitemap.xml" || path === "/robots.txt") return next();
