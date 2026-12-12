@@ -28,7 +28,7 @@ async function signingKey(secret, date, region) {
 async function s3Request(provider, method, key="", body=null, extraHeaders={}, query={}) {
   const endpoint = new URL(provider.endpoint);
   // Preserve an endpoint path prefix (some S3-compatible providers use one).
-  const endpointPrefix = endpoint.pathname.replace(/\\/+$/, "");
+  const endpointPrefix = endpoint.pathname.replace(/\/+$/, "");
   const path = endpointPrefix + "/" + awsEncode(provider.bucket) + (key ? "/" + key.split("/").map(awsEncode).join("/") : "");
   const params = new URLSearchParams();
   for (const [k,v] of Object.entries(query)) if (v !== undefined && v !== null) params.set(k, String(v));
