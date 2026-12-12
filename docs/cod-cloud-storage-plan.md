@@ -1,43 +1,30 @@
-# COD Cloud Storage Pool — Foundation
+# COD Cloud provider setup (test only)
 
-## Goal
-Provide a forward-only object-storage pool for new COD Web uploads, managed centrally by COD Cloud.
+Configure these as **Cloudflare Pages test-environment secrets/variables**, never in Git or browser code:
 
-Planned provider order:
-1. Tigris — target free allowance: 5 GB
-2. Filebase — target free allowance: 5 GB
-3. Coritan — target free allowance: 10 GB
+- Tigris: `COD_TIGRIS_BUCKET`, `COD_TIGRIS_ACCESS_KEY_ID`, `COD_TIGRIS_SECRET_ACCESS_KEY`; optional `COD_TIGRIS_ENDPOINT` (defaults to `https://t3.storage.dev`) and `COD_TIGRIS_REGION` (defaults to `auto`).
+- Filebase: `COD_FILEBASE_BUCKET`, `COD_FILEBASE_ACCESS_KEY_ID`, `COD_FILEBASE_SECRET_ACCESS_KEY`; optional `COD_FILEBASE_ENDPOINT` (defaults to `https://s3.filebase.io`) and `COD_FILEBASE_REGION` (defaults to `auto`).
+- Coritan: `COD_CORITAN_ENDPOINT`, `COD_CORITAN_BUCKET`, `COD_CORITAN_ACCESS_KEY_ID`, `COD_CORITAN_SECRET_ACCESS_KEY`, `COD_CORITAN_REGION` (use the exact endpoint and region shown for the bucket in Coritan's dashboard; its endpoint may require port 7337).
 
-The 20 GB figure is a planning target, not a guarantee of monthly upload throughput. Provider quotas, request limits, account terms, and actual usage must be checked before cutover and monitored continuously.
+Use private, COD-dedicated buckets and keys scoped to those buckets. This implementation uses path-style S3 requests for all three providers. Tigris uses `https://t3.storage.dev` and signing region `auto`; Filebase uses `https://s3.filebase.io` and region `auto`; Coritan requires the exact region endpoint and path-style addressing.
 
-## Data boundary
-- Existing Supabase Storage objects remain where they are. No bulk migration is planned.
-- Supabase Database remains the system of record for COD relational data and object metadata.
-- COD Cloud manages new object uploads after explicit cutover.
-- Existing/legacy file reads continue using the current Supabase path.
-- This repository currently has no general-purpose website upload endpoint or provider integration. Do not switch traffic until a real upload use case and its read path are implemented and tested.
+## Admin test endpoint
+All routes require the existing COD admin session (Bearer token or HttpOnly admin cookie):
+- `GET /api/cod-cloud-storage`: provider configuration and live bucket-usage scan.
+- `POST /api/cod-cloud-storage`: multipart form field `file`, initial maximum 10 MiB.
+- `GET /api/cod-cloud-storage?id=<metadata-id>`: download a stored object.
+- `DELETE /api/cod-cloud-storage?id=<metadata-id>`: delete object then mark metadata deleted.
 
-## Routing rules
-- Try Tigris, then Filebase, then Coritan.
-- Check provider storage and request headroom before each upload.
-- If usage cannot be verified, or all providers are at their safe limit, reject the upload. Never allow automatic paid overage.
-- Persist provider, bucket, object key, byte size, content type, checksum, and lifecycle timestamps in `cod_storage_objects`.
-- Do not expose provider credentials to browser code or commit them to Git.
-- Keep provider credentials in server-side Cloudflare secrets.
+The pool stays disabled until `cod_storage_pool_settings.enabled` is explicitly enabled in a test database. No public upload endpoint is created.
 
-## Retention and cleanup
-- Object cleanup is separate from COD database history retention.
-- Expiry first marks an object as pending deletion. A server-side cleanup task must delete the physical provider object and confirm success before marking the metadata row deleted.
-- Failed deletes remain visible for retry and must not be counted as freed capacity.
-- Do not infer that deleting a Season History database row deletes a separate object; only delete objects explicitly linked to that history item.
-- Existing Supabase files are outside this cleanup path unless separately and explicitly registered as legacy objects.
+## Safety behavior
+- Before each upload, the router lists every object in each provider's dedicated COD bucket and totals stored bytes. If listing fails, that provider is unavailable for new uploads.
+- It uses the smaller of the configured provider allowance and the configured safety percentage (default 90%) and requires enough remaining space for the entire file.
+- Routing order is Tigris → Filebase → Coritan. No paid fallback is attempted.
+- Metadata is inserted only after successful upload. If metadata insertion fails, the router attempts to delete the uploaded object.
+- This is a single-request upload implementation, not multipart/resumable. Test with small files first.
 
-## Cutover checklist
-1. Confirm real upload use cases and object types.
-2. Create and verify private buckets in all three providers.
-3. Configure server-only credentials in Cloudflare.
-4. Implement signed S3-compatible upload/download/delete and provider usage checks.
-5. Test upload, download, checksum, expiry, deletion, provider failover, quota-full behavior, and legacy Supabase reads.
-6. Enable the pool only after tests pass and an explicit cutover is approved.
+## Important limitations before production
+Provider buckets must be dedicated to COD; manual or unrelated objects in them count against quota because usage is measured by listing the whole bucket. Provider billing/request quotas and provider-side storage measurements must still be checked in each dashboard. The 20 GB figure is a configured planning ceiling, not a guaranteed fresh 20 GB of uploads each month.
 
-The migration creates metadata/configuration tables only. It does not enable the pool, create buckets, contact providers, migrate files, or change production traffic.
+Expiry cleanup for History-linked objects is not enabled yet. Current Season/Player History is primarily in Supabase database tables, not object files; do not delete those rows through this object-storage route. Implement retention cleanup only after the exact file-bearing records and their retention rules are identified.
