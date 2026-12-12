@@ -44,7 +44,6 @@ export async function onRequest({ request, env }) {
         departedCache = { rows: departedRows, tagsKey, expiresAt: Date.now() + 60000 };
       }
     }
-    }
     const minusByClan = new Map();
     for (const player of departedRows) {
       if (!(Number(player.donations_at_leave) > 0)) continue;
