@@ -42,12 +42,26 @@ export async function onRequest({request,env,next}) {
 
     let settings = siteSettingsCache.expiresAt > Date.now() ? siteSettingsCache.value : null;
     if (!settings) {
-      const endpoint = env.SUPABASE_URL.replace(/\/$/,"") + "/rest/v1/cod_site_settings?id=eq.1&select=maintenance_mode,maintenance_message";
-      const response = await fetch(endpoint,{headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,Accept:"application/json"}});
-      if (!response.ok) throw new Error("Could not read site access settings.");
-      const rows = await response.json();
-      settings = rows[0] || {};
-      siteSettingsCache = { value: settings, expiresAt: Date.now() + 30000 };
+      // Share the small public access-settings result across requests in the same Cloudflare edge location.
+      // Maintenance changes propagate within at most 60 seconds.
+      const edgeKey = new Request(new URL("/__cod_internal/site-access-settings", request.url).toString(), { method:"GET" });
+      let edgeResponse = null;
+      try { edgeResponse = await caches.default.match(edgeKey); } catch {}
+      if (edgeResponse) {
+        settings = await edgeResponse.json();
+      } else {
+        const endpoint = env.SUPABASE_URL.replace(/\/$/,"") + "/rest/v1/cod_site_settings?id=eq.1&select=maintenance_mode,maintenance_message";
+        const response = await fetch(endpoint,{headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,Accept:"application/json"}});
+        if (!response.ok) throw new Error("Could not read site access settings.");
+        const rows = await response.json();
+        settings = rows[0] || {};
+        try {
+          await caches.default.put(edgeKey, new Response(JSON.stringify(settings), {
+            headers:{"Content-Type":"application/json","Cache-Control":"public, max-age=60"}
+          }));
+        } catch {}
+      }
+      siteSettingsCache = { value: settings, expiresAt: Date.now() + 60000 };
     }
     if (settings.maintenance_mode !== true) return next();
 
