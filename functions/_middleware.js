@@ -29,6 +29,10 @@ export async function onRequest({request,env,next}) {
   // Keep the login endpoint reachable so the administrator can authenticate.
   if (path === "/api/admin-auth") return next();
 
+  // The trusted scheduled sync validates this secret again inside its handler.
+  // Bypass the general site-settings lookup to avoid one duplicate read per batch isolate.
+  if (path === "/api/sync-clans" && env.COD_SYNC_SECRET && request.headers.get("Authorization") === "Bearer " + env.COD_SYNC_SECRET) return next();
+
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
     if (path.startsWith("/api/")) return Response.json({ok:false,error:"Site access status is unavailable."},{status:503,headers:{"Cache-Control":"no-store"}});
     return maintenancePage("COD is temporarily unavailable while we verify site access.",true);
