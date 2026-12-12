@@ -52,12 +52,15 @@ async function s3Request(provider, method, key="", body=null, extraHeaders={}, q
   return fetch(url,{method,headers,body:body===null?undefined:body});
 }
 
-function providerConfigs(env) {
+function providerDefinitions(env) {
   return [
-    {id:"tigris",endpoint:env.COD_TIGRIS_ENDPOINT||"https://t3.storage.dev",bucket:env.COD_TIGRIS_BUCKET,accessKey:env.COD_TIGRIS_ACCESS_KEY_ID,secret:env.COD_TIGRIS_SECRET_ACCESS_KEY,region:env.COD_TIGRIS_REGION||"auto"},
-    {id:"filebase",endpoint:env.COD_FILEBASE_ENDPOINT||"https://s3.filebase.io",bucket:env.COD_FILEBASE_BUCKET,accessKey:env.COD_FILEBASE_ACCESS_KEY_ID,secret:env.COD_FILEBASE_SECRET_ACCESS_KEY,region:env.COD_FILEBASE_REGION||"auto"},
-    {id:"coritan",endpoint:env.COD_CORITAN_ENDPOINT,bucket:env.COD_CORITAN_BUCKET,accessKey:env.COD_CORITAN_ACCESS_KEY_ID,secret:env.COD_CORITAN_SECRET_ACCESS_KEY,region:env.COD_CORITAN_REGION}
-  ].filter(p=>p.endpoint&&p.bucket&&p.accessKey&&p.secret&&p.region);
+    {id:"tigris",endpoint:env.COD_TIGRIS_ENDPOINT||"https://t3.storage.dev",bucket:env.COD_TIGRIS_BUCKET,accessKey:env.COD_TIGRIS_ACCESS_KEY_ID,secret:env.COD_TIGRIS_SECRET_ACCESS_KEY,region:env.COD_TIGRIS_REGION||"auto",required:["COD_TIGRIS_BUCKET","COD_TIGRIS_ACCESS_KEY_ID","COD_TIGRIS_SECRET_ACCESS_KEY"]},
+    {id:"filebase",endpoint:env.COD_FILEBASE_ENDPOINT||"https://s3.filebase.io",bucket:env.COD_FILEBASE_BUCKET,accessKey:env.COD_FILEBASE_ACCESS_KEY_ID,secret:env.COD_FILEBASE_SECRET_ACCESS_KEY,region:env.COD_FILEBASE_REGION||"auto",required:["COD_FILEBASE_BUCKET","COD_FILEBASE_ACCESS_KEY_ID","COD_FILEBASE_SECRET_ACCESS_KEY"]},
+    {id:"coritan",endpoint:env.COD_CORITAN_ENDPOINT,bucket:env.COD_CORITAN_BUCKET,accessKey:env.COD_CORITAN_ACCESS_KEY_ID,secret:env.COD_CORITAN_SECRET_ACCESS_KEY,region:env.COD_CORITAN_REGION,required:["COD_CORITAN_ENDPOINT","COD_CORITAN_BUCKET","COD_CORITAN_ACCESS_KEY_ID","COD_CORITAN_SECRET_ACCESS_KEY","COD_CORITAN_REGION"]}
+  ];
+}
+function providerConfigs(env) {
+  return providerDefinitions(env).filter(p=>p.endpoint&&p.bucket&&p.accessKey&&p.secret&&p.region);
 }
 
 async function bucketUsage(provider) {
@@ -79,9 +82,14 @@ async function bucketUsage(provider) {
 export async function listProviders(env, settings) {
   const configured = providerConfigs(env);
   const output = [];
-  for (const id of ["tigris","filebase","coritan"]) {
+  for (const definition of providerDefinitions(env)) {
+    const id=definition.id;
     const p = configured.find(x=>x.id===id);
-    if (!p) { output.push({provider:id,configured:false,usage_known:false}); continue; }
+    if (!p) {
+      const missing=definition.required.filter(name=>!env[name]);
+      output.push({provider:id,configured:false,usage_known:false,missing_env:missing});
+      continue;
+    }
     try {
       const used = await bucketUsage(p);
       const limit = Number(settings[id+"_limit_bytes"]);
