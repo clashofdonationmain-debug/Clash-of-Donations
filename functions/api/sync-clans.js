@@ -207,9 +207,13 @@ export async function onRequest({ request, env }) {
         }
         const previousMembers = await currentRes.json();
         const previousByTag = new Map(previousMembers.map(m=>[cleanTag(m.player_tag),m]));
-        // Read a bounded recent window and keep only the latest saved snapshot per player.
-        // A heartbeat every 10 minutes preserves the existing +/-15 minute hourly/daily baseline tolerance.
-        const recentSnapshotRes=await fetch(base+"/player_snapshots?select=player_tag,donations,donations_received,exp_level,town_hall_level,captured_at&clan_tag=eq."+encodeURIComponent(tag)+"&order=captured_at.desc&limit=1000",{headers:dbHeaders});
+        // Only the latest heartbeat window is needed to decide whether a new
+        // sample is due. Reading seven days of history on every one-minute sync
+        // multiplied Supabase egress without improving the baseline calculation.
+        // A 12-minute lookback covers the 10-minute heartbeat plus scheduling jitter;
+        // older/missing players are correctly treated as due for a fresh sample.
+        const snapshotLookback = new Date(Date.now() - 12 * 60 * 1000).toISOString();
+        const recentSnapshotRes=await fetch(base+"/player_snapshots?select=player_tag,donations,donations_received,exp_level,town_hall_level,captured_at&clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=gte."+encodeURIComponent(snapshotLookback)+"&order=captured_at.desc&limit=1000",{headers:dbHeaders});
         if(!recentSnapshotRes.ok){await recordResult({tag,ok:false,error:"Could not check recent player snapshots; snapshot storage was not changed."});return;}
         const latestSnapshotByTag=new Map();
         for(const snapshot of await recentSnapshotRes.json()){
