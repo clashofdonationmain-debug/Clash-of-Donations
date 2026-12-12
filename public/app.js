@@ -278,5 +278,6 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
  }
  refresh();
  setInterval(tick,1000);
- setInterval(refresh,60000);
+ // The countdown ticks locally; refresh the underlying season settings only every five minutes.
+ setInterval(refresh,300000);
 })();
