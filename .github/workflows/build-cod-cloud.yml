@@ -1,5 +1,8 @@
 name: Build COD Cloud Android APK
 
+permissions:
+  contents: read
+
 on:
   workflow_dispatch:
   push:
@@ -25,7 +28,7 @@ jobs:
           gradle-version: "8.9"
       - name: Build debug APK
         working-directory: cod-cloud-android
-        run: gradle assembleDebug
+        run: gradle --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: COD-Cloud-debug-APK
