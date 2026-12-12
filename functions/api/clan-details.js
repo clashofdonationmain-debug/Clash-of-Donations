@@ -33,7 +33,7 @@ export async function onRequest({request,env}){
   // transferred to this function in bulk.
   const snapshotRes=await fetch(base+"/rpc/cod_clan_detail_snapshots",{
    method:"POST",
-   headers:{...h,"Content-Type":"application/json"},
+   headers:{...headers,"Content-Type":"application/json"},
    body:JSON.stringify({
     p_clan_tag:tag,
     p_now:now.toISOString(),
