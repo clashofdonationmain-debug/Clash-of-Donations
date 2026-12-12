@@ -18,7 +18,10 @@ function setAdminPage(target){
  }
  if(target==="clanPage")load();
 }
-document.querySelectorAll("[data-page]").forEach(btn=>btn.addEventListener("click",()=>setAdminPage(btn.dataset.page)));
+document.querySelectorAll("[data-page]").forEach(btn=>{
+ btn.addEventListener("click",()=>setAdminPage(btn.dataset.page));
+ btn.addEventListener("touchend",()=>setAdminPage(btn.dataset.page),{passive:true});
+});
 
 $("directAddForm").addEventListener("submit",async e=>{e.preventDefault();const out=$("directAddMessage");out.textContent="Checking official Clash of Clans API…";const button=e.target.querySelector("button[type=submit]");button.disabled=true;try{const d=await api({action:"add-clan",tag:$("directClanTag").value,category:$("directClanCategory").value});out.textContent=d.message||"Clan added."; $("directClanTag").value="";await load();}catch(err){out.textContent=err.message;}finally{button.disabled=false;}});
 async function saveSeasonEnd(iso,out,button){button.disabled=true;out.textContent="Saving corrected tournament reset time…";try{const d=await api({action:"season-time",season_end_at:iso});out.textContent=d.message||"Season timer saved.";await load();}catch(err){out.textContent=err.message||"Could not save season timer.";}finally{button.disabled=false;}}
