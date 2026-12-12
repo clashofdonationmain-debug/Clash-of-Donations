@@ -1,4 +1,6 @@
 // Cloudflare Pages Function: read approved COD clans and their latest stored snapshot.
+// Reuse the departed-player aggregate input briefly; live clan snapshots remain uncached.
+let departedCache = { expiresAt: 0, tagsKey: "", rows: [] };
 // Supabase service-role credentials remain server-side in Cloudflare Pages secrets.
 export async function onRequest({ request, env }) {
   const headers = { "Cache-Control": "no-store, no-cache, must-revalidate", "Content-Type": "application/json" };
@@ -25,15 +27,23 @@ export async function onRequest({ request, env }) {
     const approvedTags = rows.filter(row => row.approved === true).map(row => row.tag);
     let departedRows = [];
     if (approvedTags.length) {
-      const inTags = "(" + approvedTags.map(tag => '"' + String(tag).replace(/"/g, '') + '"').join(",") + ")";
-      const departedUrl = base + "/cod_departed_members?select=clan_tag,player_tag,player_name,exp_level,donations_at_leave,received_at_leave,left_at&clan_tag=in." + encodeURIComponent(inTags) + "&order=left_at.desc&limit=10000";
-      const departedRes = await fetch(departedUrl, { headers: {
-        "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
-        "Authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
-        "Accept": "application/json"
-      }});
-      if (!departedRes.ok) return Response.json({ clans: [], configured: true, error: "Could not load departed player records." }, { status: 502, headers });
-      departedRows = await departedRes.json();
+      const tagsKey = approvedTags.slice().sort().join(",");
+      if (departedCache.expiresAt > Date.now() && departedCache.tagsKey === tagsKey) {
+        departedRows = departedCache.rows;
+      } else {
+        const inTags = "(" + approvedTags.map(tag => '"' + String(tag).replace(/"/g, '') + '"').join(",") + ")";
+        // Only the two fields needed for the clan-level total; skip zero/negative rows.
+        const departedUrl = base + "/cod_departed_members?select=clan_tag,donations_at_leave&clan_tag=in." + encodeURIComponent(inTags) + "&donations_at_leave=gt.0&order=left_at.desc&limit=10000";
+        const departedRes = await fetch(departedUrl, { headers: {
+          "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
+          "Authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
+          "Accept": "application/json"
+        }});
+        if (!departedRes.ok) return Response.json({ clans: [], configured: true, error: "Could not load departed player records." }, { status: 502, headers });
+        departedRows = await departedRes.json();
+        departedCache = { rows: departedRows, tagsKey, expiresAt: Date.now() + 60000 };
+      }
+    }
     }
     const minusByClan = new Map();
     for (const player of departedRows) {
