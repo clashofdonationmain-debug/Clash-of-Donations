@@ -283,7 +283,7 @@ export async function onRequest({ request, env }) {
           ]);
           retentionCleanupOk=[playerCleanup,clanCleanup].every(response=>response.ok);
         }
-        await recordResult({tag,ok:playerSnapshotSaved,donated,received,member_count:members.length,player_snapshots_saved:Number(ingest.player_snapshots_due)||0,current_members_saved:Number(ingest.current_rows_written)||0,departed_members_saved:Number(ingest.departed_to_archive)||0,retention_cleanup_ok:retentionCleanupOk,previous_checked_at:ingest.previous_checked_at||null});
+        await recordResult({tag,ok:true,donated,received,member_count:members.length,player_snapshots_saved:Number(ingest.player_snapshots_due)||0,current_members_saved:Number(ingest.current_rows_written)||0,departed_members_saved:Number(ingest.departed_to_archive)||0,retention_cleanup_ok:retentionCleanupOk,previous_checked_at:ingest.previous_checked_at||null});
       } catch (error) {
         await recordResult({tag,ok:false,error:String(error?.message||"Fetch failed").slice(0,180),detail:String(error?.stack||"").slice(0,1200)});
       }
