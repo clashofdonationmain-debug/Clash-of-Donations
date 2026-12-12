@@ -40,37 +40,49 @@ export async function onRequest({ request, env }) {
   const dbKey = env.SUPABASE_SERVICE_ROLE_KEY;
   const dbHeaders = { apikey:dbKey, Authorization:"Bearer "+dbKey, Accept:"application/json", "Content-Type":"application/json" };
   try {
-    const listRes = await fetch(base + "/clans?select=tag,tracking_started_at&approved=eq.true&removed_at=is.null&tracking_started_at=not.is.null&order=tag.asc", { headers:dbHeaders });
-    if (!listRes.ok) return json({ok:false,error:"Could not load approved clans from Supabase."},502);
-    const approved = await listRes.json();
-    // Clash of Clans Tournament reset: every month on the 28th at 10:30 Asia/Kolkata.
-    // 10:30 IST is 05:00 UTC. Admin may still override the exact end timestamp.
-    const nextTournamentReset=(afterMs)=>{
-      const d=new Date(afterMs);
-      let y=d.getUTCFullYear(),m=d.getUTCMonth();
-      let candidate=Date.UTC(y,m,28,5,0,0);
-      if(candidate<=afterMs)candidate=Date.UTC(y,m+1,28,5,0,0);
-      return new Date(candidate).toISOString();
-    };
-    const seasonSettingsUrl=base+"/cod_site_settings?id=eq.1&select=season_start_at,season_end_at,season_key";
-    const seasonSettingsRes=await fetch(seasonSettingsUrl,{headers:dbHeaders});
-    if(!seasonSettingsRes.ok)return json({ok:false,error:"Could not load COD season settings."},502);
-    const seasonSettingsRows=await seasonSettingsRes.json();
-    let seasonSettings=seasonSettingsRows[0]||{};
-    const now=Date.now();
-    if(!seasonSettings.season_end_at){
-      const automaticEnd=nextTournamentReset(now);
-      const init=await fetch(base+"/cod_site_settings?id=eq.1&season_end_at=is.null",{method:"PATCH",headers:{...dbHeaders,Prefer:"return=minimal"},body:JSON.stringify({season_end_at:automaticEnd,updated_at:new Date().toISOString()})});
-      if(!init.ok)return json({ok:false,error:"Could not initialize automatic monthly tournament reset."},502);
-      seasonSettings={...seasonSettings,season_end_at:automaticEnd};
+    const requestUrl = new URL(request.url);
+    let approved = [];
+    let seasonSettings = {};
+    const internalBatch = request.headers.get("X-COD-Internal-Batch") === "1";
+    if (internalBatch) {
+      const context = await request.json();
+      if (!Array.isArray(context.approved) || !context.seasonSettings || typeof context.seasonSettings !== "object") {
+        return json({ok:false,error:"Invalid internal batch context."},400);
+      }
+      approved = context.approved;
+      seasonSettings = context.seasonSettings;
+    } else {
+      const listRes = await fetch(base + "/clans?select=tag,tracking_started_at&approved=eq.true&removed_at=is.null&tracking_started_at=not.is.null&order=tag.asc", { headers:dbHeaders });
+      if (!listRes.ok) return json({ok:false,error:"Could not load approved clans from Supabase."},502);
+      approved = await listRes.json();
+      // Clash of Clans Tournament reset: every month on the 28th at 10:30 Asia/Kolkata.
+      // 10:30 IST is 05:00 UTC. Admin may still override the exact end timestamp.
+      const nextTournamentReset=(afterMs)=>{
+        const d=new Date(afterMs);
+        let y=d.getUTCFullYear(),m=d.getUTCMonth();
+        let candidate=Date.UTC(y,m,28,5,0,0);
+        if(candidate<=afterMs)candidate=Date.UTC(y,m+1,28,5,0,0);
+        return new Date(candidate).toISOString();
+      };
+      const seasonSettingsUrl=base+"/cod_site_settings?id=eq.1&select=season_start_at,season_end_at,season_key";
+      const seasonSettingsRes=await fetch(seasonSettingsUrl,{headers:dbHeaders});
+      if(!seasonSettingsRes.ok)return json({ok:false,error:"Could not load COD season settings."},502);
+      const seasonSettingsRows=await seasonSettingsRes.json();
+      seasonSettings=seasonSettingsRows[0]||{};
+      if(!seasonSettings.season_end_at){
+        const automaticEnd=nextTournamentReset(Date.now());
+        const init=await fetch(base+"/cod_site_settings?id=eq.1&season_end_at=is.null",{method:"PATCH",headers:{...dbHeaders,Prefer:"return=minimal"},body:JSON.stringify({season_end_at:automaticEnd,updated_at:new Date().toISOString()})});
+        if(!init.ok)return json({ok:false,error:"Could not initialize automatic monthly tournament reset."},502);
+        seasonSettings={...seasonSettings,season_end_at:automaticEnd};
+      }
     }
+    const now=Date.now();
     const configuredSeasonEndMs=new Date(seasonSettings.season_end_at||"").getTime();
     const seasonEnded=Number.isFinite(configuredSeasonEndMs)&&configuredSeasonEndMs<=now;
     const currentSeasonKey=seasonSettings.season_key||"COD";
     // Backward-compatible orchestrator: the already-deployed Cron Worker calls
     // this endpoint without a batch parameter. Fan out into small independent
     // Pages Function invocations so each stays below the Free subrequest cap.
-    const requestUrl = new URL(request.url);
     const batchSize = 2;
     const batchParam = requestUrl.searchParams.get("batch");
     if (batchParam === null) {
@@ -83,8 +95,11 @@ export async function onRequest({ request, env }) {
           method:"POST",
           headers:{
             Authorization:supplied,
+            "X-COD-Internal-Batch":"1",
+            "Content-Type":"application/json",
             Accept:"application/json"
-          }
+          },
+          body:JSON.stringify({approved,seasonSettings})
         });
         const body = await child.text();
         let payload = null;
