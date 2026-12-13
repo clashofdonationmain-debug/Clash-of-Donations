@@ -116,7 +116,7 @@ export async function onRequest({ request, env }) {
         const found = await rest(env, "cod_cloud_plans?id=eq." + planId + "&is_active=eq.true&select=id,max_ids,price_inr,duration_days");
         if (!found.length) return json({ ok: false, error: "Selected plan is not active." }, 400);
         maxIds = Number.isSafeInteger(maxIds) && maxIds > 0 ? maxIds : found[0].max_ids;
-        amount = Number.isSafeInteger(amount) && amount >= 0 ? amount : found[0].price_inr;
+        amount = body.amount_inr !== undefined && body.amount_inr !== null && body.amount_inr !== "" && Number.isSafeInteger(amount) && amount >= 0 ? amount : found[0].price_inr;
         if (found[0].duration_days) {
           expiry = new Date(start.getTime() + found[0].duration_days * 86400000);
         } else {
