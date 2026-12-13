@@ -1,3 +1,6 @@
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+
 -- COD Cloud paid access: private per-user ID quota, fixed/custom duration, manual payment approval.
 -- This migration is intentionally added to the open foundation PR only; it is not applied to production.
 
@@ -62,6 +65,15 @@ alter table public.cod_cloud_subscriptions
 
 create index if not exists cod_cloud_payments_user_created_idx
   on public.cod_cloud_payments (user_id, created_at desc);
+
+-- Existing Auth accounts also receive a profile and an empty usage counter.
+insert into public.cod_cloud_profiles (user_id, email)
+select id, coalesce(email, '') from auth.users
+on conflict (user_id) do update set email = excluded.email;
+
+insert into public.cod_cloud_usage (user_id, stored_id_count)
+select id, 0 from auth.users
+on conflict (user_id) do nothing;
 
 -- User ID contents are not stored in these administrative tables.
 -- Only the count is available to the admin panel. Actual user-owned records
