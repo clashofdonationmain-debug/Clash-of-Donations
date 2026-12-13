@@ -28,7 +28,7 @@ export async function onRequest({request,env}){
    return (Number(bv)||0)-(Number(av)||0);
   });
   const byTotal=field=>[...rows].sort((a,b)=>(Number(b[field])||0)-(Number(a[field])||0));
-  return Response.json({
+  const payload={
    ok:true,
    player_count:Number(result.player_count)||rows.length,
    top_donations:byTotal("donations").slice(0,200),
@@ -38,7 +38,12 @@ export async function onRequest({request,env}){
    highest_levels:[...rows].sort((a,b)=>(Number(b.exp_level)||0)-(Number(a.exp_level)||0)||(Number(b.donations)||0)-(Number(a.donations)||0)).slice(0,200),
    updated_at:result.updated_at||null,
    periods:{daily_reset:result.daily_reset||"10:30 AM",timezone:result.timezone||"Asia/Kolkata"}
-  },{headers});
+  };
+  const output=Response.json(payload,{headers});
+  // Cache the successful aggregate at the Cloudflare edge. The lookup above
+  // was already present, but without this write every request reran the RPC.
+  try{await caches.default.put(cacheKey,output.clone());}catch{}
+  return output;
  }catch(error){
   return Response.json({ok:false,error:error?.message||"Player service could not reach Supabase."},{status:502,headers});
  }
