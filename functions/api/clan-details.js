@@ -24,12 +24,16 @@ export async function onRequest({request,env}){
   if(!activeRes.ok)return json({ok:false,error:"Could not load saved clan roster"},502);
   const activeMembers=await activeRes.json();
   const activePlayerTags=new Set(activeMembers.map(m=>clean(m.player_tag)));
-  const departedRes=await get("/cod_departed_members?select=player_tag,donations_at_leave,received_at_leave&clan_tag=eq."+encodeURIComponent(tag)+"&limit=10000");
-  if(!departedRes.ok)return json({ok:false,error:"Could not load departed player records"},502);
+  // Fetch only a compact aggregate row instead of transferring every departed-player record.
+  const departedRes=await fetch(base+"/rpc/cod_departed_totals",{
+   method:"POST",headers:{...headers,"Content-Type":"application/json"},
+   body:JSON.stringify({p_clan_tags:[tag]})
+  });
+  if(!departedRes.ok)return json({ok:false,error:"Could not load departed donation totals"},502);
   const departedRows=await departedRes.json();
-  // One latest leave event per player: rejoining restores active status without erasing the previous minus record.
-  const minusDonated=departedRows.reduce((sum,r)=>sum+Math.max(0,Number(r.donations_at_leave)||0),0);
-  const minusReceived=departedRows.reduce((sum,r)=>sum+Math.max(0,Number(r.received_at_leave)||0),0);
+  const departed=departedRows[0]||{};
+  const minusDonated=Number(departed.donated)||0;
+  const minusReceived=Number(departed.received)||0;
   // Fetch only the five per-player boundary snapshots needed for donation deltas.
   // The SQL RPC uses DISTINCT ON in Postgres so old daily/hourly rows are never
   // transferred to this function in bulk.
