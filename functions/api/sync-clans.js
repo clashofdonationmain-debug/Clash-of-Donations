@@ -222,10 +222,15 @@ export async function onRequest({ request, env }) {
           await recordResult({tag,ok:false,error:"Database-side sync ingestion returned an unexpected result.",detail:JSON.stringify(ingest||{}).slice(0,1000)});
           return;
         }
-        // Capture Season History only once, five minutes before the configured
-        // season boundary. The live roster/API sync above continues every minute.
+        // Capture Season History once during the five-minute window immediately
+        // before season end. Live roster/API sync continues on its normal schedule.
+        // A successful freeze is marked per clan, so later cron runs do not recapture it.
+        // Never create a late/post-boundary snapshot and label it as the season final.
         const seasonEndMs=new Date(seasonSettings.season_end_at).getTime();
-        const freezeWindowOpen=Number.isFinite(seasonEndMs)&&Date.now()>=seasonEndMs-5*60*1000;
+        const freezeNow=Date.now();
+        const freezeWindowOpen=Number.isFinite(seasonEndMs)
+          && freezeNow>=seasonEndMs-5*60*1000
+          && freezeNow<seasonEndMs;
         if(freezeWindowOpen){
           const freezeCheck=await fetch(base+"/cod_season_freeze_status?select=season_key,clan_tag&season_key=eq."+encodeURIComponent(currentSeasonKey)+"&clan_tag=eq."+encodeURIComponent(tag)+"&limit=1",{headers:dbHeaders});
           if(!freezeCheck.ok){
@@ -291,10 +296,9 @@ export async function onRequest({ request, env }) {
     // Launch all clans in parallel; apiRequest globally spaces outbound starts.
     // This prevents a slow/maintenance response for one clan from starving later clans.
     await Promise.all(selected.map(clan => processClan(clan)));
-    // Finalize only after every approved clan has frozen successfully.
-    // The database RPC validates completeness and performs archive replacement
-    // plus season settings update in one transaction. Failed clans can retry
-    // on later cron runs; there is intentionally no short post-boundary cutoff.
+    // Finalize only after the season has ended and every approved clan has
+    // a successful pre-boundary freeze. Missing/failed freezes block rollover
+    // rather than silently recording a late snapshot as the final season data.
     const isLastBatch=(batchIndex+1)*batchSize>=approved.length;
     if(isLastBatch&&seasonEnded){
       const frozenRes=await fetch(base+"/cod_season_freeze_status?select=clan_tag&season_key=eq."+encodeURIComponent(currentSeasonKey)+"&ok=eq.true&limit=100",{headers:dbHeaders});
