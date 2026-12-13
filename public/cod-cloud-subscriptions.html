@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>COD Cloud · Subscriptions</title>
+<style>
+:root{color-scheme:dark;--bg:#070b12;--panel:#111a27;--line:#26384d;--blue:#28b8ff;--muted:#9eb2c8;--white:#eff7ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px system-ui,Segoe UI,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px max(18px,calc((100vw - 1100px)/2));border-bottom:1px solid var(--line);background:#0b1420}
+header strong{color:var(--blue);letter-spacing:.08em}.wrap{max-width:1100px;margin:24px auto;padding:0 16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+h1{font-size:24px;margin:0 0 6px}h2{font-size:18px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}.field label{font-size:12px;color:var(--muted)}
+input,select,textarea{width:100%;background:#08121e;color:var(--white);border:1px solid var(--line);border-radius:8px;padding:11px;font:inherit;min-height:42px}
+button,.link{border:0;border-radius:8px;background:var(--blue);color:#00111d;padding:11px 15px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+button.secondary{background:#1a2a3d;color:var(--white);border:1px solid var(--line)}button.danger{background:#552b37;color:#ffe3e8}
+button:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:700px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:600}
+.status{color:#76e0a1}.error{color:#ff9da9}.notice{min-height:20px;margin:8px 0;color:var(--blue)}
+.inline-check{display:flex;align-items:center;gap:9px;margin:10px 0;color:var(--muted);font-size:13px}.inline-check input{width:18px;min-height:18px}
+@media(max-width:600px){.wrap{margin:14px auto}.card{padding:14px}header{padding:14px 16px}}
+</style></head><body>
+<header><strong>COD CLOUD · ADMIN</strong><a class="link" href="/cod-control-7x9-private-4m2q.html">Back to Admin</a></header>
+<main class="wrap">
+<section class="card"><h1>Subscription Management</h1><p class="muted">Create fixed-duration plans, or assign a custom expiry. Payments are activated only after you manually verify receipt. Admin can see the number of stored IDs, never the IDs themselves.</p><p id="message" class="notice" aria-live="polite"></p></section>
+<section class="card"><h2>Create a plan</h2><form id="planForm"><div class="grid">
+<div class="field"><label>Plan name</label><input id="planName" required minlength="2" maxlength="60" placeholder="e.g. Starter 30"></div>
+<div class="field"><label>Price (INR)</label><input id="planPrice" type="number" min="0" step="1" required></div>
+<div class="field"><label>Maximum IDs</label><input id="planLimit" type="number" min="1" max="100000" required></div>
+<div class="field"><label>Duration</label><select id="planDuration"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="">Custom expiry (set per user)</option></select></div>
+</div><button type="submit">Create Plan</button></form></section>
+<section class="card"><h2>Manually activate a user</h2><form id="grantForm"><div class="grid">
+<div class="field"><label>App user</label><select id="targetUser" required><option value="">Loading users…</option></select></div>
+<div class="field"><label>Plan</label><select id="targetPlan"><option value="">Custom access</option></select></div>
+<div class="field"><label>Custom maximum IDs (optional override)</label><input id="customLimit" type="number" min="1" max="100000" placeholder="Uses plan limit if blank"></div>
+<div class="field"><label>Payment received (INR)</label><input id="paidAmount" type="number" min="0" step="1" required></div>
+<div class="field"><label>Start date/time</label><input id="startAt" type="datetime-local"></div>
+<div class="field"><label>Custom expiry date/time (required for custom-duration plan)</label><input id="expiresAt" type="datetime-local"></div>
+<div class="field"><label>Payment reference (optional)</label><input id="paymentReference" maxlength="160" placeholder="Transaction reference / receipt note"></div>
+<div class="field"><label>Admin note (optional)</label><input id="adminNote" maxlength="500" placeholder="Internal note"></div>
+</div><label class="inline-check"><input id="paymentVerified" type="checkbox" required> I manually checked and confirmed that the payment was received.</label><button type="submit">Verify Payment & Activate</button></form></section>
+<section class="card"><h2>App users · ID counts only</h2><p class="muted">No game IDs, passwords, or private ID contents are displayed here.</p><div class="table-wrap"><table><thead><tr><th>User email</th><th>Stored IDs</th><th>Limit</th><th>Plan</th><th>Expiry</th><th>Status</th></tr></thead><tbody id="users"><tr><td colspan="6">Loading…</td></tr></tbody></table></div></section>
+<section class="card"><h2>Available plans</h2><div class="table-wrap"><table><thead><tr><th>Name</th><th>Price</th><th>ID limit</th><th>Duration</th><th>Status</th><th></th></tr></thead><tbody id="plans"><tr><td colspan="6">Loading…</td></tr></tbody></table></div></section>
+<section class="card"><h2>Recent manual payments</h2><div class="table-wrap"><table><thead><tr><th>Date</th><th>User</th><th>Amount</th><th>Method</th><th>Status</th><th>Reference</th><th>Reviewed by</th></tr></thead><tbody id="payments"><tr><td colspan="7">Loading…</td></tr></tbody></table></div></section>
+</main><script src="/cod-cloud-subscriptions.js"></script></body></html>
