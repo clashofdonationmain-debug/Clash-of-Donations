@@ -73,15 +73,17 @@ document.getElementById('clanRows').addEventListener('click',e=>{const row=e.tar
 const profileCache=new Map();
 const profileNum=v=>v===null||v===undefined||v===''?'—':Number.isFinite(Number(v))?Number(v).toLocaleString('en-US'):'—';
 const safeIcon=v=>typeof v==='string'&&v.startsWith('https://')?v:'';
-function profileItem(item){const icon=safeIcon(item.iconUrls?.medium||item.iconUrls?.small);return '<div class="profile-item">'+(icon?'<img src="'+esc(icon)+'" alt="" loading="lazy">':'')+'<span class="profile-item-copy"><b>'+esc(item.name||'Unknown')+'</b><small>Level '+profileNum(item.level)+' / '+profileNum(item.maxLevel)+'</small></span></div>';}
+function profileItem(item){const icon=safeIcon(item.iconUrls?.medium||item.iconUrls?.small);return '<div class="profile-item">'+(icon?'<img src="'+esc(icon)+'" alt="'+esc(item.name||'Game item')+'" loading="lazy">':'')+'<span class="profile-item-copy"><b>'+esc(item.name||'Unknown')+'</b><small>Level '+profileNum(item.level)+'</small></span></div>';}
 function profileGroup(title,items){if(!Array.isArray(items)||!items.length)return '';return '<section class="profile-group"><h3>'+esc(title)+' · '+items.length+'</h3><div class="profile-items">'+items.map(profileItem).join('')+'</div></section>';}
 let activeProfileData=null;
 const profileSections=[
- {id:'heroes',title:'Heroes',icon:'🛡️',items:p=>p.heroes||[],note:'Hero levels and official game icons.'},
- {id:'troops',title:'Troops',icon:'⚔️',items:p=>(p.troops||[]).filter(x=>x.village!=='builderBase'),note:'Home Village troop levels and icons.'},
- {id:'builder',title:'Builder Base Troops',icon:'🏗️',items:p=>(p.troops||[]).filter(x=>x.village==='builderBase'),note:'Builder Base troop levels and icons.'},
- {id:'spells',title:'Spells',icon:'✨',items:p=>p.spells||[],note:'Spell levels and official game icons.'},
- {id:'equipment',title:'Hero Equipment',icon:'💠',items:p=>p.heroEquipment||[],note:'Hero Equipment levels and official game icons.'},
+ {id:'heroes',title:'Heroes',icon:'🛡️',items:p=>(p.heroes||[]).filter(x=>x.village!=='builderBase'),note:'Each Hero icon with its name and current level.'},
+ {id:'builder-heroes',title:'Builder Base Heroes',icon:'🏗️',items:p=>(p.heroes||[]).filter(x=>x.village==='builderBase'),note:'Builder Base Hero icons, names and levels.'},
+ {id:'pets',title:'Pets',icon:'🐾',items:p=>p.pets||[],note:'Each Pet icon with its name and current level.'},
+ {id:'troops',title:'Troops',icon:'⚔️',items:p=>(p.troops||[]).filter(x=>x.village!=='builderBase'),note:'Each Troop icon with its name and current level.'},
+ {id:'builder',title:'Builder Base Troops',icon:'🏗️',items:p=>(p.troops||[]).filter(x=>x.village==='builderBase'),note:'Builder Base Troop icons, names and levels.'},
+ {id:'spells',title:'Spells',icon:'✨',items:p=>p.spells||[],note:'Each Spell icon with its name and current level.'},
+ {id:'equipment',title:'Hero Equipment',icon:'💠',items:p=>p.heroEquipment||[],note:'Each Equipment icon with its name and current level.'},
  {id:'achievements',title:'Achievements',icon:'🏆',items:p=>p.achievements||[],note:'Achievement progress and stars.'}
 ];
 function openProfileSection(id){
