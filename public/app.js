@@ -73,14 +73,14 @@ document.getElementById('clanRows').addEventListener('click',e=>{const row=e.tar
 const profileCache=new Map();
 const profileNum=v=>v===null||v===undefined||v===''?'—':Number.isFinite(Number(v))?Number(v).toLocaleString('en-US'):'—';
 const safeIcon=v=>typeof v==='string'&&/^https:\/\//i.test(v)?v:'';
-function profileAssetSlug(name){return String(name||'').toLowerCase().replace(/[’']/g,'').replace(/[.?"]/g,'').trim().replace(/\\s+/g,'_').replace(/[^a-z0-9_]/g,'');}
+function profileAssetSlug(name){return String(name||'').toLowerCase().replace(/[’']/g,'').replace(/[.?"\\]/g,'').trim().replace(/\s+/g,'_').replace(/[^a-z0-9_]/g,'');}
 function profileAssetUrls(item,sectionId){
  const slug=profileAssetSlug(item.name);if(!slug)return [];
  const base='https://assets.clashk.ing/';
  let paths=[];
  if(sectionId==='heroes'||sectionId==='builder-heroes')paths=[`heroes/${slug}/icon.webp`];
  else if(sectionId==='troops'||sectionId==='builder')paths=[`troops/${slug}/icon.webp`];
- else if(sectionId==='spells')paths=[`spells/${slug}/icon.webp`];
+ else if(sectionId==='spells')paths=[`spells/${slug}.webp`];
  else if(sectionId==='pets')paths=[`pets/${slug}/icon.webp`];
  else if(sectionId==='equipment')paths=[`equipment/${slug}/icon.webp`];
  const apiIcon=safeIcon(item.iconUrls?.medium)||safeIcon(item.iconUrls?.small);
@@ -94,9 +94,9 @@ let activeProfileData=null;
 const profileSections=[
  {id:'heroes',title:'Heroes',icon:'🛡️',items:p=>(p.heroes||[]).filter(x=>x.village!=='builderBase'),note:'Each Hero icon with its name and current level.'},
  {id:'builder-heroes',title:'Builder Base Heroes',icon:'🏗️',items:p=>(p.heroes||[]).filter(x=>x.village==='builderBase'),note:'Builder Base Hero icons, names and levels.'},
- {id:'pets',title:'Pets',icon:'🐾',items:p=>p.pets||[],note:'Each Pet icon with its name and current level.'},
- {id:'troops',title:'Troops',icon:'⚔️',items:p=>(p.troops||[]).filter(x=>x.village!=='builderBase'),note:'Each Troop icon with its name and current level.'},
- {id:'builder',title:'Builder Base Troops',icon:'🏗️',items:p=>(p.troops||[]).filter(x=>x.village==='builderBase'),note:'Builder Base Troop icons, names and levels.'},
+ {id:'pets',title:'Pets',icon:'🐾',items:p=>[...(p.pets||[]),...(p.troops||[]).filter(x=>["L.A.S.S.I","Electro Owl","Mighty Yak","Unicorn","Frosty","Diggy","Poison Lizard","Phoenix","Spirit Fox","Angry Jelly"].includes(x.name)&&!(p.pets||[]).some(y=>y.name===x.name))],note:'Each Pet icon with its name and current level.'},
+ {id:'troops',title:'Troops',icon:'⚔️',items:p=>(p.troops||[]).filter(x=>x.village!=='builderBase'&&!["L.A.S.S.I","Electro Owl","Mighty Yak","Unicorn","Frosty","Diggy","Poison Lizard","Phoenix","Spirit Fox","Angry Jelly"].includes(x.name)),note:'Each Troop icon with its name and current level.'},
+ {id:'builder',title:'Builder Base Troops',icon:'🏗️',items:p=>(p.troops||[]).filter(x=>x.village==='builderBase'&&!["L.A.S.S.I","Electro Owl","Mighty Yak","Unicorn","Frosty","Diggy","Poison Lizard","Phoenix","Spirit Fox","Angry Jelly"].includes(x.name)),note:'Builder Base Troop icons, names and levels.'},
  {id:'spells',title:'Spells',icon:'✨',items:p=>p.spells||[],note:'Each Spell icon with its name and current level.'},
  {id:'equipment',title:'Hero Equipment',icon:'💠',items:p=>p.heroEquipment||[],note:'Each Equipment icon with its name and current level.'},
  {id:'achievements',title:'Achievements',icon:'🏆',items:p=>p.achievements||[],note:'Achievement progress and stars.'}
