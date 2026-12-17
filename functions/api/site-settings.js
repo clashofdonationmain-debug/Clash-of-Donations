@@ -21,7 +21,8 @@ export async function onRequest({request,env}) {
 
  if(!socialLinksPending){
   socialLinksPending=(async()=>{
-   const url=env.SUPABASE_URL.replace(/\\/$/,"")+"/rest/v1/cod_site_settings?id=eq.1&select=instagram_url,telegram_url,facebook_url";
+   const base=env.SUPABASE_URL.endsWith("/")?env.SUPABASE_URL.slice(0,-1):env.SUPABASE_URL;
+   const url=base+"/rest/v1/cod_site_settings?id=eq.1&select=instagram_url,telegram_url,facebook_url";
    const upstream=await fetch(url,{headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,Accept:"application/json"}});
    if(!upstream.ok)throw new Error("Supabase site settings query failed");
    const rows=await upstream.json(),x=rows[0]||{};
