@@ -36,16 +36,8 @@ export default {
           }));
           return;
         }
-        console.log("COD live sync completed:", JSON.stringify({
-          checked: result.checked,
-          saved: result.saved,
-          total: result.total,
-          batches: result.batches,
-          failed: Array.isArray(result.results) ? result.results.filter(item => item.ok !== true).map(item => ({
-            tag:item.tag, error:item.error, http_status:item.http_status
-          })) : [],
-          completed_at: result.completed_at
-        }));
+        // Successful minute-by-minute syncs are intentionally not logged.
+        // Keep error logs above so failures remain observable without routine log noise.
       } catch (error) {
         console.error("COD live sync request failed:", String(error?.message || error));
       }
