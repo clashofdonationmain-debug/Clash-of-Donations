@@ -127,12 +127,12 @@ function renderPlayerProfile(p){
  const leagueIcon=p.league?.iconUrls?.medium||p.league?.iconUrls?.small||p.league?.iconUrls?.tiny||p.leagueTier?.iconUrls?.medium||p.leagueTier?.iconUrls?.small||p.leagueTier?.iconUrls?.tiny||'';
  avatar.title=leagueIcon?'Official '+leagueName+' league badge':'League badge unavailable';
  avatar.setAttribute('aria-label',avatar.title);
- const leagueShort=leagueName.replace(/\\s*League\\s*/i,' ').trim().replace(/\\s+/g,' ');
+ const leagueShort=leagueName.replace(/\s*League\s*/i,' ').trim().replace(/\s+/g,' ');
  const leagueMark=(leagueShort.split(' ').map(x=>x[0]).join('').slice(0,3)||'—').toUpperCase();
  const fallbackBadge='<span class="league-badge-fallback" aria-hidden="true"><small>LEAGUE</small><b>'+esc(leagueMark)+'</b></span>';
  avatar.innerHTML=leagueIcon?'<img src="'+esc(leagueIcon)+'" alt="'+esc(leagueName)+' league badge" loading="eager" referrerpolicy="no-referrer">'+fallbackBadge:fallbackBadge;
  const leagueBadgeImage=avatar.querySelector('img');
- if(leagueBadgeImage){fallbackBadge&& (fallbackBadge.hidden=true);leagueBadgeImage.addEventListener('error',()=>{avatar.innerHTML=fallbackBadge;avatar.title=leagueName+' badge';avatar.setAttribute('aria-label',avatar.title);},{once:true});}
+ if(leagueBadgeImage){leagueBadgeImage.addEventListener('error',()=>{avatar.innerHTML=fallbackBadge;avatar.title=leagueName+' badge';avatar.setAttribute('aria-label',avatar.title);},{once:true});}
  avatar.classList.toggle('has-league-image',Boolean(leagueIcon));
  document.getElementById('profileName').textContent=p.name||'Player';
  document.getElementById('profileTag').textContent=p.tag||'—';
