@@ -20,36 +20,36 @@ export async function onRequest({request,env}){
   if(!cr.ok)return json({ok:false,error:"Could not load clan profile"},502);
   const clan=(await cr.json())[0];if(!clan||!clan.approved||clan.removed_at)return json({ok:false,error:"This clan is not currently approved for tracking"},404);const p=periods(now,clan.tracking_started_at);const clanSnaps=Array.isArray(clan.clan_snapshots)?clan.clan_snapshots:[];clanSnaps.sort((a,b)=>new Date(b.captured_at)-new Date(a.captured_at));const clanLatest=clanSnaps[0]||{};
   // Last successfully synced roster remains the fallback during a short upstream sync delay.
-  const activeRes=await get("/cod_current_members?select=player_tag,donations,donations_received,player_name,exp_level,town_hall_level,last_seen_at,joined_at&clan_tag=eq."+encodeURIComponent(tag)+"&order=last_seen_at.desc&limit=100");
+  // These three reads do not depend on one another. Run them together so
+  // detail-page latency is close to the slowest query, not the sum of all queries.
+  const [activeRes,departedRes,snapshotRes]=await Promise.all([
+   get("/cod_current_members?select=player_tag,donations,donations_received,player_name,exp_level,town_hall_level,last_seen_at,joined_at&clan_tag=eq."+encodeURIComponent(tag)+"&order=last_seen_at.desc&limit=100"),
+   fetch(base+"/rpc/cod_departed_totals",{
+    method:"POST",headers:{...headers,"Content-Type":"application/json"},
+    body:JSON.stringify({p_clan_tags:[tag]})
+   }),
+   fetch(base+"/rpc/cod_clan_detail_snapshots",{
+    method:"POST",
+    headers:{...headers,"Content-Type":"application/json"},
+    body:JSON.stringify({
+     p_clan_tag:tag,
+     p_now:now.toISOString(),
+     p_hourly_start:p.hourly.toISOString(),
+     p_daily_start:p.daily.toISOString(),
+     p_tracking_start:p.trackingStart.toISOString()
+    })
+   })
+  ]);
   if(!activeRes.ok)return json({ok:false,error:"Could not load saved clan roster"},502);
-  const activeMembers=await activeRes.json();
-  const activePlayerTags=new Set(activeMembers.map(m=>clean(m.player_tag)));
-  // Fetch only a compact aggregate row instead of transferring every departed-player record.
-  const departedRes=await fetch(base+"/rpc/cod_departed_totals",{
-   method:"POST",headers:{...headers,"Content-Type":"application/json"},
-   body:JSON.stringify({p_clan_tags:[tag]})
-  });
   if(!departedRes.ok)return json({ok:false,error:"Could not load departed donation totals"},502);
-  const departedRows=await departedRes.json();
+  if(!snapshotRes.ok)return json({ok:false,error:"Could not load compact player snapshots"},502);
+  const [activeMembers,departedRows,snapshotData]=await Promise.all([
+   activeRes.json(),departedRes.json(),snapshotRes.json()
+  ]);
+  const activePlayerTags=new Set(activeMembers.map(m=>clean(m.player_tag)));
   const departed=departedRows[0]||{};
   const minusDonated=Number(departed.donated)||0;
   const minusReceived=Number(departed.received)||0;
-  // Fetch only the five per-player boundary snapshots needed for donation deltas.
-  // The SQL RPC uses DISTINCT ON in Postgres so old daily/hourly rows are never
-  // transferred to this function in bulk.
-  const snapshotRes=await fetch(base+"/rpc/cod_clan_detail_snapshots",{
-   method:"POST",
-   headers:{...headers,"Content-Type":"application/json"},
-   body:JSON.stringify({
-    p_clan_tag:tag,
-    p_now:now.toISOString(),
-    p_hourly_start:p.hourly.toISOString(),
-    p_daily_start:p.daily.toISOString(),
-    p_tracking_start:p.trackingStart.toISOString()
-   })
-  });
-  if(!snapshotRes.ok)return json({ok:false,error:"Could not load compact player snapshots"},502);
-  const snapshotData=await snapshotRes.json();
   const currentRows=Array.isArray(snapshotData?.current)?snapshotData.current:[];
   const hourRows=Array.isArray(snapshotData?.hour_before)?snapshotData.hour_before:[];
   const dayRows=Array.isArray(snapshotData?.day_before)?snapshotData.day_before:[];
