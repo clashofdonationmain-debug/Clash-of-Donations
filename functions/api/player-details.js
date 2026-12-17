@@ -13,11 +13,15 @@ export async function onRequest({request,env}){
  const base=env.SUPABASE_URL.replace(/\/+$/,"")+"/rest/v1";
  const key=env.SUPABASE_SERVICE_ROLE_KEY;
  try{
-  const memberUrl=base+"/cod_current_members?select=player_tag,clans!inner(tag)&player_tag=eq."+encodeURIComponent(tag)+"&last_seen_at=gte."+encodeURIComponent(new Date(Date.now()-15*60*1000).toISOString())+"&clans.approved=eq.true&clans.removed_at=is.null&limit=1";
-  const memberRes=await fetch(memberUrl,{headers:{apikey:key,Authorization:"Bearer "+key,Accept:"application/json"},cache:"no-store"});
+  const memberRes=await fetch(base+"/rpc/cod_is_current_site_player",{
+   method:"POST",
+   headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",Accept:"application/json"},
+   body:JSON.stringify({p_player_tag:tag,p_now:new Date().toISOString()}),
+   cache:"no-store"
+  });
   if(!memberRes.ok)return json({ok:false,error:"Could not verify whether this player is currently listed on COD."},503);
-  const members=await memberRes.json();
-  if(!Array.isArray(members)||!members.length)return json({ok:false,error:"This player is not currently listed in COD's approved clan rankings."},404);
+  const isSitePlayer=await memberRes.json();
+  if(isSitePlayer!==true)return json({ok:false,error:"This player is not currently listed in COD's approved clan rankings."},404);
   const response=await fetch("https://cocproxy.royaleapi.dev/v1/players/"+encodeURIComponent(tag),{headers:{Authorization:"Bearer "+env.COC_API_TOKEN,Accept:"application/json"},signal:AbortSignal.timeout(10000)});
   if(response.status===404)return json({ok:false,error:"Player Tag was not found. Check the tag and try again."},404);
   if(response.status===403)return json({ok:false,error:"The official player API denied this request. Please contact the COD administrator."},502);
