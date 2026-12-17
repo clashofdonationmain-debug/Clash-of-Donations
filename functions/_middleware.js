@@ -27,7 +27,7 @@ export async function onRequest({request,env,next}) {
     /^\.env(?:\.[^/]+)?$/i.test(part) ||
     [".git", ".svn", "wp-admin", "wp-includes"].includes(part.toLowerCase())
   ) || /(?:wp-login|php-info|phpinfo|info|server-status)\.php$/i.test(path);
-  if (blockedProbe.test(path) || path === "/api/config") {
+  if (blockedProbe || path === "/api/config") {
     return new Response("Not found", { status:404, headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"} });
   }
 
