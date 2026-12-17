@@ -75,7 +75,33 @@ const profileNum=v=>v===null||v===undefined||v===''?'—':Number.isFinite(Number
 const safeIcon=v=>typeof v==='string'&&v.startsWith('https://')?v:'';
 function profileItem(item){const icon=safeIcon(item.iconUrls?.medium||item.iconUrls?.small);return '<div class="profile-item">'+(icon?'<img src="'+esc(icon)+'" alt="" loading="lazy">':'')+'<span class="profile-item-copy"><b>'+esc(item.name||'Unknown')+'</b><small>Level '+profileNum(item.level)+' / '+profileNum(item.maxLevel)+'</small></span></div>';}
 function profileGroup(title,items){if(!Array.isArray(items)||!items.length)return '';return '<section class="profile-group"><h3>'+esc(title)+' · '+items.length+'</h3><div class="profile-items">'+items.map(profileItem).join('')+'</div></section>';}
+let activeProfileData=null;
+const profileSections=[
+ {id:'heroes',title:'Heroes',icon:'🛡️',items:p=>p.heroes||[],note:'Hero levels and official game icons.'},
+ {id:'troops',title:'Troops',icon:'⚔️',items:p=>(p.troops||[]).filter(x=>x.village!=='builderBase'),note:'Home Village troop levels and icons.'},
+ {id:'builder',title:'Builder Base Troops',icon:'🏗️',items:p=>(p.troops||[]).filter(x=>x.village==='builderBase'),note:'Builder Base troop levels and icons.'},
+ {id:'spells',title:'Spells',icon:'✨',items:p=>p.spells||[],note:'Spell levels and official game icons.'},
+ {id:'equipment',title:'Hero Equipment',icon:'💠',items:p=>p.heroEquipment||[],note:'Hero Equipment levels and official game icons.'},
+ {id:'achievements',title:'Achievements',icon:'🏆',items:p=>p.achievements||[],note:'Achievement progress and stars.'}
+];
+function openProfileSection(id){
+ if(!activeProfileData)return;
+ const section=profileSections.find(x=>x.id===id);if(!section)return;
+ const items=section.items(activeProfileData);
+ document.getElementById('profileCategoryGrid').hidden=true;
+ document.getElementById('profileSubpage').hidden=false;
+ document.getElementById('profileSubpageTitle').textContent=section.title;
+ document.getElementById('profileSubpageNote').textContent=section.note;
+ const content=document.getElementById('profileSubpageContent');
+ if(id==='achievements'){
+  content.innerHTML=items.length?'<div class="profile-achievements">'+items.map(a=>'<div class="profile-achievement"><b>'+esc(a.name)+'</b><small>'+profileNum(a.value)+' / '+profileNum(a.target)+' · '+(a.stars??0)+' stars</small></div>').join('')+'</div>':'<div class="empty">No achievement data returned for this player.</div>';
+ }else{
+  content.innerHTML=items.length?'<section class="profile-group"><h3>'+esc(section.title)+' <span>'+items.length+'</span></h3><div class="profile-items">'+items.map(profileItem).join('')+'</div></section>':'<div class="empty">No '+esc(section.title.toLowerCase())+' data returned for this player.</div>';
+ }
+ window.scrollTo({top:0,behavior:'instant'});
+}
 function renderPlayerProfile(p){
+ activeProfileData=p;
  document.getElementById('profileName').textContent=p.name||'Player';
  document.getElementById('profileTag').textContent=p.tag||'—';
  document.getElementById('profileChips').innerHTML=['XP '+profileNum(p.expLevel),'Town Hall '+profileNum(p.townHallLevel),'Builder Hall '+profileNum(p.builderHallLevel)].map(x=>'<span class="profile-chip">'+esc(x)+'</span>').join('');
@@ -85,16 +111,15 @@ function renderPlayerProfile(p){
  document.getElementById('profileStats').innerHTML=[
  ['TROPHIES',p.trophies],['BEST TROPHIES',p.bestTrophies],['BUILDER TROPHIES',p.builderBaseTrophies],['WAR STARS',p.warStars],['ATTACK WINS',p.attackWins],['DEFENSE WINS',p.defenseWins],['DONATED',p.donations],['RECEIVED',p.donationsReceived],['CAPITAL CONTRIBUTIONS',p.clanCapitalContributions]
  ].map(([label,value])=>'<div class="profile-stat"><small>'+label+'</small><b>'+profileNum(value)+'</b></div>').join('');
- const groups=[
- ['Heroes',p.heroes,'profileHeroes'],['Troops',p.troops?.filter(x=>x.village!=='builderBase'),'profileTroops'],['Builder Base Troops',p.troops?.filter(x=>x.village==='builderBase'),'profileBuilderTroops'],['Spells',p.spells,'profileSpells'],['Hero Equipment',p.heroEquipment,'profileEquipment']
- ];
- document.getElementById('profileCollections').innerHTML=groups.map(([name,items,id])=>{if(!Array.isArray(items)||!items.length)return '';return '<section class="profile-group" id="'+id+'"><h3>'+esc(name)+' <span>'+items.length+'</span></h3><div class="profile-items">'+items.map(profileItem).join('')+'</div></section>';}).join('')||'<div class="profile-group">No troop or equipment data returned by the API.</div>';
- const achievements=Array.isArray(p.achievements)?p.achievements:[];
- document.getElementById('profileAchievements').innerHTML=achievements.length?achievements.map(a=>'<div class="profile-achievement"><b>'+esc(a.name)+'</b><small>'+profileNum(a.value)+' / '+profileNum(a.target)+' · '+(a.stars??0)+' stars</small></div>').join(''):'<div class="empty">No achievement data returned.</div>';
+ const grid=document.getElementById('profileCategoryGrid');
+ grid.innerHTML=profileSections.map(x=>'<button type="button" class="profile-category-card" data-profile-section="'+x.id+'" data-kind="'+x.id+'"><span class="profile-category-icon">'+x.icon+'</span><b>'+esc(x.title)+'</b><small>'+x.items(p).length+' items · Open page →</small></button>').join('');
+ grid.hidden=false;document.getElementById('profileSubpage').hidden=true;
  document.getElementById('profileUpdated').textContent='Official Clash of Clans API · Profile loaded '+new Date().toLocaleTimeString();
  document.getElementById('playerProfileResult').hidden=false;
  document.getElementById('profileEmptyState').hidden=true;
 }
+document.getElementById('profileCategoryGrid').addEventListener('click',e=>{const btn=e.target.closest('[data-profile-section]');if(btn)openProfileSection(btn.dataset.profileSection);});
+document.getElementById('profileSubpageBack').addEventListener('click',()=>{document.getElementById('profileSubpage').hidden=true;document.getElementById('profileCategoryGrid').hidden=false;window.scrollTo({top:0,behavior:'instant'});});
 async function loadPlayerProfile(rawTag){
  const tag=String(rawTag||'').trim().toUpperCase();
  const input=document.getElementById('profileTagSearch');
