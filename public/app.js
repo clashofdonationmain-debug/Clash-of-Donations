@@ -127,12 +127,9 @@ function renderPlayerProfile(p){
  const league=p.league?.name||p.leagueTier?.name||'Unranked';
  document.getElementById('profileLeague').textContent='League · '+league;
  document.getElementById('profileClan').textContent='Clan · '+(p.clan?.name||'No clan');
- const equipmentCatalog=profileCatalog?.categories?.equipment||[];
- const ownedEquipment=Array.isArray(p.heroEquipment)?p.heroEquipment.filter(x=>Number(x.level)>0).length:0;
- const equipmentTotal=equipmentCatalog.length||43;
  document.getElementById('profileStats').innerHTML=[
- ['TROPHIES',p.trophies,''],['BEST TROPHIES',p.bestTrophies,''],['BUILDER TROPHIES',p.builderBaseTrophies,''],['WAR STARS',p.warStars,''],['ATTACK WINS',p.attackWins,''],['DEFENSE WINS',p.defenseWins,''],['DONATED',p.donations,''],['RECEIVED',p.donationsReceived,''],['CAPITAL CONTRIBUTIONS',p.clanCapitalContributions,''],['HERO EQUIPMENT',ownedEquipment+' / '+equipmentTotal,'equipment']
- ].map(([label,value,kind])=>'<div class="profile-stat'+(kind?' profile-stat-'+kind:'')+'"><small>'+label+'</small><b>'+profileNum(value)+'</b></div>').join('');
+ ['TROPHIES',p.trophies],['BEST TROPHIES',p.bestTrophies],['BUILDER TROPHIES',p.builderBaseTrophies],['WAR STARS',p.warStars],['ATTACK WINS',p.attackWins],['DEFENSE WINS',p.defenseWins],['DONATED',p.donations],['RECEIVED',p.donationsReceived],['CAPITAL CONTRIBUTIONS',p.clanCapitalContributions]
+ ].map(([label,value])=>'<div class="profile-stat"><small>'+label+'</small><b>'+profileNum(value)+'</b></div>').join('');
  const grid=document.getElementById('profileCategoryGrid');
  grid.innerHTML=profileSections.map(x=>'<button type="button" class="profile-category-card" data-profile-section="'+x.id+'" data-kind="'+x.id+'"><span class="profile-category-icon">'+x.icon+'</span><b>'+esc(x.title)+'</b><small>Full collection · Open page →</small></button>').join('');
  grid.hidden=false;document.getElementById('profileSubpage').hidden=true;
