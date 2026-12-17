@@ -257,7 +257,7 @@ export async function onRequest({ request, env }) {
             }
             const finalClanSave=await fetch(base+"/cod_season_clan_latest?on_conflict=season_key,clan_tag",{
               method:"POST",headers:{...dbHeaders,Prefer:"resolution=merge-duplicates,return=minimal"},
-              body:JSON.stringify({clan_tag:tag,season_key:currentSeasonKey,clan_rank:null,donated,received,member_count:memberCount,captured_at:frozenAt})
+              body:JSON.stringify({clan_tag:tag,season_key:currentSeasonKey,clan_rank:null,clan_name:String(clan.name||''),leader_name:String(leader?.name||''),badge_url:clan.badgeUrls?.medium||clan.badgeUrls?.small||null,donated,received,member_count:memberCount,captured_at:frozenAt})
             });
             if(!finalClanSave.ok){
               await recordResult({tag,ok:false,error:"Final season player data saved, but final clan snapshot failed.",http_status:finalClanSave.status,detail:(await finalClanSave.text()).slice(0,800)});
