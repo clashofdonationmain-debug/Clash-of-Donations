@@ -52,9 +52,20 @@ export async function onRequest({ request, env }) {
       approved = context.approved;
       seasonSettings = context.seasonSettings;
     } else {
-      const listRes = await fetch(base + "/clans?select=tag,tracking_started_at&approved=eq.true&removed_at=is.null&tracking_started_at=not.is.null&order=tag.asc", { headers:dbHeaders });
-      if (!listRes.ok) return json({ok:false,error:"Could not load approved clans from Supabase."},502);
-      approved = await listRes.json();
+      // One database RPC returns the approved clan list and season settings together.
+      // This replaces two separate PostgREST requests on every scheduled sync.
+      const contextRes=await fetch(base+"/rpc/cod_sync_context",{
+        method:"POST",
+        headers:{...dbHeaders,Prefer:"return=representation"},
+        body:"{}"
+      });
+      if(!contextRes.ok)return json({ok:false,error:"Could not load COD sync context from Supabase."},502);
+      const context=await contextRes.json();
+      if(!context||!Array.isArray(context.approved)||!context.seasonSettings||typeof context.seasonSettings!=="object"){
+        return json({ok:false,error:"Supabase returned an invalid COD sync context."},502);
+      }
+      approved=context.approved;
+      seasonSettings=context.seasonSettings;
       // Clash of Clans Tournament reset: every month on the 28th at 10:30 Asia/Kolkata.
       // 10:30 IST is 05:00 UTC. Admin may still override the exact end timestamp.
       const nextTournamentReset=(afterMs)=>{
@@ -63,12 +74,7 @@ export async function onRequest({ request, env }) {
         let candidate=Date.UTC(y,m,28,5,0,0);
         if(candidate<=afterMs)candidate=Date.UTC(y,m+1,28,5,0,0);
         return new Date(candidate).toISOString();
-      };
-      const seasonSettingsUrl=base+"/cod_site_settings?id=eq.1&select=season_start_at,season_end_at,season_key";
-      const seasonSettingsRes=await fetch(seasonSettingsUrl,{headers:dbHeaders});
-      if(!seasonSettingsRes.ok)return json({ok:false,error:"Could not load COD season settings."},502);
-      const seasonSettingsRows=await seasonSettingsRes.json();
-      seasonSettings=seasonSettingsRows[0]||{};
+      }
       if(!seasonSettings.season_end_at){
         const automaticEnd=nextTournamentReset(Date.now());
         const init=await fetch(base+"/cod_site_settings?id=eq.1&season_end_at=is.null",{method:"PATCH",headers:{...dbHeaders,Prefer:"return=minimal"},body:JSON.stringify({season_end_at:automaticEnd,updated_at:new Date().toISOString()})});
