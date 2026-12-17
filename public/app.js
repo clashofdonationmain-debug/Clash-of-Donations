@@ -71,7 +71,7 @@ const addClanPanel=document.getElementById('addClanPanel');const clanTagInput=do
 document.getElementById('clanRows').addEventListener('click',e=>{const row=e.target.closest('tr[data-clan-tag]');if(row)openClanDetails(row.dataset.clanTag)});document.getElementById('clanRows').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('tr[data-clan-tag]')){e.preventDefault();openClanDetails(e.target.closest('tr[data-clan-tag]').dataset.clanTag)}});
 /* Player Details: tag-only lookup backed by the official Clash of Clans player profile API. */
 const profileCache=new Map();
-const profileNum=v=>Number.isFinite(Number(v))?Number(v).toLocaleString('en-US'):'—';
+const profileNum=v=>v===null||v===undefined||v===''?'—':Number.isFinite(Number(v))?Number(v).toLocaleString('en-US'):'—';
 const safeIcon=v=>typeof v==='string'&&v.startsWith('https://')?v:'';
 function profileItem(item){const icon=safeIcon(item.iconUrls?.medium||item.iconUrls?.small);return '<div class="profile-item">'+(icon?'<img src="'+esc(icon)+'" alt="" loading="lazy">':'')+'<span class="profile-item-copy"><b>'+esc(item.name||'Unknown')+'</b><small>Level '+profileNum(item.level)+' / '+profileNum(item.maxLevel)+'</small></span></div>';}
 function profileGroup(title,items){if(!Array.isArray(items)||!items.length)return '';return '<section class="profile-group"><h3>'+esc(title)+' · '+items.length+'</h3><div class="profile-items">'+items.map(profileItem).join('')+'</div></section>';}
