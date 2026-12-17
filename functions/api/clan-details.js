@@ -72,11 +72,18 @@ export async function onRequest({request,env}){
   const hourBase=byPlayer(afterTracking(hourRows)),dayBase=byPlayer(afterTracking(dayRows));
   const joinedAtByPlayer=new Map(activeMembers.map(member=>[clean(member.player_tag),new Date(member.joined_at||p.trackingStart)]));
   const dailyBaseline=p.dailyFirst?p.trackingStart:p.daily;
+  // RPC row order is not guaranteed. Select the earliest snapshot after each
+  // player's period start, otherwise a descending result can choose a much
+  // later row and incorrectly mark the baseline unavailable (>15 min).
   const firstAfterStart=(rows,startForPlayer)=>{
    const result=new Map();
    for(const row of rows){
     const tag=clean(row.player_tag),start=startForPlayer.get(tag);
-    if(tag&&!result.has(tag)&&start&&new Date(row.captured_at)>=start)result.set(tag,row);
+    if(!tag||!start)continue;
+    const captured=new Date(row.captured_at);
+    if(!Number.isFinite(captured.getTime())||captured<start)continue;
+    const previous=result.get(tag);
+    if(!previous||captured<new Date(previous.captured_at))result.set(tag,row);
    }
    return result;
   };
