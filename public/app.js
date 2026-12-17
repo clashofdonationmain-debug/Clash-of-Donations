@@ -76,15 +76,10 @@ const safeIcon=v=>typeof v==='string'&&/^https:\/\//i.test(v)?v:'';
 function profileAssetSlug(name){return String(name||'').toLowerCase().replace(/[’']/g,'').replace(/[.?"\\]/g,'').trim().replace(/\s+/g,'_').replace(/[^a-z0-9_]/g,'');}
 function profileAssetUrls(item,sectionId){
  const slug=profileAssetSlug(item.name);if(!slug)return [];
- const base='https://assets.clashk.ing/';
- let paths=[];
- if(sectionId==='heroes'||sectionId==='builder-heroes')paths=[`heroes/${slug}/icon.webp`];
- else if(sectionId==='troops'||sectionId==='builder')paths=[`troops/${slug}/icon.webp`];
- else if(sectionId==='spells')paths=[`spells/${slug}.webp`];
- else if(sectionId==='pets')paths=[`pets/${slug}/icon.webp`];
- else if(sectionId==='equipment')paths=[`equipment/${slug}/icon.webp`];
+ const type=sectionId==='builder-heroes'?'heroes':sectionId==='builder'?'troops':sectionId;
+ const local='/api/game-icon?type='+encodeURIComponent(type)+'&name='+encodeURIComponent(item.name||'');
  const apiIcon=safeIcon(item.iconUrls?.medium)||safeIcon(item.iconUrls?.small);
- return [...new Set([...paths.map(p=>base+p),apiIcon].filter(Boolean))];
+ return [local,apiIcon].filter(Boolean);
 }
 let activeProfileSectionId='';
 function profileItem(item){const urls=profileAssetUrls(item,activeProfileSectionId);const level='Level '+profileNum(item.level)+(item.maxLevel!==null&&item.maxLevel!==undefined?' / Max Level '+profileNum(item.maxLevel):'');return '<div class="profile-item">'+(urls.length?'<img src="'+esc(urls[0])+'" data-profile-images="'+esc(JSON.stringify(urls.slice(1)))+'" alt="'+esc(item.name||'Game item')+'" loading="lazy" referrerpolicy="no-referrer">':'')+'<span class="profile-item-copy"><b>'+esc(item.name||'Unknown')+'</b><small>'+esc(level)+'</small></span></div>';}
