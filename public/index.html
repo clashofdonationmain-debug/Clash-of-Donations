@@ -27,6 +27,22 @@
 .profile-subpage .profile-item-copy small{display:block;margin-top:5px;font-size:10px;line-height:1.25;text-align:center;color:#8ed5fa;font-weight:800}
 .profile-subpage .profile-group h3{padding:0 12px}
 @media(max-width:520px){.profile-subpage .profile-items{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:9px}.profile-subpage .profile-item{min-height:112px;padding:8px 5px}.profile-subpage .profile-item img{width:48px;height:48px}.profile-subpage .profile-item-copy b{font-size:10px}.profile-subpage .profile-item-copy small{font-size:9px}}
+
+.profile-item{position:relative;min-height:132px;flex-direction:column;justify-content:center;text-align:center;gap:6px;padding:12px;background:linear-gradient(145deg,#102d43,#071522);border-color:#1d5878;transition:border-color .18s,box-shadow .18s,filter .18s}
+.profile-item img{width:66px;height:66px;object-fit:contain;filter:drop-shadow(0 3px 6px #0009)}
+.profile-item-copy{text-align:center;width:100%}
+.profile-item-copy b{font-size:12px}
+.profile-item-copy small{font-size:10px}
+.profile-item.is-locked{filter:grayscale(1);opacity:.52;background:linear-gradient(145deg,#17212a,#090e14);border-color:#35414a}
+.profile-item.is-locked img{filter:grayscale(1) brightness(.45) drop-shadow(0 2px 4px #000)}
+.profile-lock-overlay{position:absolute;top:9px;right:10px;padding:4px 6px;border-radius:7px;background:#05090dcc;border:1px solid #65717a;color:#aab3ba;font-size:11px}
+.profile-lock-label{color:#8d9aa4!important}
+.profile-item.is-maxed{border-color:#e9b94f;background:linear-gradient(145deg,#453514,#17283a 78%);box-shadow:inset 0 0 18px #ffca4a25,0 0 13px #eab84c35}
+.profile-item.is-maxed img{filter:drop-shadow(0 0 9px #ffd35c88)}
+.profile-item.is-maxed .profile-item-copy b{color:#ffe29a}
+.profile-max-label{display:inline-block;margin-top:4px;color:#ffd36b;font-size:9px;font-style:normal;font-weight:950;letter-spacing:.1em;text-shadow:0 0 8px #f4bd4666}
+.profile-item-missing{display:grid;place-items:center;width:66px;height:66px;color:#7ea9c1;font-size:28px}
+@media(max-width:520px){.profile-item{min-height:124px;padding:9px}.profile-item img{width:58px;height:58px}}
 </style></head>
 <body>
 <header class="site-header"><a class="logo" href="#clans" aria-label="Clash of Donations home"><img src="/cod-logo.jpg?v=20261214" alt="Clash of Donations COD logo"><span class="logo-name">CLASH OF DONATIONS</span></a><button class="hamburger" id="navToggle" aria-label="Toggle navigation">☰</button><nav class="main-nav" id="mainNav"><button class="nav-link active" data-page="clans">Clans</button><button class="nav-link" data-page="players">Players</button><button class="nav-link" data-page="levels">Level</button><button class="nav-link" data-page="player-details">Player Details</button><button class="nav-link" data-page="seasons">Seasons</button><button class="nav-link" data-page="tools">Tools</button><button class="nav-link" type="button" id="aboutUsOpen">About Us</button><button class="nav-grid" id="quickMenu" aria-label="Quick menu">▦</button><button class="nav-grid theme-toggle" id="themeToggle" type="button" aria-label="Switch to normal mode" title="Switch to normal mode">☀</button></nav><div class="quick-pop" id="quickPop"><button data-page="clans">Clan rankings</button><button data-page="players">Top donation players</button><button data-page="levels">Highest levels</button><button data-page="player-details">Player Details</button><button data-page="seasons">Old seasons</button><button data-page="tools">XP calculator</button></div></header>
