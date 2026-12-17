@@ -129,4 +129,24 @@
 <header><div><span class="eyebrow">CLAN DONATION HISTORY</span><h2 id="codMinusTitle">Minus Donations</h2><p id="codMinusSummary">Loading verified player records…</p></div><button type="button" id="codMinusClose" aria-label="Close">×</button></header>
 <div class="table-scroll"><table><thead><tr><th>PLAYER TAG</th><th>PLAYER NAME</th><th>DONATED WHEN LEFT</th></tr></thead><tbody id="codMinusPlayers"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody></table></div>
 </section></div><footer><span>CLASH OF DONATIONS</span><a href="/about">Founder: Reetam Khan · About COD</a><span>Independent community project · Not affiliated with Supercell</span><nav class="social-links" id="socialLinks" aria-label="Social media"></nav></footer>
-</main><script src="/app.js?v=20261217-profile-readable-colors" defer></script></body></html>
+</main><script src="/app.js?v=20261217-profile-readable-colors" defer></script>
+<style id="profile-max-level-final">
+/* Keep the max-level state above all general profile card styles. */
+.profile-item.is-maxed,
+.profile-items .profile-item.is-maxed{
+  border:2px solid #ffd15a!important;
+  background:linear-gradient(145deg,#62491b 0%,#352b19 48%,#10283a 100%)!important;
+  box-shadow:inset 0 0 22px #ffd15a35,0 0 16px #ffcf4b55!important;
+}
+.profile-item.is-maxed .profile-item-copy b{color:#ffe9ad!important;text-shadow:0 0 10px #ffd15a55}
+.profile-item.is-maxed .profile-item-copy small{color:#fff0c8!important}
+.profile-item.is-maxed .profile-max-label{
+  display:inline-block!important;padding:3px 8px;border:1px solid #ffd15a99;
+  border-radius:999px;background:#ffd15a20;color:#ffdf80!important;
+  font-size:10px!important;font-weight:1000!important;letter-spacing:.13em;
+  text-shadow:0 0 9px #ffd15a77;
+}
+.profile-item.is-locked{filter:grayscale(1)!important;opacity:.55!important}
+.profile-item.is-locked .profile-lock-overlay{display:grid!important;place-items:center}
+</style>
+</body></html>
