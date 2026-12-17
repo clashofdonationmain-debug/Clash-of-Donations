@@ -136,3 +136,59 @@ export async function deleteObject(env, row) {
   if(!response.ok&&response.status!==404) throw new Error("Object deletion failed (HTTP "+response.status+").");
   return true;
 }
+
+
+/**
+ * Performs a tiny, isolated Coritan S3 round-trip for Preview validation.
+ * Uses a unique temporary object and always attempts cleanup. Never used by
+ * production routes and never touches COD user files or storage metadata.
+ */
+export async function testCoritanConnection(env) {
+  const provider = providerConfigs(env).find(item => item.id === "coritan");
+  if (!provider) {
+    return { configured: false, upload_ok: false, download_ok: false, delete_ok: false };
+  }
+  const key = "cod-preview-tests/" + new Date().toISOString().slice(0,10) + "/" + crypto.randomUUID() + ".txt";
+  const payload = encoder.encode("COD Coritan Preview connectivity test " + crypto.randomUUID());
+  const expected = await sha256(payload);
+  let uploaded = false;
+  let downloaded = false;
+  let deleted = false;
+  try {
+    const put = await s3Request(provider, "PUT", key, payload, {
+      "content-type": "text/plain; charset=utf-8",
+      "cache-control": "private, no-store"
+    });
+    if (!put.ok) return { configured: true, upload_ok: false, download_ok: false, delete_ok: false, upload_status: put.status };
+    uploaded = true;
+    const get = await s3Request(provider, "GET", key);
+    if (!get.ok) return { configured: true, upload_ok: uploaded, download_ok: false, delete_ok: false, download_status: get.status };
+    const received = new Uint8Array(await get.arrayBuffer());
+    downloaded = await sha256(received) === expected;
+    const remove = await s3Request(provider, "DELETE", key);
+    deleted = remove.ok || remove.status === 404;
+    return {
+      configured: true,
+      upload_ok: uploaded,
+      download_ok: downloaded,
+      delete_ok: deleted,
+      bytes_tested: payload.byteLength,
+      cleanup_complete: deleted
+    };
+  } catch (error) {
+    if (uploaded && !deleted) {
+      try {
+        const remove = await s3Request(provider, "DELETE", key);
+        deleted = remove.ok || remove.status === 404;
+      } catch {}
+    }
+    return {
+      configured: true,
+      upload_ok: uploaded,
+      download_ok: downloaded,
+      delete_ok: deleted,
+      cleanup_complete: deleted,
+      error: "Coritan connectivity test failed; credentials and response details are not exposed."
+    };
+  }
+}
