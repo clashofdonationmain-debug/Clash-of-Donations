@@ -73,18 +73,22 @@ document.getElementById('clanRows').addEventListener('click',e=>{const row=e.tar
 const profileCache=new Map();
 const profileNum=v=>v===null||v===undefined||v===''?'—':Number.isFinite(Number(v))?Number(v).toLocaleString('en-US'):'—';
 const safeIcon=v=>typeof v==='string'&&/^https:\/\//i.test(v)?v:'';
-function profileAssetSlug(name){return String(name||'').toLowerCase().replace(/[’']/g,'').replace(/[.?"]/g,'').trim().replace(/\s+/g,'_').replace(/[^a-z0-9_]/g,'');}
-function profileAssetUrl(item,sectionId){
- const slug=profileAssetSlug(item.name);if(!slug)return '';
+function profileAssetSlug(name){return String(name||'').toLowerCase().replace(/[’']/g,'').replace(/[.?"]/g,'').trim().replace(/\\s+/g,'_').replace(/[^a-z0-9_]/g,'');}
+function profileAssetUrls(item,sectionId){
+ const slug=profileAssetSlug(item.name);if(!slug)return [];
  const base='https://assets.clashk.ing/';
- if(sectionId==='troops'||sectionId==='builder')return base+'troops/'+slug+'/icon.webp';
- if(sectionId==='spells')return base+'spells/'+slug+'.webp';
- if(sectionId==='pets')return base+'pets/'+slug+'/icon.webp';
- if(sectionId==='equipment')return base+'equipment/'+slug+'.webp';
- return safeIcon(item.iconUrls?.medium||item.iconUrls?.small);
+ let paths=[];
+ if(sectionId==='heroes'||sectionId==='builder-heroes')paths=[`heroes/${slug}/icon.webp`];
+ else if(sectionId==='troops'||sectionId==='builder')paths=[`troops/${slug}/icon.webp`];
+ else if(sectionId==='spells')paths=[`spells/${slug}/icon.webp`];
+ else if(sectionId==='pets')paths=[`pets/${slug}/icon.webp`];
+ else if(sectionId==='equipment')paths=[`equipment/${slug}/icon.webp`];
+ const apiIcon=safeIcon(item.iconUrls?.medium)||safeIcon(item.iconUrls?.small);
+ return [...new Set([...paths.map(p=>base+p),apiIcon].filter(Boolean))];
 }
 let activeProfileSectionId='';
-function profileItem(item){const icon=profileAssetUrl(item,activeProfileSectionId);return '<div class="profile-item">'+(icon?'<img src="'+esc(icon)+'" alt="'+esc(item.name||'Game item')+'" loading="lazy" referrerpolicy="no-referrer">':'')+'<span class="profile-item-copy"><b>'+esc(item.name||'Unknown')+'</b><small>Level '+profileNum(item.level)+'</small></span></div>';}
+function profileItem(item){const urls=profileAssetUrls(item,activeProfileSectionId);const level='Level '+profileNum(item.level)+(item.maxLevel!==null&&item.maxLevel!==undefined?' / Max Level '+profileNum(item.maxLevel):'');return '<div class="profile-item">'+(urls.length?'<img src="'+esc(urls[0])+'" data-profile-images="'+esc(JSON.stringify(urls.slice(1)))+'" alt="'+esc(item.name||'Game item')+'" loading="lazy" referrerpolicy="no-referrer">':'')+'<span class="profile-item-copy"><b>'+esc(item.name||'Unknown')+'</b><small>'+esc(level)+'</small></span></div>';}
+document.addEventListener('error',e=>{const img=e.target;if(!(img instanceof HTMLImageElement)||!img.matches('[data-profile-images]'))return;let urls=[];try{urls=JSON.parse(img.dataset.profileImages||'[]')}catch{}if(urls.length){img.src=urls.shift();img.dataset.profileImages=JSON.stringify(urls)}else{img.removeAttribute('data-profile-images');img.hidden=true;}},true);
 function profileGroup(title,items){if(!Array.isArray(items)||!items.length)return '';return '<section class="profile-group"><h3>'+esc(title)+' · '+items.length+'</h3><div class="profile-items">'+items.map(profileItem).join('')+'</div></section>';}
 let activeProfileData=null;
 const profileSections=[
@@ -112,7 +116,7 @@ function openProfileSection(id){
  }else{
   content.innerHTML=items.length?'<section class="profile-group"><h3>'+esc(section.title)+' <span>'+items.length+'</span></h3><div class="profile-items">'+items.map(x=>profileItem(x,id)).join('')+'</div></section>':'<div class="empty">No '+esc(section.title.toLowerCase())+' data returned for this player.</div>';
  }
- content.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>img.remove(),{once:true}));
+ 
  window.scrollTo({top:0,behavior:'instant'});
 }
 function renderPlayerProfile(p){
