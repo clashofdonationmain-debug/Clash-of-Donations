@@ -74,17 +74,36 @@ const profileCache=new Map();
 const profileNum=v=>v===null||v===undefined||v===''?'—':Number.isFinite(Number(v))?Number(v).toLocaleString('en-US'):'—';
 const safeIcon=v=>typeof v==='string'&&/^https:\/\//i.test(v)?v:'';
 function profileAssetSlug(name){return String(name||'').toLowerCase().replace(/[’']/g,'').replace(/[.?"\\]/g,'').trim().replace(/\s+/g,'_').replace(/[^a-z0-9_]/g,'');}
-function profileAssetUrls(item,sectionId){
- const slug=profileAssetSlug(item.name);if(!slug)return [];
- const type=sectionId==='builder-heroes'?'heroes':sectionId==='builder'?'troops':sectionId;
- const local='/api/game-icon?type='+encodeURIComponent(type)+'&name='+encodeURIComponent(item.name||'');
- const apiIcon=safeIcon(item.iconUrls?.medium)||safeIcon(item.iconUrls?.small);
- return [local,apiIcon].filter(Boolean);
+let profileCatalog=null;
+const profileCatalogPromise=fetch('/profile-catalog.json',{cache:'force-cache'}).then(r=>{if(!r.ok)throw new Error('Catalog unavailable');return r.json();}).then(x=>(profileCatalog=x)).catch(()=>null);
+const profileSections=[
+ {id:'heroes',title:'Heroes',icon:'🛡️',catalog:'heroes',village:'home',source:p=>p.heroes||[],note:'All Home Village heroes. Locked heroes are dimmed; max-level heroes are highlighted gold.'},
+ {id:'builder-heroes',title:'Builder Base Heroes',icon:'🏗️',catalog:'heroes',village:'builderBase',source:p=>p.heroes||[],note:'All Builder Base heroes, including locked heroes.'},
+ {id:'troops',title:'Troops',icon:'⚔️',catalog:'troops',village:'home',source:p=>p.troops||[],note:'Complete Home Village troop collection.'},
+ {id:'builder',title:'Builder Base Troops',icon:'🏗️',catalog:'troops',village:'builderBase',source:p=>p.troops||[],note:'Complete Builder Base troop collection.'},
+ {id:'spells',title:'Spells',icon:'✨',catalog:'spells',village:'home',source:p=>p.spells||[],note:'Complete spell collection, including locked spells.'},
+ {id:'equipment',title:'Hero Equipment',icon:'💠',catalog:'equipment',village:'all',source:p=>p.heroEquipment||[],note:'All Hero Equipment. Maxed equipment is highlighted gold.'}
+];
+function mergeProfileItems(section,p){
+ const catalog=profileCatalog?.categories?.[section.catalog]||[];
+ const source=section.source(p);
+ const byName=new Map(source.map(x=>[String(x.name||'').toLowerCase(),x]));
+ return catalog.filter(c=>section.village==='all'||(c.village||'home')===section.village).map(c=>{
+  const live=byName.get(String(c.name).toLowerCase());
+  const level=live&&Number(live.level)>0?Number(live.level):0;
+  return {...c,level,maxLevel:Number(c.maxLevel)||Number(live?.maxLevel)||0,unlocked:!!live&&level>0,locked:!live||level<=0};
+ });
 }
-let activeProfileSectionId='';
-function profileItem(item){const urls=profileAssetUrls(item,activeProfileSectionId);const level='Level '+profileNum(item.level)+(item.maxLevel!==null&&item.maxLevel!==undefined?' / Max Level '+profileNum(item.maxLevel):'');return '<div class="profile-item">'+(urls.length?'<img src="'+esc(urls[0])+'" data-profile-images="'+esc(JSON.stringify(urls.slice(1)))+'" alt="'+esc(item.name||'Game item')+'" loading="lazy" referrerpolicy="no-referrer">':'')+'<span class="profile-item-copy"><b>'+esc(item.name||'Unknown')+'</b><small>'+esc(level)+'</small></span></div>';}
-document.addEventListener('error',e=>{const img=e.target;if(!(img instanceof HTMLImageElement)||!img.matches('[data-profile-images]'))return;let urls=[];try{urls=JSON.parse(img.dataset.profileImages||'[]')}catch{}if(urls.length){img.src=urls.shift();img.dataset.profileImages=JSON.stringify(urls)}else{img.removeAttribute('data-profile-images');img.hidden=true;}},true);
+function profileItem(item){
+ const level=Number(item.level)||0,max=Number(item.maxLevel)||0;
+ const maxed=!item.locked&&max>0&&level>=max;
+ const classes='profile-item'+(item.locked?' is-locked':'')+(maxed?' is-maxed':'');
+ const art=item.asset?'<img src="'+esc(item.asset)+'" alt="'+esc(item.name)+'" loading="lazy" decoding="async" referrerpolicy="no-referrer">':'<span class="profile-item-missing">✦</span>';
+ const status=item.locked?'<small class="profile-lock-label">🔒 Locked</small>':'<small>'+esc('Level '+profileNum(level)+(max?' / Max Level '+profileNum(max):''))+'</small>';
+ return '<div class="'+classes+'">'+art+(item.locked?'<span class="profile-lock-overlay">🔒</span>':'')+'<span class="profile-item-copy"><b>'+esc(item.name)+'</b>'+status+(maxed?'<em class="profile-max-label">MAX LEVEL</em>':'')+'</span></div>';
+}
 function profileGroup(title,items){if(!Array.isArray(items)||!items.length)return '';return '<section class="profile-group"><h3>'+esc(title)+' · '+items.length+'</h3><div class="profile-items">'+items.map(profileItem).join('')+'</div></section>';}
+let activeProfileSectionId='';
 let activeProfileData=null;
 const profileSections=[
  {id:'heroes',title:'Heroes',icon:'🛡️',items:p=>(p.heroes||[]).filter(x=>x.village!=='builderBase'),note:'Each Hero icon with its name and current level.'},
@@ -94,18 +113,18 @@ const profileSections=[
  {id:'spells',title:'Spells',icon:'✨',items:p=>p.spells||[],note:'Each Spell icon with its name and current level.'},
  {id:'equipment',title:'Hero Equipment',icon:'💠',items:p=>p.heroEquipment||[],note:'Each Equipment icon with its name and current level.'},
 ];
-function openProfileSection(id){
+async function openProfileSection(id){
  if(!activeProfileData)return;
  const section=profileSections.find(x=>x.id===id);if(!section)return;
- const items=section.items(activeProfileData);activeProfileSectionId=id;
+ const catalog=await profileCatalogPromise;
+ const items=catalog?mergeProfileItems(section,activeProfileData):section.source(activeProfileData).map(x=>({...x,locked:false}));
+ activeProfileSectionId=id;
  document.getElementById('profileCategoryGrid').hidden=true;
  document.getElementById('profileSubpage').hidden=false;
  document.getElementById('profileSubpageTitle').textContent=section.title;
- document.getElementById('profileSubpageNote').textContent=section.note;
- if(['troops','builder','spells','equipment'].includes(id))document.getElementById('profileSubpageNote').textContent=section.note+' · Game icons by ClashKing Assets.';
+ document.getElementById('profileSubpageNote').textContent=section.note+' · '+items.length+' catalog items';
  const content=document.getElementById('profileSubpageContent');
- content.innerHTML=items.length?'<section class="profile-group"><h3>'+esc(section.title)+' <span>'+items.length+'</span></h3><div class="profile-items">'+items.map(x=>profileItem(x,id)).join('')+'</div></section>':'<div class="empty">No '+esc(section.title.toLowerCase())+' data returned for this player.</div>';
- 
+ content.innerHTML=items.length?'<section class="profile-group"><h3>'+esc(section.title)+' <span>'+items.length+'</span></h3><div class="profile-items">'+items.map(profileItem).join('')+'</div></section>':'<div class="empty">No '+esc(section.title.toLowerCase())+' data available.</div>';
  window.scrollTo({top:0,behavior:'instant'});
 }
 function renderPlayerProfile(p){
@@ -120,7 +139,7 @@ function renderPlayerProfile(p){
  ['TROPHIES',p.trophies],['BEST TROPHIES',p.bestTrophies],['BUILDER TROPHIES',p.builderBaseTrophies],['WAR STARS',p.warStars],['ATTACK WINS',p.attackWins],['DEFENSE WINS',p.defenseWins],['DONATED',p.donations],['RECEIVED',p.donationsReceived],['CAPITAL CONTRIBUTIONS',p.clanCapitalContributions]
  ].map(([label,value])=>'<div class="profile-stat"><small>'+label+'</small><b>'+profileNum(value)+'</b></div>').join('');
  const grid=document.getElementById('profileCategoryGrid');
- grid.innerHTML=profileSections.map(x=>'<button type="button" class="profile-category-card" data-profile-section="'+x.id+'" data-kind="'+x.id+'"><span class="profile-category-icon">'+x.icon+'</span><b>'+esc(x.title)+'</b><small>'+x.items(p).length+' items · Open page →</small></button>').join('');
+ grid.innerHTML=profileSections.map(x=>'<button type="button" class="profile-category-card" data-profile-section="'+x.id+'" data-kind="'+x.id+'"><span class="profile-category-icon">'+x.icon+'</span><b>'+esc(x.title)+'</b><small>Full collection · Open page →</small></button>').join('');
  grid.hidden=false;document.getElementById('profileSubpage').hidden=true;
  document.getElementById('profileUpdated').textContent='Official Clash of Clans API · Profile loaded '+new Date().toLocaleTimeString();
  document.getElementById('playerProfileResult').hidden=false;
