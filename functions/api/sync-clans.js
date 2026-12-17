@@ -5,20 +5,25 @@ const cleanTag = value => String(value || "").trim().toUpperCase();
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 let nextApiSlot = 0;
 let blockedUntil = 0;
-const apiRequest = async (url, token) => {
+const apiRequest = async (url, token, diagnostics) => {
   for (let attempt=0; attempt<3; attempt++) {
     const now = Date.now();
     const slot = Math.max(now, nextApiSlot, blockedUntil);
     nextApiSlot = slot + 1200;
     if (slot > now) await wait(slot-now);
+    const apiStartedAt = Date.now();
     const response = await fetch(url, {
       headers: { Authorization:"Bearer "+token, Accept:"application/json" }
     });
+    diagnostics.api_requests++;
+    diagnostics.api_elapsed_ms += Date.now() - apiStartedAt;
+    diagnostics.api_statuses[response.status] = (diagnostics.api_statuses[response.status] || 0) + 1;
     // A 503 maintenance response is not a token/rate-limit failure.
     // Do not sleep/retry here: return immediately so later clans are still checked.
     if (response.status === 503) return response;
     if (response.status !== 429 && response.status < 500) return response;
     if (attempt === 2) return response;
+    diagnostics.api_retries++;
     const retryHeader = Number(response.headers.get("retry-after"));
     const proxyRetryUs = Number(response.headers.get("x-ratelimit-retry-after"));
     const delayMs = response.status === 429
@@ -39,6 +44,8 @@ export async function onRequest({ request, env }) {
   const base = env.SUPABASE_URL.replace(/\/$/,"") + "/rest/v1";
   const dbKey = env.SUPABASE_SERVICE_ROLE_KEY;
   const dbHeaders = { apikey:dbKey, Authorization:"Bearer "+dbKey, Accept:"application/json", "Content-Type":"application/json" };
+  const syncStartedAt = Date.now();
+  const diagnostics = { api_requests:0, api_retries:0, api_statuses:{}, api_elapsed_ms:0 };
   try {
     const requestUrl = new URL(request.url);
     let approved = [];
@@ -119,12 +126,20 @@ export async function onRequest({ request, env }) {
             detail:body.slice(0,500),
             checked:combined.checked,
             saved:combined.saved,
-            results:combined.results
+            results:combined.results,
+            duration_ms:Date.now()-syncStartedAt,
+            diagnostics
           },502);
         }
         combined.checked += Number(payload.checked)||0;
         combined.saved += Number(payload.saved)||0;
         combined.results.push(...payload.results);
+        diagnostics.api_requests += Number(payload.diagnostics?.api_requests)||0;
+        diagnostics.api_retries += Number(payload.diagnostics?.api_retries)||0;
+        diagnostics.api_elapsed_ms += Number(payload.diagnostics?.api_elapsed_ms)||0;
+        for (const [status,count] of Object.entries(payload.diagnostics?.api_statuses||{})) {
+          diagnostics.api_statuses[status]=(diagnostics.api_statuses[status]||0)+Number(count||0);
+        }
       }
       return json({
         ok:combined.results.every(item=>item.ok===true),
@@ -133,6 +148,8 @@ export async function onRequest({ request, env }) {
         saved:combined.saved,
         batches:batchCount,
         results:combined.results,
+        duration_ms:Date.now()-syncStartedAt,
+        diagnostics,
         completed_at:new Date().toISOString()
       });
     }
@@ -169,7 +186,7 @@ export async function onRequest({ request, env }) {
       const tag = cleanTag(row.tag);
       if (!/^#[0289PYLQGRJCUV]{3,15}$/.test(tag)) return {tag, error:"Invalid clan tag"};
       try {
-        const upstream = await apiRequest(API_BASE + "/clans/" + encodeURIComponent(tag), env.COC_API_TOKEN);
+        const upstream = await apiRequest(API_BASE + "/clans/" + encodeURIComponent(tag), env.COC_API_TOKEN, diagnostics);
         if (!upstream.ok) return {tag,error:"Official API returned HTTP "+upstream.status,http_status:upstream.status,detail:(await upstream.text()).slice(0,180)};
         const clan = await upstream.json();
         const members = Array.isArray(clan.memberList) ? clan.memberList : [];
@@ -299,6 +316,8 @@ export async function onRequest({ request, env }) {
       has_more:(batchIndex+1)*batchSize<approved.length,
       saved:results.filter(r=>r.ok).length,
       results,
+      duration_ms:Date.now()-syncStartedAt,
+      diagnostics,
       completed_at:new Date().toISOString()
     });
   } catch {
