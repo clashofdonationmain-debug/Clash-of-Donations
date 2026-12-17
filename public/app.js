@@ -73,7 +73,7 @@ document.getElementById('clanRows').addEventListener('click',e=>{const row=e.tar
 const profileCache=new Map();
 const profileNum=v=>v===null||v===undefined||v===''?'—':Number.isFinite(Number(v))?Number(v).toLocaleString('en-US'):'—';
 const safeIcon=v=>typeof v==='string'&&/^https:\/\//i.test(v)?v:'';
-function profileSlug(name){return String(name||'').toLowerCase().replace(/\\./g,'').replace(/\\?/g,'').replace(/’/g,"'").replace(/[^a-z0-9']+/g,'_').replace(/^_|_$/g,'').replace(/'/g,'');}
+function profileSlug(name){return String(name||'').toLowerCase().replace(/\./g,'').replace(/\?/g,'').replace(/’/g,"'").replace(/[^a-z0-9']+/g,'_').replace(/^_|_$/g,'').replace(/'/g,'');}
 function profileImageCandidates(item,sectionId){
  const supplied=safeIcon(item.iconUrls?.medium)||safeIcon(item.iconUrls?.small);
  const slug=profileSlug(item.name);
