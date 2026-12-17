@@ -36,8 +36,19 @@ export default {
           }));
           return;
         }
-        // Successful minute-by-minute syncs are intentionally not logged.
-        // Keep error logs above so failures remain observable without routine log noise.
+        // Log only slow or retried syncs. This adds no Supabase reads, writes, or log scans.
+        const diagnostic = result.diagnostics || {};
+        if ((Number(result.duration_ms) || 0) >= 45000 || (Number(diagnostic.api_retries) || 0) > 0) {
+          console.warn("COD live sync latency:", JSON.stringify({
+            duration_ms: Number(result.duration_ms) || null,
+            checked: Number(result.checked) || 0,
+            total: Number(result.total) || 0,
+            api_requests: Number(diagnostic.api_requests) || 0,
+            api_retries: Number(diagnostic.api_retries) || 0,
+            api_elapsed_ms: Number(diagnostic.api_elapsed_ms) || 0,
+            api_statuses: diagnostic.api_statuses || {}
+          }));
+        }
       } catch (error) {
         console.error("COD live sync request failed:", String(error?.message || error));
       }
