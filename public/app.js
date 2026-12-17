@@ -94,12 +94,10 @@ let activeProfileData=null;
 const profileSections=[
  {id:'heroes',title:'Heroes',icon:'🛡️',items:p=>(p.heroes||[]).filter(x=>x.village!=='builderBase'),note:'Each Hero icon with its name and current level.'},
  {id:'builder-heroes',title:'Builder Base Heroes',icon:'🏗️',items:p=>(p.heroes||[]).filter(x=>x.village==='builderBase'),note:'Builder Base Hero icons, names and levels.'},
- {id:'pets',title:'Pets',icon:'🐾',items:p=>[...(p.pets||[]),...(p.troops||[]).filter(x=>["L.A.S.S.I","Electro Owl","Mighty Yak","Unicorn","Frosty","Diggy","Poison Lizard","Phoenix","Spirit Fox","Angry Jelly"].includes(x.name)&&!(p.pets||[]).some(y=>y.name===x.name))],note:'Each Pet icon with its name and current level.'},
  {id:'troops',title:'Troops',icon:'⚔️',items:p=>(p.troops||[]).filter(x=>x.village!=='builderBase'&&!["L.A.S.S.I","Electro Owl","Mighty Yak","Unicorn","Frosty","Diggy","Poison Lizard","Phoenix","Spirit Fox","Angry Jelly"].includes(x.name)),note:'Each Troop icon with its name and current level.'},
  {id:'builder',title:'Builder Base Troops',icon:'🏗️',items:p=>(p.troops||[]).filter(x=>x.village==='builderBase'&&!["L.A.S.S.I","Electro Owl","Mighty Yak","Unicorn","Frosty","Diggy","Poison Lizard","Phoenix","Spirit Fox","Angry Jelly"].includes(x.name)),note:'Builder Base Troop icons, names and levels.'},
  {id:'spells',title:'Spells',icon:'✨',items:p=>p.spells||[],note:'Each Spell icon with its name and current level.'},
  {id:'equipment',title:'Hero Equipment',icon:'💠',items:p=>p.heroEquipment||[],note:'Each Equipment icon with its name and current level.'},
- {id:'achievements',title:'Achievements',icon:'🏆',items:p=>p.achievements||[],note:'Achievement progress and stars.'}
 ];
 function openProfileSection(id){
  if(!activeProfileData)return;
@@ -111,9 +109,7 @@ function openProfileSection(id){
  document.getElementById('profileSubpageNote').textContent=section.note;
  if(['troops','builder','spells','pets','equipment'].includes(id))document.getElementById('profileSubpageNote').textContent=section.note+' · Game icons by ClashKing Assets.';
  const content=document.getElementById('profileSubpageContent');
- if(id==='achievements'){
-  content.innerHTML=items.length?'<div class="profile-achievements">'+items.map(a=>'<div class="profile-achievement"><b>'+esc(a.name)+'</b><small>'+profileNum(a.value)+' / '+profileNum(a.target)+' · '+(a.stars??0)+' stars</small></div>').join('')+'</div>':'<div class="empty">No achievement data returned for this player.</div>';
- }else{
+ if(true){ }else{
   content.innerHTML=items.length?'<section class="profile-group"><h3>'+esc(section.title)+' <span>'+items.length+'</span></h3><div class="profile-items">'+items.map(x=>profileItem(x,id)).join('')+'</div></section>':'<div class="empty">No '+esc(section.title.toLowerCase())+' data returned for this player.</div>';
  }
  
