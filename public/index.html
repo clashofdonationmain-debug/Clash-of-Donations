@@ -43,7 +43,35 @@
 .profile-max-label{display:inline-block;margin-top:4px;color:#ffd36b;font-size:9px;font-style:normal;font-weight:950;letter-spacing:.1em;text-shadow:0 0 8px #f4bd4666}
 .profile-item-missing{display:grid;place-items:center;width:66px;height:66px;color:#7ea9c1;font-size:28px}
 @media(max-width:520px){.profile-item{min-height:124px;padding:9px}.profile-item img{width:58px;height:58px}}
-.profile-page-back-row{display:flex;justify-content:flex-start;margin:0 0 12px}.profile-page-back-row .outline-btn{min-height:40px}</style></head>
+.profile-page-back-row{display:flex;justify-content:flex-start;margin:0 0 12px}.profile-page-back-row .outline-btn{min-height:40px}</style>
+<style id="profile-readability-refresh">
+/* Clearer player profile typography and colorful COD stat panels */
+.player-profile-identity h2{color:#f5fbff!important;font-size:clamp(25px,5vw,34px)!important;font-weight:900!important;letter-spacing:.01em;text-shadow:0 2px 14px #000b}
+.player-profile-identity p{color:#c5eaff!important;font-size:14px!important;font-weight:800!important}
+.player-profile-identity .eyebrow{color:#65d4ff!important;font-size:11px!important;font-weight:900!important;letter-spacing:.16em}
+.profile-chip{font-size:12px!important;font-weight:900!important;color:#e5f8ff!important;padding:7px 11px!important;border-color:#42bfff88!important;background:linear-gradient(135deg,#087fc044,#153e6588)!important}
+.profile-banner-foot{color:#d6efff!important;font-size:13px!important;font-weight:800!important}
+.player-profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
+.profile-stat{min-height:92px;padding:16px!important;border-radius:15px!important;border:1px solid #3a8dbb88!important;background:linear-gradient(145deg,#102d43,#091725 78%)!important;box-shadow:inset 0 1px 0 #ffffff0b,0 5px 18px #00101c22}
+.profile-stat:nth-child(4n+1){border-color:#31b9e888!important;background:linear-gradient(145deg,#123d50,#0a1c2a 82%)!important}
+.profile-stat:nth-child(4n+2){border-color:#9a7bea88!important;background:linear-gradient(145deg,#30264d,#11182a 82%)!important}
+.profile-stat:nth-child(4n+3){border-color:#d49a4588!important;background:linear-gradient(145deg,#49351e,#171b25 82%)!important}
+.profile-stat:nth-child(4n){border-color:#35b88b88!important;background:linear-gradient(145deg,#124333,#0b1c25 82%)!important}
+.profile-stat small{color:#c2d9e9!important;font-size:11px!important;font-weight:900!important;letter-spacing:.11em!important;line-height:1.45}
+.profile-stat b{color:#fff!important;font-size:25px!important;font-weight:900!important;line-height:1.2;margin-top:9px!important;text-shadow:0 1px 10px #0008}
+.profile-category-card b{font-size:15px!important;color:#f2faff!important;font-weight:900!important}
+.profile-category-card small{font-size:12px!important;color:#c0d7e8!important;font-weight:700!important}
+.profile-subpage-head h2{font-size:22px!important;color:#f2faff!important;font-weight:900!important}
+.profile-subpage-note{font-size:13px!important;color:#c0d7e8!important}
+.profile-item{min-height:112px!important;padding:11px!important;background:linear-gradient(145deg,#112d42,#0a1926)!important;border-color:#367ba688!important}
+.profile-item img{width:48px!important;height:48px!important}
+.profile-item-copy b{font-size:13px!important;line-height:1.35!important;color:#f5fbff!important;font-weight:900!important}
+.profile-item-copy small{font-size:11px!important;line-height:1.4!important;color:#c3d9e9!important;font-weight:700!important}
+.profile-lock-label{color:#c1cbd4!important}
+.profile-max-label{font-size:10px!important;font-weight:1000!important;letter-spacing:.12em;color:#ffe08a!important}
+@media(max-width:520px){.profile-stat{min-height:88px;padding:13px!important}.profile-stat b{font-size:23px!important}.profile-stat small{font-size:10px!important}.profile-item{min-height:108px!important}}
+</style>
+</head>
 <body>
 <header class="site-header"><a class="logo" href="#clans" aria-label="Clash of Donations home"><img src="/cod-logo.jpg?v=20261214" alt="Clash of Donations COD logo"><span class="logo-name">CLASH OF DONATIONS</span></a><button class="hamburger" id="navToggle" aria-label="Toggle navigation">☰</button><nav class="main-nav" id="mainNav"><button class="nav-link active" data-page="clans">Clans</button><button class="nav-link" data-page="players">Players</button><button class="nav-link" data-page="levels">Level</button><button class="nav-link" data-page="player-details">Player Details</button><button class="nav-link" data-page="seasons">Seasons</button><button class="nav-link" data-page="tools">Tools</button><button class="nav-link" type="button" id="aboutUsOpen">About Us</button><button class="nav-grid" id="quickMenu" aria-label="Quick menu">▦</button><button class="nav-grid theme-toggle" id="themeToggle" type="button" aria-label="Switch to normal mode" title="Switch to normal mode">☀</button></nav><div class="quick-pop" id="quickPop"><button data-page="clans">Clan rankings</button><button data-page="players">Top donation players</button><button data-page="levels">Highest levels</button><button data-page="player-details">Player Details</button><button data-page="seasons">Old seasons</button><button data-page="tools">XP calculator</button></div></header>
 <main class="wrap">
@@ -101,4 +129,4 @@
 <header><div><span class="eyebrow">CLAN DONATION HISTORY</span><h2 id="codMinusTitle">Minus Donations</h2><p id="codMinusSummary">Loading verified player records…</p></div><button type="button" id="codMinusClose" aria-label="Close">×</button></header>
 <div class="table-scroll"><table><thead><tr><th>PLAYER TAG</th><th>PLAYER NAME</th><th>DONATED WHEN LEFT</th></tr></thead><tbody id="codMinusPlayers"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody></table></div>
 </section></div><footer><span>CLASH OF DONATIONS</span><a href="/about">Founder: Reetam Khan · About COD</a><span>Independent community project · Not affiliated with Supercell</span><nav class="social-links" id="socialLinks" aria-label="Social media"></nav></footer>
-</main><script src="/app.js?v=20261217-app-script-syntax-fix" defer></script></body></html>
+</main><script src="/app.js?v=20261217-profile-readable-colors" defer></script></body></html>
