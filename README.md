@@ -2,6 +2,15 @@
 
 Theme: Midnight Black + Electric Blue.
 
+## Official website and founder
+
+- Official website: https://clashofdonations.com/
+- About the platform and founder: https://clashofdonations.com/about
+- Founder & Creator: **Reetam Khan**
+- Clash of Donations (COD) is an independent community leaderboard for Clash of Clans donation rankings and player statistics. It is not affiliated with or endorsed by Supercell.
+
+The website's About page is the primary public reference for the platform's founder information. The project repository documents the software and its implementation; it is not an independent identity verification source.
+
 ## Current state
 COD is live. Approved clans are collected through the official Clash of Clans API by server-side Cloudflare functions and stored as verified snapshots in Supabase. The public site reads those saved snapshots; it does not invent ranking values. Daily and hourly figures are shown only when a reliable baseline is available.
 
