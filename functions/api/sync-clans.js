@@ -260,9 +260,6 @@ export async function onRequest({ request, env }) {
         }
       }
     }
-    // Launch all clans in parallel; apiRequest globally spaces outbound starts.
-    // This prevents a slow/maintenance response for one clan from starving later clans.
-    await Promise.all(selected.map(clan => processClan(clan)));
     // Finalize only after the season has ended and every approved clan has
     // a successful pre-boundary freeze. Missing/failed freezes block rollover
     // rather than silently recording a late snapshot as the final season data.
