@@ -32,7 +32,8 @@ begin
     raise exception 'Season rollover blocked: % approved clans, % successful freezes, % final clan snapshots',v_total,v_frozen,v_clan_rows;
   end if;
 
-  v_retention_cutoff := (date_trunc('month', p_boundary at time zone 'Asia/Kolkata') - interval '2 months')::date;
+  -- The completed season key, not the next-month boundary, anchors the three-month window.
+  v_retention_cutoff := (to_date(regexp_replace(p_current_season_key, '^COD[-_]', ''), 'YYYY-MM') - interval '2 months')::date;
   delete from public.cod_season_player_latest
    where season_key ~ '^COD[-_][0-9]{4}-[0-9]{2}$'
      and to_date(regexp_replace(season_key, '^COD[-_]', ''), 'YYYY-MM') < v_retention_cutoff;
