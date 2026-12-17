@@ -107,11 +107,9 @@ function openProfileSection(id){
  document.getElementById('profileSubpage').hidden=false;
  document.getElementById('profileSubpageTitle').textContent=section.title;
  document.getElementById('profileSubpageNote').textContent=section.note;
- if(['troops','builder','spells','pets','equipment'].includes(id))document.getElementById('profileSubpageNote').textContent=section.note+' · Game icons by ClashKing Assets.';
+ if(['troops','builder','spells','equipment'].includes(id))document.getElementById('profileSubpageNote').textContent=section.note+' · Game icons by ClashKing Assets.';
  const content=document.getElementById('profileSubpageContent');
- if(true){ }else{
-  content.innerHTML=items.length?'<section class="profile-group"><h3>'+esc(section.title)+' <span>'+items.length+'</span></h3><div class="profile-items">'+items.map(x=>profileItem(x,id)).join('')+'</div></section>':'<div class="empty">No '+esc(section.title.toLowerCase())+' data returned for this player.</div>';
- }
+ content.innerHTML=items.length?'<section class="profile-group"><h3>'+esc(section.title)+' <span>'+items.length+'</span></h3><div class="profile-items">'+items.map(x=>profileItem(x,id)).join('')+'</div></section>':'<div class="empty">No '+esc(section.title.toLowerCase())+' data returned for this player.</div>';
  
  window.scrollTo({top:0,behavior:'instant'});
 }
