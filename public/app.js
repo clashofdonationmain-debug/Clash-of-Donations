@@ -80,13 +80,15 @@ function renderPlayerProfile(p){
  document.getElementById('profileTag').textContent=p.tag||'—';
  document.getElementById('profileChips').innerHTML=['XP '+profileNum(p.expLevel),'Town Hall '+profileNum(p.townHallLevel),'Builder Hall '+profileNum(p.builderHallLevel)].map(x=>'<span class="profile-chip">'+esc(x)+'</span>').join('');
  const league=p.league?.name||p.leagueTier?.name||'Unranked';
+ document.getElementById('profileLeague').textContent='League · '+league;
+ document.getElementById('profileClan').textContent='Clan · '+(p.clan?.name||'No clan');
  document.getElementById('profileStats').innerHTML=[
  ['TROPHIES',p.trophies],['BEST TROPHIES',p.bestTrophies],['BUILDER TROPHIES',p.builderBaseTrophies],['WAR STARS',p.warStars],['ATTACK WINS',p.attackWins],['DEFENSE WINS',p.defenseWins],['DONATED',p.donations],['RECEIVED',p.donationsReceived],['CAPITAL CONTRIBUTIONS',p.clanCapitalContributions]
  ].map(([label,value])=>'<div class="profile-stat"><small>'+label+'</small><b>'+profileNum(value)+'</b></div>').join('');
  const groups=[
- ['Heroes',p.heroes],['Troops',p.troops?.filter(x=>x.village!=='builderBase')],['Builder Base Troops',p.troops?.filter(x=>x.village==='builderBase')],['Spells',p.spells],['Hero Equipment',p.heroEquipment]
+ ['Heroes',p.heroes,'profileHeroes'],['Troops',p.troops?.filter(x=>x.village!=='builderBase'),'profileTroops'],['Builder Base Troops',p.troops?.filter(x=>x.village==='builderBase'),'profileBuilderTroops'],['Spells',p.spells,'profileSpells'],['Hero Equipment',p.heroEquipment,'profileEquipment']
  ];
- document.getElementById('profileCollections').innerHTML=groups.map(([name,items])=>profileGroup(name,items)).join('')||'<div class="profile-group">No troop or equipment data returned by the API.</div>';
+ document.getElementById('profileCollections').innerHTML=groups.map(([name,items,id])=>{if(!Array.isArray(items)||!items.length)return '';return '<section class="profile-group" id="'+id+'"><h3>'+esc(name)+' <span>'+items.length+'</span></h3><div class="profile-items">'+items.map(profileItem).join('')+'</div></section>';}).join('')||'<div class="profile-group">No troop or equipment data returned by the API.</div>';
  const achievements=Array.isArray(p.achievements)?p.achievements:[];
  document.getElementById('profileAchievements').innerHTML=achievements.length?achievements.map(a=>'<div class="profile-achievement"><b>'+esc(a.name)+'</b><small>'+profileNum(a.value)+' / '+profileNum(a.target)+' · '+(a.stars??0)+' stars</small></div>').join(''):'<div class="empty">No achievement data returned.</div>';
  document.getElementById('profileUpdated').textContent='Official Clash of Clans API · Profile loaded '+new Date().toLocaleTimeString();
