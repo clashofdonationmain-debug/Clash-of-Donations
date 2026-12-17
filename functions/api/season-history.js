@@ -33,7 +33,7 @@ export async function onRequest({ request, env }) {
     const allRecords=[...recordsByKey.values()];
     // Keep a rolling window of the three most recent completed calendar seasons.
     // The current in-progress season is excluded until its verified freeze completes.
-    const currentMonth=/^\\d{4}-\\d{2}$/.test(currentKey)?new Date(currentKey+'-01T00:00:00Z'):null;
+    const currentMonth=/^[0-9]{4}-[0-9]{2}$/.test(currentKey)?new Date(currentKey+'-01T00:00:00Z'):null;
     const cutoffMonth=currentMonth?new Date(Date.UTC(currentMonth.getUTCFullYear(),currentMonth.getUTCMonth()-3,1)):null;
     const retainedRecords=cutoffMonth?allRecords.filter(x=>{const d=new Date(x.season_key+'-01T00:00:00Z');return Number.isFinite(d.getTime())&&d>=cutoffMonth;}):allRecords;
     const seasons=[...new Set(retainedRecords.map(x=>x.season_key))].sort((a,b)=>b.localeCompare(a));
