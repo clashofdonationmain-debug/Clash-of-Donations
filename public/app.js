@@ -79,13 +79,13 @@ function profileImageCandidates(item,sectionId){
  const slug=profileSlug(item.name);
  const base='https://assets.clashk.ing/';
  const paths={
-  heroes:[`heroes/${slug}/icon.webp`,`heroes/${slug}.webp`],
-  'builder-heroes':[`builder-heroes/${slug}/icon.webp`,`heroes/${slug}/icon.webp`],
-  pets:[`pets/${slug}/icon.webp`,`pets/${slug}.webp`],
+  heroes:[`heroes/${slug}/icon.webp`],
+  'builder-heroes':[`heroes/${slug}/icon.webp`],
+  pets:[`pets/${slug}/icon.webp`],
   troops:[`troops/${slug}/icon.webp`],
-  builder:[`builder-troops/${slug}/icon.webp`,`troops/${slug}/icon.webp`],
-  spells:[`spells/${slug}.webp`,`spells/${slug}/icon.webp`],
-  equipment:[`hero-equipment/${slug}/icon.webp`,`hero-equipment/${slug}.webp`]
+  builder:[`troops/${slug}/icon.webp`],
+  spells:[`spells/${slug}/icon.webp`],
+  equipment:[`equipment/${slug}/icon.webp`]
  };
  return [...new Set([supplied,...(paths[sectionId]||[]).map(p=>base+p)].filter(Boolean))];
 }
