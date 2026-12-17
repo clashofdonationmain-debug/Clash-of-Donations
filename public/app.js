@@ -75,7 +75,7 @@ const profileNum=v=>v===null||v===undefined||v===''?'—':Number.isFinite(Number
 const safeIcon=v=>typeof v==='string'&&/^https:\/\//i.test(v)?v:'';
 function profileAssetSlug(name){return String(name||'').toLowerCase().replace(/[’']/g,'').replace(/[.?"\\]/g,'').trim().replace(/\s+/g,'_').replace(/[^a-z0-9_]/g,'');}
 let profileCatalog=null;
-const profileCatalogPromise=fetch('/profile-catalog.json?v=20261217-permanent-only',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('Catalog unavailable');return r.json();}).then(x=>(profileCatalog=x)).catch(()=>null);
+const profileCatalogPromise=fetch('/api/profile-catalog?v=20261217-auto-equipment',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('Catalog unavailable');return r.json();}).then(x=>(profileCatalog=x)).catch(()=>null);
 const profileSections=[
  {id:'heroes',title:'Heroes',icon:'🛡️',catalog:'heroes',village:'home',source:p=>p.heroes||[],note:'All Home Village heroes. Locked heroes are dimmed; max-level heroes are highlighted gold.'},
  {id:'builder-heroes',title:'Builder Base Heroes',icon:'🏗️',catalog:'heroes',village:'builderBase',source:p=>p.heroes||[],note:'All Builder Base heroes, including locked heroes.'},
