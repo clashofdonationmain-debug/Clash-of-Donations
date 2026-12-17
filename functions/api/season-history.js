@@ -10,7 +10,7 @@ export async function onRequest({ request, env }) {
   const h={apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,Accept:"application/json"};
   try {
     const [finalRes,freezeRes,clanRes,settingsRes]=await Promise.all([
-      fetch(base+"/cod_season_clan_latest?select=clan_tag,season_key,captured_at,clan_rank,donated,received,member_count&order=captured_at.desc&limit=5000",{headers:h}),
+      fetch(base+"/cod_season_clan_latest?select=clan_tag,season_key,captured_at,clan_rank,clan_name,leader_name,badge_url,donated,received,member_count&order=captured_at.desc&limit=5000",{headers:h}),
       fetch(base+"/cod_season_freeze_status?select=season_key,clan_tag,frozen_at,ok&ok=eq.true&order=frozen_at.desc&limit=5000",{headers:h}),
       fetch(base+"/clans?select=tag,name,leader_name,badge_url,tracking_started_at,approved,removed_at",{headers:h}),
       fetch(base+"/cod_site_settings?id=eq.1&select=season_key",{headers:h})
@@ -25,21 +25,26 @@ export async function onRequest({ request, env }) {
       const raw=String(s.season_key||"").trim(),season=raw.replace(/^COD[-_]/i,"");
       if(!/^\d{4}-\d{2}$/.test(season)||season===currentKey)continue;
       const tag=String(s.clan_tag).toUpperCase(),clan=byTag.get(tag);
-      if(!clan||!clan.tracking_started_at||new Date(s.captured_at)<new Date(clan.tracking_started_at))continue;
+      const hasFrozenIdentity=Boolean(s.clan_name);
+      // New snapshots carry their own identity and remain visible if a clan is later removed.
+      // Legacy snapshots need a live clan row and a valid tracking-start boundary.
+      if(!hasFrozenIdentity&&(!clan||!clan.tracking_started_at||new Date(s.captured_at)<new Date(clan.tracking_started_at)))continue;
       const freeze=frozen.get(String(s.season_key)+"|"+tag);
       if(!freeze||new Date(s.captured_at).getTime()!==new Date(freeze.frozen_at).getTime())continue;
-      recordsByKey.set(season+"|"+tag,{season_key:season,clan_tag:s.clan_tag,name:clan.name||"Unknown Clan",clan_badge_url:clan.badge_url||null,leader:clan.leader_name||"—",donated:Number(s.donated)||0,received:Number(s.received)||0,clan_rank:s.clan_rank,rank:s.clan_rank||0,status:"Completed",is_current:false,captured_at:s.captured_at});
+      recordsByKey.set(season+"|"+tag,{season_key:season,clan_tag:s.clan_tag,name:s.clan_name||clan?.name||"Unknown Clan",clan_badge_url:s.badge_url||clan?.badge_url||null,leader:s.leader_name||clan?.leader_name||"—",donated:Number(s.donated)||0,received:Number(s.received)||0,clan_rank:s.clan_rank,rank:s.clan_rank||0,status:"Completed",is_current:false,captured_at:s.captured_at});
     }
     const allRecords=[...recordsByKey.values()];
-    // Public Season History is deliberately a single-season view: expose only
-    // the newest fully frozen season, never a selectable multi-season archive.
-    const latestSeason=[...new Set(allRecords.map(x=>x.season_key))].sort((a,b)=>b.localeCompare(a))[0]||null;
-    const seasons=latestSeason?[latestSeason]:[];
-    const records=latestSeason?allRecords.filter(x=>x.season_key===latestSeason):[];
+    // Keep a rolling window of the three most recent completed calendar seasons.
+    // The current in-progress season is excluded until its verified freeze completes.
+    const currentMonth=/^[0-9]{4}-[0-9]{2}$/.test(currentKey)?new Date(currentKey+'-01T00:00:00Z'):null;
+    const cutoffMonth=currentMonth?new Date(Date.UTC(currentMonth.getUTCFullYear(),currentMonth.getUTCMonth()-3,1)):null;
+    const retainedRecords=cutoffMonth?allRecords.filter(x=>{const d=new Date(x.season_key+'-01T00:00:00Z');return Number.isFinite(d.getTime())&&d>=cutoffMonth;}):allRecords;
+    const seasons=[...new Set(retainedRecords.map(x=>x.season_key))].sort((a,b)=>b.localeCompare(a));
+    const records=retainedRecords;
     const statusBySeason={};
     for(const season of seasons){statusBySeason[season]="Completed";records.filter(x=>x.season_key===season).sort((a,b)=>b.donated-a.donated).forEach((x,i)=>{if(!x.rank)x.rank=i+1;});}
     const updatedAt=records.reduce((latest,row)=>!latest||new Date(row.captured_at)>new Date(latest)?row.captured_at:latest,null);
-    const response = json({ok:true,seasons,records,season_status:statusBySeason,current_season:currentKey||null,period_label:"Latest completed COD season only",updated_at:updatedAt});
+    const response = json({ok:true,seasons,records,season_status:statusBySeason,current_season:currentKey||null,period_label:"Latest three completed COD seasons",updated_at:updatedAt});
     try { await caches.default.put(cacheKey, response.clone()); } catch {}
     return response;
   } catch { return json({ok:false,error:"History service could not reach Supabase."},502); }
