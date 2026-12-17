@@ -31,13 +31,13 @@ begin
 
   v_retention_cutoff := (date_trunc('month', p_boundary at time zone 'Asia/Kolkata') - interval '2 months')::date;
   delete from public.cod_season_player_latest
-   where season_key ~ '^COD[-_]\\d{4}-\\d{2}$'
+   where season_key ~ '^COD[-_][0-9]{4}-[0-9]{2}$'
      and to_date(regexp_replace(season_key, '^COD[-_]', ''), 'YYYY-MM') < v_retention_cutoff;
   delete from public.cod_season_clan_latest
-   where season_key ~ '^COD[-_]\\d{4}-\\d{2}$'
+   where season_key ~ '^COD[-_][0-9]{4}-[0-9]{2}$'
      and to_date(regexp_replace(season_key, '^COD[-_]', ''), 'YYYY-MM') < v_retention_cutoff;
   delete from public.cod_season_freeze_status
-   where season_key ~ '^COD[-_]\\d{4}-\\d{2}$'
+   where season_key ~ '^COD[-_][0-9]{4}-[0-9]{2}$'
      and to_date(regexp_replace(season_key, '^COD[-_]', ''), 'YYYY-MM') < v_retention_cutoff;
 
   update public.cod_site_settings
