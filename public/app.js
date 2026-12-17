@@ -73,35 +73,19 @@ document.getElementById('clanRows').addEventListener('click',e=>{const row=e.tar
 const profileCache=new Map();
 const profileNum=v=>v===null||v===undefined||v===''?'—':Number.isFinite(Number(v))?Number(v).toLocaleString('en-US'):'—';
 const safeIcon=v=>typeof v==='string'&&/^https:\/\//i.test(v)?v:'';
-function profileSlug(name){return String(name||'').toLowerCase().replace(/\./g,'').replace(/\?/g,'').replace(/’/g,"'").replace(/[^a-z0-9']+/g,'_').replace(/^_|_$/g,'').replace(/'/g,'');}
-function profileImageCandidates(item,sectionId){
- const supplied=safeIcon(item.iconUrls?.medium)||safeIcon(item.iconUrls?.small);
- const slug=profileSlug(item.name);
+function profileAssetSlug(name){return String(name||'').toLowerCase().replace(/[’']/g,'').replace(/[.?"]/g,'').trim().replace(/\s+/g,'_').replace(/[^a-z0-9_]/g,'');}
+function profileAssetUrl(item,sectionId){
+ const slug=profileAssetSlug(item.name);if(!slug)return '';
  const base='https://assets.clashk.ing/';
- const paths={
-  heroes:[`heroes/${slug}/icon.webp`],
-  'builder-heroes':[`heroes/${slug}/icon.webp`],
-  pets:[`pets/${slug}/icon.webp`],
-  troops:[`troops/${slug}/icon.webp`],
-  builder:[`troops/${slug}/icon.webp`],
-  spells:[`spells/${slug}/icon.webp`],
-  equipment:[`equipment/${slug}/icon.webp`]
- };
- return [...new Set([supplied,...(paths[sectionId]||[]).map(p=>base+p)].filter(Boolean))];
+ if(sectionId==='troops'||sectionId==='builder')return base+'troops/'+slug+'/icon.webp';
+ if(sectionId==='spells')return base+'spells/'+slug+'.webp';
+ if(sectionId==='pets')return base+'pets/'+slug+'/icon.webp';
+ if(sectionId==='equipment')return base+'equipment/'+slug+'.webp';
+ return safeIcon(item.iconUrls?.medium||item.iconUrls?.small);
 }
-function profileItem(item,sectionId){
- const candidates=profileImageCandidates(item,sectionId);
- const img=candidates.length?'<img src="'+esc(candidates[0])+'" data-image-fallbacks="'+esc(JSON.stringify(candidates.slice(1)))+'" alt="'+esc(item.name||'Game item')+'" loading="lazy">':'';
- return '<div class="profile-item">'+img+'<span class="profile-item-copy"><b>'+esc(item.name||'Unknown')+'</b><small>Level '+profileNum(item.level)+'</small></span></div>';
-}
-document.addEventListener('error',e=>{
- const img=e.target;
- if(!(img instanceof HTMLImageElement)||!img.matches('[data-image-fallbacks]'))return;
- let next=[];try{next=JSON.parse(img.dataset.imageFallbacks||'[]')}catch{}
- if(next.length){img.src=next.shift();img.dataset.imageFallbacks=JSON.stringify(next);}
- else{img.removeAttribute('data-image-fallbacks');img.hidden=true;}
-},true);
-function profileGroup(title,items,sectionId){if(!Array.isArray(items)||!items.length)return '';return '<section class="profile-group"><h3>'+esc(title)+' · '+items.length+'</h3><div class="profile-items">'+items.map(x=>profileItem(x,sectionId)).join('')+'</div></section>';}
+let activeProfileSectionId='';
+function profileItem(item){const icon=profileAssetUrl(item,activeProfileSectionId);return '<div class="profile-item">'+(icon?'<img src="'+esc(icon)+'" alt="'+esc(item.name||'Game item')+'" loading="lazy" referrerpolicy="no-referrer">':'')+'<span class="profile-item-copy"><b>'+esc(item.name||'Unknown')+'</b><small>Level '+profileNum(item.level)+'</small></span></div>';}
+function profileGroup(title,items){if(!Array.isArray(items)||!items.length)return '';return '<section class="profile-group"><h3>'+esc(title)+' · '+items.length+'</h3><div class="profile-items">'+items.map(profileItem).join('')+'</div></section>';}
 let activeProfileData=null;
 const profileSections=[
  {id:'heroes',title:'Heroes',icon:'🛡️',items:p=>(p.heroes||[]).filter(x=>x.village!=='builderBase'),note:'Each Hero icon with its name and current level.'},
@@ -116,17 +100,19 @@ const profileSections=[
 function openProfileSection(id){
  if(!activeProfileData)return;
  const section=profileSections.find(x=>x.id===id);if(!section)return;
- const items=section.items(activeProfileData);
+ const items=section.items(activeProfileData);activeProfileSectionId=id;
  document.getElementById('profileCategoryGrid').hidden=true;
  document.getElementById('profileSubpage').hidden=false;
  document.getElementById('profileSubpageTitle').textContent=section.title;
  document.getElementById('profileSubpageNote').textContent=section.note;
+ if(['troops','builder','spells','pets','equipment'].includes(id))document.getElementById('profileSubpageNote').textContent=section.note+' · Game icons by ClashKing Assets.';
  const content=document.getElementById('profileSubpageContent');
  if(id==='achievements'){
   content.innerHTML=items.length?'<div class="profile-achievements">'+items.map(a=>'<div class="profile-achievement"><b>'+esc(a.name)+'</b><small>'+profileNum(a.value)+' / '+profileNum(a.target)+' · '+(a.stars??0)+' stars</small></div>').join('')+'</div>':'<div class="empty">No achievement data returned for this player.</div>';
  }else{
   content.innerHTML=items.length?'<section class="profile-group"><h3>'+esc(section.title)+' <span>'+items.length+'</span></h3><div class="profile-items">'+items.map(x=>profileItem(x,id)).join('')+'</div></section>':'<div class="empty">No '+esc(section.title.toLowerCase())+' data returned for this player.</div>';
  }
+ content.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>img.remove(),{once:true}));
  window.scrollTo({top:0,behavior:'instant'});
 }
 function renderPlayerProfile(p){
