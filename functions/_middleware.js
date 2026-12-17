@@ -22,8 +22,12 @@ export async function onRequest({request,env,next}) {
 
   // Reject common secret-file and server-probe scans before any access-settings lookup.
   // These paths are not part of COD; keep legitimate /.well-known routes untouched.
-  const blockedProbe = /(?:^|\\/)(?:\\.env(?:\\.[^/]*)?|\\.git(?:\\/|$)|\\.svn(?:\\/|$)|wp-admin(?:\\/|$)|wp-includes(?:\\/|$)|wp-login\\.php$|(?:php-info|phpinfo|info|server-status)\\.php$)/i;
-  if (blockedProbe.test(path) || path === "/api/config") {
+  const pathParts = path.split("/").filter(Boolean);
+  const blockedProbe = pathParts.some(part =>
+    /^\.env(?:\.[^/]+)?$/i.test(part) ||
+    [".git", ".svn", "wp-admin", "wp-includes"].includes(part.toLowerCase())
+  ) || /(?:wp-login|php-info|phpinfo|info|server-status)\.php$/i.test(path);
+  if (blockedProbe || path === "/api/config") {
     return new Response("Not found", { status:404, headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"} });
   }
 
