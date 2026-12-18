@@ -107,8 +107,10 @@ export async function onRequest({request,env}){
     hFirst=h!==hBefore;
    }
    const useFirstDay=p.dailyFirst||joinedAt>=p.daily;
-   const d=useFirstDay?dayAfterJoin.get(playerTag):(dayBase.get(playerTag)||dayAfterJoin.get(playerTag));
-   const dFirst=useFirstDay||!dayBase.has(playerTag);
+   const dBefore=dayBase.get(playerTag);
+   const beforeDayIsFresh=dBefore&&p.daily.getTime()-new Date(dBefore.captured_at).getTime()<=15*60000;
+   const d=useFirstDay?dayAfterJoin.get(playerTag):(beforeDayIsFresh?dBefore:dayAfterJoin.get(playerTag));
+   const dFirst=useFirstDay||!beforeDayIsFresh;
    return {
     player_tag:playerTag,player_name:r.player_name,exp_level:Number(r.exp_level)||0,
     total_donated:Number(r.donations)||0,total_received:Number(r.donations_received)||0,
