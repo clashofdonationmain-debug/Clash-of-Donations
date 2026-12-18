@@ -107,71 +107,71 @@ export async function onRequest({ request, env }) {
       const todayReset = indiaTime(today,10,30);
       const windowStart = now >= todayReset ? todayReset : new Date(todayReset.getTime()-86400000);
       const recentStart = new Date(now.getTime()-15*60000);
-      const totals = await Promise.all(clans.filter(c=>c.tracking_started_at && Number.isFinite(new Date(c.tracking_started_at).getTime())).map(async clan => {
-        const trackingStart = new Date(clan.tracking_started_at);
-        const firstWindow = trackingStart > windowStart;
-        const baselineAt = firstWindow ? trackingStart : windowStart;
-        const cacheHeaders={apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,Accept:"application/json"};
-        // Reuse a verified result for at most 75 seconds. This keeps the
-        // leaderboard fresh within the 90-second refresh target while avoiding
-        // one expensive snapshot RPC per clan for every visitor request.
+      const trackedClans=clans.filter(c=>c.tracking_started_at && Number.isFinite(new Date(c.tracking_started_at).getTime()));
+      const cacheHeaders={apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,Accept:"application/json"};
+      const work=await Promise.all(trackedClans.map(async clan=>{
+        const trackingStart=new Date(clan.tracking_started_at);
+        const firstWindow=trackingStart>windowStart;
+        const baselineAt=firstWindow?trackingStart:windowStart;
         const cacheUrl=base+"/cod_daily_clan_totals_cache?select=daily_donated,daily_received,calculated_at,window_start&clan_tag=eq."+encodeURIComponent(clan.tag)+"&window_start=eq."+encodeURIComponent(baselineAt.toISOString())+"&limit=1";
-        const readRows=async url=>{const cacheRes=await fetch(url,{headers:cacheHeaders,cache:"no-store"});if(!cacheRes.ok)return null;const rows=await cacheRes.json();return rows[0]||null;};
-        const readCache=async()=>await readRows(cacheUrl);
-        const cachedBeforeRpc=await readCache();
-        const cachedAge=cachedBeforeRpc?.calculated_at?Date.now()-new Date(cachedBeforeRpc.calculated_at).getTime():Infinity;
-        if(cachedBeforeRpc && cachedAge>=0 && cachedAge<=75000 &&
-          Number.isFinite(Number(cachedBeforeRpc.daily_donated)) && Number.isFinite(Number(cachedBeforeRpc.daily_received))) {
-          return {tag:clan.tag,donated:Number(cachedBeforeRpc.daily_donated),received:Number(cachedBeforeRpc.daily_received),complete:true,stale:false,cached_at:cachedBeforeRpc.calculated_at};
+        try{
+          const response=await fetch(cacheUrl,{headers:cacheHeaders,cache:"no-store"});
+          if(!response.ok)return {clan,trackingStart,firstWindow,baselineAt,cached:null};
+          const rows=await response.json();
+          return {clan,trackingStart,firstWindow,baselineAt,cached:rows[0]||null};
+        }catch{return {clan,trackingStart,firstWindow,baselineAt,cached:null};}
+      }));
+      const totals=[];
+      const pending=work.filter(item=>{
+        const age=item.cached?.calculated_at?Date.now()-new Date(item.cached.calculated_at).getTime():Infinity;
+        if(item.cached&&age>=0&&age<=75000&&Number.isFinite(Number(item.cached.daily_donated))&&Number.isFinite(Number(item.cached.daily_received))){
+          totals.push({tag:item.clan.tag,donated:Number(item.cached.daily_donated),received:Number(item.cached.daily_received),complete:true,stale:false});
+          return false;
         }
-        const rpcRes = await fetch(base + "/rpc/cod_daily_clan_totals", {
-          method:"POST",
-          headers:{
-            "apikey":env.SUPABASE_SERVICE_ROLE_KEY,
-            "Authorization":"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,
-            "Content-Type":"application/json",
-            "Accept":"application/json"
-          },
-          body:JSON.stringify({
-            p_clan_tag:clan.tag,
-            p_tracking_started_at:trackingStart.toISOString(),
-            p_window_start:baselineAt.toISOString(),
-            p_recent_after:recentStart.toISOString(),
-            p_first_window:firstWindow
-          })
+        return true;
+      });
+      if(pending.length){
+        const batchItems=pending.map(item=>({
+          tag:item.clan.tag,p_clan_tag:item.clan.tag,
+          p_tracking_started_at:item.trackingStart.toISOString(),
+          p_window_start:item.baselineAt.toISOString(),
+          p_recent_after:recentStart.toISOString(),
+          p_first_window:item.firstWindow
+        }));
+        const batchResponse=await fetch(base+"/rpc/cod_daily_clan_totals_batch",{
+          method:"POST",headers:{...cacheHeaders,"Content-Type":"application/json"},
+          body:JSON.stringify({p_items:batchItems})
         });
-        if (rpcRes.ok) {
-          const result=await rpcRes.json();
-          const total=Array.isArray(result)?result[0]:result;
-          if (total && total.complete===true && Number.isFinite(Number(total.daily_donated)) && Number.isFinite(Number(total.daily_received))) {
-            const savedAt=new Date().toISOString();
-            await fetch(base+"/cod_daily_clan_totals_cache?on_conflict=clan_tag,window_start",{
-              method:"POST",
-              headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},
-              body:JSON.stringify({clan_tag:clan.tag,window_start:baselineAt.toISOString(),daily_donated:Number(total.daily_donated),daily_received:Number(total.daily_received),calculated_at:savedAt})
-            });
-            return {tag:clan.tag,donated:Number(total.daily_donated),received:Number(total.daily_received),complete:true,stale:false};
+        let batchRows=[];
+        if(batchResponse.ok){
+          const payload=await batchResponse.json();
+          batchRows=Array.isArray(payload)?payload:[];
+        }
+        const byTag=new Map(batchRows.map(row=>[String(row.tag||"").toUpperCase(),row]));
+        const cacheWrites=[];
+        for(const item of pending){
+          const result=byTag.get(String(item.clan.tag).toUpperCase());
+          if(result?.complete===true&&Number.isFinite(Number(result.daily_donated))&&Number.isFinite(Number(result.daily_received))){
+            const donated=Number(result.daily_donated),received=Number(result.daily_received);
+            totals.push({tag:item.clan.tag,donated,received,complete:true,stale:false});
+            cacheWrites.push({clan_tag:item.clan.tag,window_start:item.baselineAt.toISOString(),daily_donated:donated,daily_received:received,calculated_at:now.toISOString()});
+          }else{
+            const cached=item.cached;
+            const age=cached?.calculated_at?Date.now()-new Date(cached.calculated_at).getTime():Infinity;
+            if(cached&&age>=0&&age<=90000&&Number.isFinite(Number(cached.daily_donated))&&Number.isFinite(Number(cached.daily_received))){
+              totals.push({tag:item.clan.tag,donated:Number(cached.daily_donated),received:Number(cached.daily_received),complete:true,stale:true});
+            }else totals.push({tag:item.clan.tag,complete:false});
           }
         }
-        // Only use a cache from this exact 10:30 AM IST reset window, and
-        // only when it is very recent. Never show yesterday's daily total
-        // as today's value when the live calculation is unavailable.
-        const cached=await readCache();
-        const cacheAge=cached?.calculated_at?Date.now()-new Date(cached.calculated_at).getTime():Infinity;
-        if(cached && cacheAge>=0 && cacheAge<=90000 &&
-          Number.isFinite(Number(cached.daily_donated)) && Number.isFinite(Number(cached.daily_received))) {
-          return {
-            tag:clan.tag,
-            donated:Number(cached.daily_donated),
-            received:Number(cached.daily_received),
-            complete:true,
-            stale:true,
-            cached_window_start:cached.window_start||null,
-            cached_at:cached.calculated_at||null
-          };
+        if(cacheWrites.length){
+          try{
+            await fetch(base+"/cod_daily_clan_totals_cache?on_conflict=clan_tag,window_start",{
+              method:"POST",headers:{...cacheHeaders,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},
+              body:JSON.stringify(cacheWrites)
+            });
+          }catch{}
         }
-        return {tag:clan.tag,complete:false};
-      }));
+      }
       for (const total of totals) {
         const clan=clans.find(c=>c.tag===total.tag);
         if (clan && total.complete) {
