@@ -5,7 +5,7 @@ let departedCache = { expiresAt: 0, tagsKey: "", rows: [] };
 let clansApiCache = { expiresAt: 0, payload: null };
 // Supabase service-role credentials remain server-side in Cloudflare Pages secrets.
 export async function onRequest({ request, env }) {
-  const headers = { "Cache-Control": "public, max-age=0, s-maxage=60", "Content-Type": "application/json" };
+  const headers = { "Cache-Control": "public, max-age=0, s-maxage=90", "Content-Type": "application/json" };
   // Cache only this public leaderboard response at Cloudflare's edge for 60 seconds.
   // This is separate from Supabase and does not cache sync writes or private endpoints.
   const cacheKey = new Request(new URL(request.url).toString(), { method: "GET" });
@@ -56,7 +56,7 @@ export async function onRequest({ request, env }) {
         });
         if (!departedRes.ok) return Response.json({ clans: [], configured: true, error: "Could not load departed donation totals." }, { status: 502, headers });
         departedRows = await departedRes.json();
-        departedCache = { rows: departedRows, tagsKey, expiresAt: Date.now() + 60000 };
+        departedCache = { rows: departedRows, tagsKey, expiresAt: Date.now() + 90000 };
       }
     }
     const minusByClan = new Map();
@@ -182,7 +182,7 @@ export async function onRequest({ request, env }) {
       }
     }
     const payload = { clans, banned, configured: true };
-    clansApiCache = { payload, expiresAt: Date.now() + 60000 };
+    clansApiCache = { payload, expiresAt: Date.now() + 90000 };
     const response = Response.json(payload, { headers });
     try { await caches.default.put(cacheKey, response.clone()); } catch {}
     return response;
