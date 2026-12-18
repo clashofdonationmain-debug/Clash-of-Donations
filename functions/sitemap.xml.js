@@ -3,6 +3,12 @@ const SITEMAP = `<?xml version="1.0" encoding="UTF-8"?>
   <url>
     <loc>https://clashofdonations.com/</loc>
   </url>
+  <url>
+    <loc>https://clashofdonations.com/about</loc>
+  </url>
+  <url>
+    <loc>https://clashofdonations.com/clash-of-clans-donation-leaderboard</loc>
+  </url>
 </urlset>`;
 
 export function onRequest({ request }) {
