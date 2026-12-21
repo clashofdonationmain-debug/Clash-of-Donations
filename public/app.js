@@ -184,9 +184,9 @@ try{const cached=JSON.parse(localStorage.getItem(PLAYER_RANKING_CACHE_KEY)||'nul
 async function loadPlayerRankings(){
  const status=document.getElementById('playerStatus');
  const rows=document.getElementById('playerRows'),levels=document.getElementById('levelRows');
- if(status)status.textContent='Loading verified player rankings…';
- if(rows)rows.innerHTML='<tr><td colspan="5" class="empty">Loading verified player rankings…</td></tr>';
- if(levels)levels.innerHTML='<tr><td colspan="5" class="empty">Loading verified player levels…</td></tr>';
+ const hasCachedRows=playerRankingsLoaded&&Array.isArray(playerRankingData.top_donations)&&playerRankingData.top_donations.length>0;
+ if(status)status.textContent=hasCachedRows?'Refreshing verified player rankings…':'Loading verified player rankings…';
+ if(!hasCachedRows){if(rows)rows.innerHTML='<tr><td colspan="5" class="empty">Loading verified player rankings…</td></tr>';if(levels)levels.innerHTML='<tr><td colspan="5" class="empty">Loading verified player levels…</td></tr>';}else{renderPlayerRankings();}
  let lastError=null;
  for(let attempt=0;attempt<2;attempt++){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
@@ -205,10 +205,12 @@ async function loadPlayerRankings(){
    return;
   }catch(err){lastError=err;clearTimeout(timer);if(attempt===0)await new Promise(resolve=>setTimeout(resolve,700));}
  }
- const message='Player data is temporarily unavailable. Tap Players or Level again to retry.';
- if(status)status.textContent=message+(lastError?.message?' ('+lastError.message+')':'');
- if(rows)rows.innerHTML='<tr><td colspan="5" class="empty">'+message+'</td></tr>';
- if(levels)levels.innerHTML='<tr><td colspan="5" class="empty">'+message+'</td></tr>';
+ const message='Live refresh unavailable; showing the last saved verified snapshot.';
+ if(hasCachedRows){renderPlayerRankings();if(status)status.textContent=message+' Updated '+timeLabel(playerRankingData.updated_at);return;}
+ const emptyMessage='Player data is temporarily unavailable. Tap Players or Level again to retry.';
+ if(status)status.textContent=emptyMessage+(lastError?.message?' ('+lastError.message+')':'');
+ if(rows)rows.innerHTML='<tr><td colspan="5" class="empty">'+emptyMessage+'</td></tr>';
+ if(levels)levels.innerHTML='<tr><td colspan="5" class="empty">'+emptyMessage+'</td></tr>';
  playerRankingsLoaded=false;
 }function renderPlayerRankings(){
  if(!playerRankingData||!Array.isArray(playerRankingData.top_donations))return;
