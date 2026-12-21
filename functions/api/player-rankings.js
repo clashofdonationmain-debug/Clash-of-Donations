@@ -13,7 +13,7 @@ export async function onRequest({request,env}){
    method:"POST",
    headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",Accept:"application/json"},
    body:JSON.stringify({p_now:new Date().toISOString()}),
-   cache:"no-store"
+   cache:"no-store",signal:AbortSignal.timeout(10000)
   });
   if(!response.ok){
    const detail=(await response.text()).slice(0,500);
