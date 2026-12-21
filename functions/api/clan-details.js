@@ -22,25 +22,28 @@ export async function onRequest({request,env}){
   // Last successfully synced roster remains the fallback during a short upstream sync delay.
   // These three reads do not depend on one another. Run them together so
   // detail-page latency is close to the slowest query, not the sum of all queries.
-  const [activeRes,departedRes,snapshotRes]=await Promise.all([
-   get("/cod_current_members?select=player_tag,donations,donations_received,player_name,exp_level,town_hall_level,last_seen_at,joined_at&clan_tag=eq."+encodeURIComponent(tag)+"&order=last_seen_at.desc&limit=100"),
-   fetch(base+"/rpc/cod_departed_totals",{
-    method:"POST",headers:{...headers,"Content-Type":"application/json"},signal:requestSignal(),cache:"no-store",
-    body:JSON.stringify({p_clan_tags:[tag]})
-   }),
-   fetch(base+"/rpc/cod_clan_detail_snapshots",{
-    method:"POST",
-    headers:{...headers,"Content-Type":"application/json"},signal:requestSignal(),cache:"no-store",
-    body:JSON.stringify({
-     p_clan_tag:tag,
-     p_now:now.toISOString(),
-     p_hourly_start:p.hourly.toISOString(),
-     p_daily_start:p.daily.toISOString(),
-     p_tracking_start:p.trackingStart.toISOString()
-    })
+  // Optional period/departed RPCs must never block the core clan roster.
+  const optionalPost=(name,body)=>fetch(base+"/rpc/"+name,{
+   method:"POST",headers:{...headers,"Content-Type":"application/json"},signal:requestSignal(),cache:"no-store",
+   body:JSON.stringify(body)
+  }).catch(()=>null);
+  const [activeResult,departedRes,snapshotRes]=await Promise.all([
+   (async()=>{
+    let response=await get("/cod_current_members?select=player_tag,donations,donations_received,player_name,exp_level,town_hall_level,last_seen_at,joined_at&clan_tag=eq."+encodeURIComponent(tag)+"&order=last_seen_at.desc&limit=100").catch(()=>null);
+    // Keep the roster visible if optional timestamp/level columns differ in an older database schema.
+    if(!response||!response.ok){
+     response=await get("/cod_current_members?select=player_tag,donations,donations_received,player_name,exp_level&clan_tag=eq."+encodeURIComponent(tag)+"&limit=100").catch(()=>null);
+    }
+    return response;
+   })(),
+   optionalPost("cod_departed_totals",{p_clan_tags:[tag]}),
+   optionalPost("cod_clan_detail_snapshots",{
+    p_clan_tag:tag,p_now:now.toISOString(),p_hourly_start:p.hourly.toISOString(),
+    p_daily_start:p.daily.toISOString(),p_tracking_start:p.trackingStart.toISOString()
    })
   ]);
-  if(!activeRes.ok)return json({ok:false,error:"Could not load saved clan roster"},502);
+  const activeRes=activeResult;
+  if(!activeRes?.ok)return json({ok:false,error:"Could not load saved clan roster"},502);
   // Donation totals and period snapshots are enhancements, not prerequisites
   // for showing the verified roster. A failed secondary RPC must not blank the
   // entire clan page: current roster values are a safe fallback.
