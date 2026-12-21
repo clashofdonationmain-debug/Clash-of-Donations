@@ -14,7 +14,7 @@ export async function onRequest({request,env}){
  const cacheKey=new Request(new URL(request.url).toString(),{method:"GET"});
  try{const cached=await caches.default.match(cacheKey);if(cached)return cached;}catch{}
  const base=env.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1",key=env.SUPABASE_SERVICE_ROLE_KEY,headers={apikey:key,Authorization:"Bearer "+key,Accept:"application/json"};
- const now=new Date(),enc=d=>encodeURIComponent(d.toISOString()),get=path=>fetch(base+path,{headers});
+ const now=new Date(),enc=d=>encodeURIComponent(d.toISOString()),requestSignal=()=>AbortSignal.timeout(12000),get=path=>fetch(base+path,{headers,signal:requestSignal(),cache:"no-store"});
  try{
   const cr=await get("/clans?select=tag,name,leader_name,leader_player_tag,description,badge_url,approved,removed_at,tracking_started_at,clan_snapshots(donated,received,member_count,captured_at)&clan_snapshots.order=captured_at.desc&clan_snapshots.limit=1&tag=eq."+encodeURIComponent(tag)+"&limit=1");
   if(!cr.ok)return json({ok:false,error:"Could not load clan profile"},502);
@@ -25,12 +25,12 @@ export async function onRequest({request,env}){
   const [activeRes,departedRes,snapshotRes]=await Promise.all([
    get("/cod_current_members?select=player_tag,donations,donations_received,player_name,exp_level,town_hall_level,last_seen_at,joined_at&clan_tag=eq."+encodeURIComponent(tag)+"&order=last_seen_at.desc&limit=100"),
    fetch(base+"/rpc/cod_departed_totals",{
-    method:"POST",headers:{...headers,"Content-Type":"application/json"},
+    method:"POST",headers:{...headers,"Content-Type":"application/json"},signal:requestSignal(),cache:"no-store",
     body:JSON.stringify({p_clan_tags:[tag]})
    }),
    fetch(base+"/rpc/cod_clan_detail_snapshots",{
     method:"POST",
-    headers:{...headers,"Content-Type":"application/json"},
+    headers:{...headers,"Content-Type":"application/json"},signal:requestSignal(),cache:"no-store",
     body:JSON.stringify({
      p_clan_tag:tag,
      p_now:now.toISOString(),
