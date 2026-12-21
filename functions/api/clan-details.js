@@ -49,8 +49,8 @@ export async function onRequest({request,env}){
   // entire clan page: current roster values are a safe fallback.
   const [activeMembers,departedRows,snapshotData]=await Promise.all([
    activeRes.json(),
-   departedRes.ok?departedRes.json().catch(()=>[]):Promise.resolve([]),
-   snapshotRes.ok?snapshotRes.json().catch(()=>({})):Promise.resolve({})
+   departedRes?.ok?departedRes.json().catch(()=>[]):Promise.resolve([]),
+   snapshotRes?.ok?snapshotRes.json().catch(()=>({})):Promise.resolve({})
   ]);
   const activePlayerTags=new Set(activeMembers.map(m=>clean(m.player_tag)));
   const departed=departedRows[0]||{};
