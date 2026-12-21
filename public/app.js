@@ -186,7 +186,7 @@ async function loadPlayerRankings(){
  for(let attempt=0;attempt<2;attempt++){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
   try{
-   const r=await fetch('/api/player-rankings',{cache:'no-store',headers:{Accept:'application/json'},signal:controller.signal});
+   const r=await fetch('/api/player-rankings?build=20261221-v7',{cache:'no-store',headers:{Accept:'application/json'},signal:controller.signal});
    const type=r.headers.get('content-type')||'';
    if(!type.includes('application/json'))throw Error('Player service returned an invalid response ('+r.status+').');
    const d=await r.json();
@@ -234,6 +234,9 @@ setInterval(renderApiUpdateAge,10000);
 document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;if(!clanRefreshBusy){clanRefreshBusy=true;try{await loadClans()}finally{clanRefreshBusy=false}}const playersVisible=document.getElementById('page-players').classList.contains('active')||document.getElementById('page-levels').classList.contains('active');if(playersVisible&&!playerRefreshBusy){playerRefreshBusy=true;try{await loadPlayerRankings()}finally{playerRefreshBusy=false}}const historyVisible=document.getElementById('page-seasons').classList.contains('active')&&!document.querySelector('#historyRows .season-player-details');if(historyVisible&&!historyRefreshBusy){historyRefreshBusy=true;try{await loadSeasonHistory()}finally{historyRefreshBusy=false}}if(document.getElementById('page-clan-details').classList.contains('active')&&activeDetailTag&&!detailBusy){await loadClanDetails(activeDetailTag)}});
 async function loadSocialLinks(){try{const r=await fetch('/api/site-settings',{cache:'no-store'});if(!r.ok)return;const d=await r.json(),links=d.links||{},root=document.getElementById('socialLinks');const entries=[['Instagram',links.instagram],['Telegram',links.telegram],['Facebook',links.facebook]];root.innerHTML=entries.filter(x=>x[1]).map(x=>'<a href="'+esc(x[1])+'" target="_blank" rel="noopener noreferrer">'+x[0]+'</a>').join('');}catch{}}
 loadSocialLinks();
+// Ensure direct links to Players/Level always trigger the first data load after all UI handlers are ready.
+(()=>{const active=document.querySelector('.page.active');if(active&&(active.id==='page-players'||active.id==='page-levels')&&!playerRankingsLoaded&&!playerInitialLoadBusy){playerInitialLoadBusy=true;loadPlayerRankings().finally(()=>{playerInitialLoadBusy=false;});}})();
+
 document.querySelectorAll('.clan-type').forEach(btn=>btn.addEventListener('click',()=>{
  const kind=btn.dataset.clanType;
  activeClanType=activeClanType===kind?'':kind;
