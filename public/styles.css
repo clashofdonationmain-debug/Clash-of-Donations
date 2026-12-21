@@ -1755,3 +1755,9 @@ body.minus-modal-open { overflow: hidden !important; }
 .profile-category-card[data-kind="spells"]{--profile-card-a:#493078;--profile-card-b:#24183f;--profile-card-border:#aa86f4;--profile-card-glow:#a889ff}
 .profile-category-card[data-kind="equipment"]{--profile-card-a:#15565a;--profile-card-b:#102c3b;--profile-card-border:#4ed0d5;--profile-card-glow:#45e4e8}
 @media(max-width:600px){.profile-category-card{min-height:128px!important;padding:17px!important}.profile-category-card b{font-size:15px!important}}
+
+/* Mobile navigation and controls: prevent tap delay/overlap and keep menu above page. */
+button,.nav-link,.nav-grid,.hamburger,select,input{touch-action:manipulation}
+.site-header{z-index:1000}
+.main-nav.open,.quick-pop.open{z-index:1002;pointer-events:auto}
+.nav-link,.nav-grid,.hamburger{position:relative;z-index:1;min-height:44px}
