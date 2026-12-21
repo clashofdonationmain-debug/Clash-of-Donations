@@ -178,8 +178,96 @@ document.addEventListener('click',e=>{const target=e.target.closest('[data-playe
 const DETAIL_RANK_MODE_KEY='cod:clan-detail-rank-mode:v1';const validDetailRankModes=['hourly','daily','total'];function getSavedDetailRankMode(){try{const saved=localStorage.getItem(DETAIL_RANK_MODE_KEY);return validDetailRankModes.includes(saved)?saved:'hourly';}catch{return 'hourly';}}function setDetailRankMode(mode,save=true){const selected=validDetailRankModes.includes(mode)?mode:'hourly';document.querySelectorAll('.player-rank-tab').forEach(btn=>{const active=btn.dataset.rankMode===selected;btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',String(active));});if(save){try{localStorage.setItem(DETAIL_RANK_MODE_KEY,selected);}catch{}}return selected;}setDetailRankMode(getSavedDetailRankMode(),false);document.querySelectorAll('.player-rank-tab').forEach(btn=>btn.addEventListener('click',()=>{setDetailRankMode(btn.dataset.rankMode,true);if(activeDetailData)renderClanDetailPlayers(activeDetailData);}));let activeDetailTag='';let activeDetailData=null;let detailBusy=false;let detailRequestId=0;const detailCache=new Map();restoreRouteDetails(initialPage,initialRouteTag);function openClanDetails(tag){activeDetailTag=tag;const cachedClan=clans.find(c=>String(c.tag||'').toUpperCase()===String(tag||'').toUpperCase());if(cachedClan){document.getElementById('detailClanName').textContent=cachedClan.name||'Clan Details';document.getElementById('detailClanTag').textContent=cachedClan.tag||tag;document.getElementById('detailDescription').textContent=cachedClan.description||'Loading verified clan description…';document.getElementById('detailLeader').textContent=cachedClan.leader||'—';document.getElementById('detailLeaderTag').textContent=cachedClan.leader_player_tag||'—';document.getElementById('detailMemberCount').textContent=num(cachedClan.member_count);document.getElementById('detailTotalDonated').textContent=num(cachedClan.donated);document.getElementById('detailTotalReceived').textContent=num(cachedClan.received);document.getElementById('detailBadge').hidden=false;configureClanBadge(document.getElementById('detailBadge'),cachedClan.badge_url,cachedClan.tag||tag);}showPage('clan-details',{tag});loadClanDetails(tag)}
 function openPlayerProfile(tag){const current=document.querySelector('.page.active');if(current&&current.id!=='page-player-details')playerReturnPage=current.id.replace('page-','');const input=document.getElementById('profileTagSearch');if(input)input.value=tag||'';showPage('player-details',{tag});if(tag)loadPlayerProfile(tag);}
 function restoreRouteDetails(name,tag){if(name==='clan-details'&&tag){activeDetailTag=tag;detailCache.delete(tag);loadClanDetails(tag,true);}else if(name==='player-details'&&tag){const input=document.getElementById('profileTagSearch');if(input)input.value=tag;loadPlayerProfile(tag);}}
-function renderClanDetailPlayers(data){const rows=document.getElementById('detailPlayerRows');const players=Array.isArray(data?.players)?data.players:[];const mode=setDetailRankMode(getSavedDetailRankMode(),false);const val=v=>v===null||v===undefined?'—':num(v);rows.dataset.loaded='1';rows.dataset.mode=mode;const metric=p=>mode==='hourly'?p.hourly_donated:mode==='daily'?p.daily_donated:p.total_donated;const ranked=[...players].sort((a,b)=>{const av=metric(a),bv=metric(b);const aMissing=av===null||av===undefined,bMissing=bv===null||bv===undefined;if(aMissing!==bMissing)return aMissing?1:-1;const diff=(Number(bv)||0)-(Number(av)||0);return diff||((Number(b.total_donated)||0)-(Number(a.total_donated)||0));});rows.innerHTML=ranked.length?ranked.map((p,i)=>'<tr><td data-label="RANK"><b class="player-rank">#'+(i+1)+'</b></td><td data-label="XP LEVEL"><span class="xp-level-badge">'+esc(p.exp_level??'—')+'</span></td><td data-label="PLAYER"><button type="button" class="player-profile-link" data-player-tag="'+esc(p.player_tag)+'">'+esc(p.player_name)+'</button><br><small>'+esc(p.player_tag)+'</small></td><td data-label="HOURLY DONATED">'+val(p.hourly_donated)+'</td><td data-label="HOURLY RECEIVED">'+val(p.hourly_received)+'</td><td data-label="DAILY DONATED">'+val(p.daily_donated)+'</td><td data-label="DAILY RECEIVED">'+val(p.daily_received)+'</td><td data-label="TOTAL DONATED">'+num(p.total_donated)+'</td><td data-label="TOTAL RECEIVED">'+num(p.total_received)+'</td></tr>').join(''):'<tr><td colspan="9" class="empty">No verified player snapshots have been collected for this clan yet.</td></tr>';document.getElementById('detailPlayerStatus').textContent=players.length+' verified players · Updated '+timeLabel(data.updated_at||data.clan?.captured_at||null)+' · — means a reliable period baseline is not available';document.getElementById('detailPeriodNote').textContent='Daily reset 10:30 AM IST · Hourly reset every hour · — = baseline unavailable';}
-async function loadClanDetails(tag,force=false){const requestId=++detailRequestId;activeDetailData=null;detailBusy=true;const rows=document.getElementById('detailPlayerRows');rows.dataset.loaded='';rows.innerHTML='<tr><td colspan="9" class="empty">Loading clan profile and verified player snapshots…</td></tr>';document.getElementById('detailPlayerStatus').textContent='Loading clan details…';try{let d;const cached=detailCache.get(tag);if(!force&&cached&&Date.now()-cached.at<90000){d=cached.data;}else{const r=await fetch('/api/clan-details?tag='+encodeURIComponent(tag),{cache:'no-store',headers:{Accept:'application/json'},signal:AbortSignal.timeout(18000)});const contentType=r.headers.get('content-type')||'';if(!contentType.includes('application/json')){const body=(await r.text()).slice(0,160);throw Error(r.status===403?'Cloudflare blocked the clan detail request (403). Please retry shortly.':'Clan details returned a non-JSON response ('+r.status+').');}d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||'Clan details unavailable');detailCache.set(tag,{at:Date.now(),data:d});}if(requestId!==detailRequestId||tag!==activeDetailTag)return;const c=d.clan;document.getElementById('detailClanName').textContent=c.name||'Clan Details';document.getElementById('detailClanTag').textContent=c.tag||'—';document.getElementById('detailDescription').textContent=c.description||'No clan description is available from the official API.';document.getElementById('detailLeader').textContent=c.leader||'—';document.getElementById('detailLeaderTag').textContent=c.leader_player_tag||'Not available';document.getElementById('detailMemberCount').textContent=num(c.member_count);document.getElementById('detailBadge').hidden=false;const detailClan=clans.find(x=>String(x.tag||'').toUpperCase()===String(c.tag||tag).toUpperCase());configureClanBadge(document.getElementById('detailBadge'),c.badge_url||detailClan?.badge_url,c.tag||tag);document.getElementById('detailTotalDonated').textContent=num(c.total_donated);document.getElementById('detailTotalReceived').textContent=num(c.total_received);activeDetailData=d;renderClanDetailPlayers(d);}catch(err){if(requestId!==detailRequestId||tag!==activeDetailTag)return;rows.innerHTML='<tr><td colspan="9" class="empty">'+esc(err.message||'Could not load clan details')+'</td></tr>';document.getElementById('detailPlayerStatus').textContent=(err.name==='TimeoutError'||err.name==='AbortError')?'Clan data request timed out. Tap the clan again to retry.':'Verified detail data unavailable · '+(err.message||'Please retry.');}finally{if(requestId===detailRequestId)detailBusy=false;}}document.getElementById('clanSearchBtn').addEventListener('click',renderClans);document.getElementById('clanSearch').addEventListener('input',renderClans);document.getElementById('tagFilter').addEventListener('input',renderClans);document.getElementById('clanSort').addEventListener('change',renderClans);document.getElementById('reloadClans').addEventListener('click',loadClans);const PLAYER_RANKING_CACHE_KEY='cod:player-rankings:v3';
+function renderClanDetailPlayers(data){
+ const rows=document.getElementById('detailPlayerRows');
+ if(!rows)return;
+ const players=Array.isArray(data?.players)?data.players.filter(p=>p&&typeof p==='object'&&!Array.isArray(p)):[];
+ const mode=setDetailRankMode(getSavedDetailRankMode(),false);
+ const val=v=>v===null||v===undefined?'—':num(v);
+ rows.dataset.loaded='1';rows.dataset.mode=mode;
+ const metric=p=>mode==='hourly'?p.hourly_donated:mode==='daily'?p.daily_donated:p.total_donated;
+ const ranked=[...players].sort((a,b)=>{
+  const av=metric(a),bv=metric(b),am=av===null||av===undefined,bm=bv===null||bv===undefined;
+  if(am!==bm)return am?1:-1;
+  return (Number(bv)||0)-(Number(av)||0)||((Number(b.total_donated)||0)-(Number(a.total_donated)||0));
+ });
+ rows.innerHTML=ranked.length?ranked.map((p,i)=>'<tr><td data-label="RANK"><b class="player-rank">#'+(i+1)+'</b></td><td data-label="XP LEVEL"><span class="xp-level-badge">'+esc(p.exp_level??'—')+'</span></td><td data-label="PLAYER"><button type="button" class="player-profile-link" data-player-tag="'+esc(p.player_tag||'')+'">'+esc(p.player_name||'Unknown player')+'</button><br><small>'+esc(p.player_tag||'')+'</small></td><td data-label="HOURLY DONATED">'+val(p.hourly_donated)+'</td><td data-label="HOURLY RECEIVED">'+val(p.hourly_received)+'</td><td data-label="DAILY DONATED">'+val(p.daily_donated)+'</td><td data-label="DAILY RECEIVED">'+val(p.daily_received)+'</td><td data-label="TOTAL DONATED">'+num(p.total_donated)+'</td><td data-label="TOTAL RECEIVED">'+num(p.total_received)+'</td></tr>').join(''):'<tr><td colspan="9" class="empty">No verified player snapshots have been collected for this clan yet.</td></tr>';
+ const status=document.getElementById('detailPlayerStatus');
+ if(status)status.textContent=players.length+' verified players · Updated '+timeLabel(data?.updated_at||data?.clan?.captured_at||null)+' · — means a reliable period baseline is not available';
+ const note=document.getElementById('detailPeriodNote');
+ if(note)note.textContent='Daily reset 10:30 AM IST · Hourly reset every hour · — = baseline unavailable';
+}
+const detailPromises=new Map();
+function applyClanDetailPayload(data,tag){
+ const c=data?.clan;
+ if(!c||typeof c!=='object')throw Error('Clan profile response is incomplete.');
+ document.getElementById('detailClanName').textContent=c.name||'Clan Details';
+ document.getElementById('detailClanTag').textContent=c.tag||tag||'—';
+ document.getElementById('detailDescription').textContent=c.description||'No clan description is available from the official API.';
+ document.getElementById('detailLeader').textContent=c.leader||'—';
+ document.getElementById('detailLeaderTag').textContent=c.leader_player_tag||'Not available';
+ document.getElementById('detailMemberCount').textContent=num(c.member_count);
+ const badge=document.getElementById('detailBadge');
+ if(badge){badge.hidden=false;const detailClan=clans.find(x=>String(x.tag||'').toUpperCase()===String(c.tag||tag).toUpperCase());configureClanBadge(badge,c.badge_url||detailClan?.badge_url,c.tag||tag);}
+ document.getElementById('detailTotalDonated').textContent=num(c.total_donated);
+ document.getElementById('detailTotalReceived').textContent=num(c.total_received);
+ activeDetailData=data;
+ renderClanDetailPlayers(data);
+}
+async function loadClanDetails(tag,force=false){
+ const clean=String(tag||'').trim().toUpperCase();
+ if(!clean)return;
+ if(detailPromises.has(clean))return detailPromises.get(clean);
+ const requestId=++detailRequestId;
+ activeDetailTag=clean;
+ detailBusy=true;
+ const rows=document.getElementById('detailPlayerRows');
+ const cacheKey='cod:clan-detail:v2:'+clean;
+ let cached=detailCache.get(clean)||null;
+ if(!cached){
+  try{const saved=JSON.parse(localStorage.getItem(cacheKey)||'null');if(saved?.data?.clan)cached=saved;}catch{}
+ }
+ if(cached?.data){
+  try{applyClanDetailPayload(cached.data,clean);}catch(error){console.warn('COD cached clan detail invalid',error);cached=null;}
+ }
+ if(rows&&!cached?.data){rows.dataset.loaded='';rows.innerHTML='<tr><td colspan="9" class="empty">Loading verified clan player snapshots…</td></tr>';}
+ const status=document.getElementById('detailPlayerStatus');
+ if(status)status.textContent=cached?.data?'Showing saved verified clan data · Checking for updates…':'Loading clan details…';
+ const task=(async()=>{
+  try{
+   if(!force&&cached?.data&&Date.now()-cached.at<90000)return;
+   const response=await fetch('/api/clan-details?tag='+encodeURIComponent(clean)+'&build=20261222-v2',{cache:'no-store',headers:{Accept:'application/json'},signal:AbortSignal.timeout(18000)});
+   const contentType=response.headers.get('content-type')||'';
+   if(!contentType.toLowerCase().includes('application/json'))throw Error('Clan details returned a non-JSON response ('+response.status+').');
+   const raw=await response.json();
+   if(!response.ok||!raw?.ok)throw Error(raw?.error||'Clan details unavailable ('+response.status+').');
+   const data=raw.data||raw.result||raw;
+   if(!data?.clan||!Array.isArray(data.players))throw Error('Clan detail response is missing the clan or player list.');
+   if(requestId!==detailRequestId||clean!==activeDetailTag)return;
+   const entry={at:Date.now(),data};
+   detailCache.set(clean,entry);
+   try{localStorage.setItem(cacheKey,JSON.stringify(entry));}catch(storageError){console.warn('COD clan detail cache unavailable',storageError);}
+   applyClanDetailPayload(data,clean);
+  }catch(error){
+   if(requestId!==detailRequestId||clean!==activeDetailTag)return;
+   console.error('COD clan details load failed',error);
+   if(cached?.data){
+    try{applyClanDetailPayload(cached.data,clean);}catch{}
+    if(status)status.textContent='Showing saved verified data · Live refresh failed: '+(error?.message||'Please retry.');
+   }else{
+    if(rows)rows.innerHTML='<tr><td colspan="9" class="empty">'+esc(error?.message||'Could not load verified clan players.')+'</td></tr>';
+    if(status)status.textContent=error?.name==='TimeoutError'||error?.name==='AbortError'?'Clan data request timed out. Tap Retry or reopen the clan.':'Verified clan data unavailable · '+(error?.message||'Please retry.');
+    document.getElementById('detailDescription').textContent='Clan description could not be loaded. Please retry.';
+   }
+  }finally{
+   if(requestId===detailRequestId)detailBusy=false;
+   detailPromises.delete(clean);
+  }
+ })();
+ detailPromises.set(clean,task);
+ return task;
+}
+document.getElementById('clanSearchBtn').addEventListener('click',renderClans);document.getElementById('clanSearch').addEventListener('input',renderClans);document.getElementById('tagFilter').addEventListener('input',renderClans);document.getElementById('clanSort').addEventListener('change',renderClans);document.getElementById('reloadClans').addEventListener('click',loadClans);const PLAYER_RANKING_CACHE_KEY='cod:player-rankings:v3';
 let playerRankingData={top_donations:[],top_received:[],daily_donations:[],daily_received:[],highest_levels:[],player_count:0,updated_at:null};
 try{const cached=JSON.parse(localStorage.getItem(PLAYER_RANKING_CACHE_KEY)||'null');if(cached&&Array.isArray(cached.highest_levels)&&Array.isArray(cached.top_donations)){playerRankingData=cached;playerRankingsLoaded=true;}}catch{}
 async function loadPlayerRankingsOnce(){
