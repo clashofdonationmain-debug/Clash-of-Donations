@@ -401,7 +401,9 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
   if(metric==='minus'){renderMinus();return}
   head.innerHTML=originalHead;
   const sort=document.getElementById('clanSort');sort.value=metric;
-  renderClans();
+  saveClanSettings();
+  // Metric switcher must refresh the API data as well as changing the display.
+  loadClans();
  }
  switcher.addEventListener('change',()=>select(switcher.value));
  async function openDetails(tag){
