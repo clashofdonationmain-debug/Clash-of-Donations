@@ -56,15 +56,17 @@ function saveClanSettings(){
 function restoreClanSettings(){
  try{
   const raw=localStorage.getItem(CLAN_SETTINGS_KEY);
-  if(!raw)return;
+  if(!raw){if(clanRemember)clanRemember.checked=false;return;}
   const saved=JSON.parse(raw);
+  if(!saved||typeof saved!=='object')throw Error('Invalid saved clan settings');
+  if(clanRemember)clanRemember.checked=true;
   const sort=document.getElementById('clanSort');
   if(['daily_donated','daily_received','donated','received','minus'].includes(saved.sort))sort.value=saved.sort;
   document.getElementById('clanSearch').value=typeof saved.search==='string'?saved.search:'';
   document.getElementById('tagFilter').value=typeof saved.tag==='string'?saved.tag:'';
   activeClanType=['','fair','ac','private'].includes(saved.clanType)?saved.clanType:'';
   document.querySelectorAll('.clan-type').forEach(btn=>btn.classList.toggle('active',btn.dataset.clanType===activeClanType));
- }catch{try{localStorage.removeItem(CLAN_SETTINGS_KEY)}catch{}}
+ }catch{if(clanRemember)clanRemember.checked=false;try{localStorage.removeItem(CLAN_SETTINGS_KEY)}catch{}}
 }
 restoreClanSettings();
 [document.getElementById('clanSearch'),document.getElementById('tagFilter')].forEach(el=>el.addEventListener('input',saveClanSettings));
