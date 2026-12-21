@@ -41,10 +41,13 @@ export async function onRequest({request,env}){
    })
   ]);
   if(!activeRes.ok)return json({ok:false,error:"Could not load saved clan roster"},502);
-  if(!departedRes.ok)return json({ok:false,error:"Could not load departed donation totals"},502);
-  if(!snapshotRes.ok)return json({ok:false,error:"Could not load compact player snapshots"},502);
+  // Donation totals and period snapshots are enhancements, not prerequisites
+  // for showing the verified roster. A failed secondary RPC must not blank the
+  // entire clan page: current roster values are a safe fallback.
   const [activeMembers,departedRows,snapshotData]=await Promise.all([
-   activeRes.json(),departedRes.json(),snapshotRes.json()
+   activeRes.json(),
+   departedRes.ok?departedRes.json().catch(()=>[]):Promise.resolve([]),
+   snapshotRes.ok?snapshotRes.json().catch(()=>({})):Promise.resolve({})
   ]);
   const activePlayerTags=new Set(activeMembers.map(m=>clean(m.player_tag)));
   const departed=departedRows[0]||{};
