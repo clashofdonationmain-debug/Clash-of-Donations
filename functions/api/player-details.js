@@ -17,7 +17,7 @@ export async function onRequest({request,env}){
    method:"POST",
    headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",Accept:"application/json"},
    body:JSON.stringify({p_player_tag:tag,p_now:new Date().toISOString()}),
-   cache:"no-store"
+   cache:"no-store",signal:AbortSignal.timeout(10000)
   });
   if(!memberRes.ok)return json({ok:false,error:"Could not verify whether this player is currently listed on COD."},503);
   const isSitePlayer=await memberRes.json();
