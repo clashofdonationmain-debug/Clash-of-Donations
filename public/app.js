@@ -186,7 +186,7 @@ async function loadPlayerRankings(){
  for(let attempt=0;attempt<2;attempt++){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
   try{
-   const r=await fetch('/api/player-rankings?refresh='+Date.now(),{cache:'no-store',headers:{Accept:'application/json'},signal:controller.signal});
+   const r=await fetch('/api/player-rankings',{cache:'no-store',headers:{Accept:'application/json'},signal:controller.signal});
    const type=r.headers.get('content-type')||'';
    if(!type.includes('application/json'))throw Error('Player service returned an invalid response ('+r.status+').');
    const d=await r.json();
