@@ -19,8 +19,17 @@ export async function onRequest({request,env}){
    const detail=(await response.text()).slice(0,500);
    return Response.json({ok:false,error:"Player ranking database calculation failed.",detail},{status:502,headers});
   }
-  const result=await response.json();
+  const raw=await response.json();
+  // PostgREST normally returns the JSONB value directly. Also accept the
+  // scalar-function wrapper shape so a transport/schema wrapper cannot turn
+  // a populated ranking response into an empty list.
+  const result=Array.isArray(raw)
+   ? (raw[0]?.cod_player_rankings||raw[0]?.result||raw[0]||{})
+   : (raw?.cod_player_rankings||raw?.result||raw||{});
   const rows=Array.isArray(result?.players)?result.players:[];
+  if(!rows.length && Number(result?.player_count)>0){
+   return Response.json({ok:false,error:"Player ranking response was incomplete. Please retry shortly."},{status:502,headers});
+  }
   const dailySort=field=>[...rows].sort((a,b)=>{
    const av=a[field],bv=b[field];
    if(av===null||av===undefined)return bv===null||bv===undefined?0:1;
