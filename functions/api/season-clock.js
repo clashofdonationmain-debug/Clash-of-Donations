@@ -16,7 +16,7 @@ export async function onRequest({env}) {
   const value={ok:true,...fallback,reset_rule:"Monthly on the 28th at 10:30 Asia/Kolkata",source:"scheduled-fallback"};
   return Response.json(value,{headers});
  }
- const base=env.SUPABASE_URL.replace(/\\/$/,"")+"/rest/v1/cod_site_settings?id=eq.1&select=season_start_at,season_end_at,season_key";
+ const base=env.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1/cod_site_settings?id=eq.1&select=season_start_at,season_end_at,season_key";
  try{
   const r=await fetch(base,{headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,Accept:"application/json"},signal:AbortSignal.timeout(8000)});
   if(!r.ok)throw new Error("Season settings request failed");
