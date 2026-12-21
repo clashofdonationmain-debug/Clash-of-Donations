@@ -234,6 +234,27 @@ setInterval(renderApiUpdateAge,10000);
 document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;if(!clanRefreshBusy){clanRefreshBusy=true;try{await loadClans()}finally{clanRefreshBusy=false}}const playersVisible=document.getElementById('page-players').classList.contains('active')||document.getElementById('page-levels').classList.contains('active');if(playersVisible&&!playerRefreshBusy){playerRefreshBusy=true;try{await loadPlayerRankings()}finally{playerRefreshBusy=false}}const historyVisible=document.getElementById('page-seasons').classList.contains('active')&&!document.querySelector('#historyRows .season-player-details');if(historyVisible&&!historyRefreshBusy){historyRefreshBusy=true;try{await loadSeasonHistory()}finally{historyRefreshBusy=false}}if(document.getElementById('page-clan-details').classList.contains('active')&&activeDetailTag&&!detailBusy){await loadClanDetails(activeDetailTag)}});
 async function loadSocialLinks(){try{const r=await fetch('/api/site-settings',{cache:'no-store'});if(!r.ok)return;const d=await r.json(),links=d.links||{},root=document.getElementById('socialLinks');const entries=[['Instagram',links.instagram],['Telegram',links.telegram],['Facebook',links.facebook]];root.innerHTML=entries.filter(x=>x[1]).map(x=>'<a href="'+esc(x[1])+'" target="_blank" rel="noopener noreferrer">'+x[0]+'</a>').join('');}catch{}}
 loadSocialLinks();
+
+// Reliable player-page loader: watch the actual active page state as well as nav clicks.
+// This covers menu navigation, direct hash links, browser history and mobile quick-menu routes.
+function ensurePlayerRankingPage(){
+ const active=document.querySelector('.page.active');
+ if(!active||!['page-players','page-levels'].includes(active.id))return;
+ if(playerRankingsLoaded||playerInitialLoadBusy)return;
+ playerInitialLoadBusy=true;
+ loadPlayerRankings().finally(()=>{playerInitialLoadBusy=false;});
+}
+const playerPageObserver=new MutationObserver(records=>{
+ if(records.some(record=>record.type==='attributes'&&record.attributeName==='class'))ensurePlayerRankingPage();
+});
+document.querySelectorAll('.page').forEach(page=>playerPageObserver.observe(page,{attributes:true,attributeFilter:['class']}));
+document.querySelectorAll('[data-page="players"],[data-page="levels"]').forEach(button=>{
+ button.addEventListener('click',()=>setTimeout(ensurePlayerRankingPage,0));
+});
+window.addEventListener('hashchange',()=>setTimeout(ensurePlayerRankingPage,0));
+window.addEventListener('pageshow',()=>setTimeout(ensurePlayerRankingPage,0));
+setTimeout(ensurePlayerRankingPage,0);
+
 // Ensure direct links to Players/Level always trigger the first data load after all UI handlers are ready.
 (()=>{const active=document.querySelector('.page.active');if(active&&(active.id==='page-players'||active.id==='page-levels')&&!playerRankingsLoaded&&!playerInitialLoadBusy){playerInitialLoadBusy=true;loadPlayerRankings().finally(()=>{playerInitialLoadBusy=false;});}})();
 
