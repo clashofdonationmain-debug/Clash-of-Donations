@@ -23,7 +23,7 @@ COD is live. Approved clans are collected through the official Clash of Clans AP
 ## Refresh and capacity
 - The backend collector runs on a minute-based schedule and processes approved clans in small batches.
 - Browser refreshes read the saved database snapshots; they do not call Supercell directly.
-- COD currently supports up to 50 approved, active clans. Actual refresh time depends on the number of clans and API response times.
+- COD currently supports up to 25 approved, active clans (enforced atomically by the database). Actual refresh time depends on the number of clans and API response times.
 
 ## Security
 - Never commit Supercell API tokens, Supabase service-role keys, passwords or OTPs.
