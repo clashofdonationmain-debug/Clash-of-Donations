@@ -240,7 +240,7 @@ async function loadClanDetails(tag,force=false){
  const task=(async()=>{
   try{
    if(!force&&cached?.data&&Array.isArray(cached.data.players)&&cached.data.players.length>0&&Date.now()-cached.at<90000)return;
-   const response=await fetch('/api/clan-details?tag='+encodeURIComponent(clean)+'&build=20261222-v2',{cache:'no-store',headers:{Accept:'application/json'},signal:AbortSignal.timeout(18000)});
+   const response=await fetch('/api/clan-details?tag='+encodeURIComponent(clean)+'&build=20261222-v3',{cache:'no-store',headers:{Accept:'application/json'},signal:AbortSignal.timeout(18000)});
    const contentType=response.headers.get('content-type')||'';
    if(!contentType.toLowerCase().includes('application/json'))throw Error('Clan details returned a non-JSON response ('+response.status+').');
    const raw=await response.json();
