@@ -34,6 +34,12 @@ export async function onRequest({request,env}){
     if(!response||!response.ok){
      response=await get("/cod_current_members?select=player_tag,donations,donations_received,player_name,exp_level&clan_tag=eq."+encodeURIComponent(tag)+"&limit=100").catch(()=>null);
     }
+    // Last-resort roster source: the verified player snapshot table. This avoids
+    // a missing/stale cod_current_members view blanking every clan's detail page.
+    if(!response||!response.ok){
+     const since=new Date(Date.now()-20*60*1000).toISOString();
+     response=await get("/player_snapshots?select=player_tag,player_name,exp_level,donations,donations_received,captured_at&clan_tag=eq."+encodeURIComponent(tag)+"&captured_at=gte."+encodeURIComponent(since)+"&order=captured_at.desc&limit=500").catch(()=>null);
+    }
     return response;
    })(),
    optionalPost("cod_departed_totals",{p_clan_tags:[tag]}),
