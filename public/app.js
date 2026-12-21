@@ -222,10 +222,10 @@ async function loadClanDetails(tag,force=false){
  activeDetailTag=clean;
  detailBusy=true;
  const rows=document.getElementById('detailPlayerRows');
- const cacheKey='cod:clan-detail:v2:'+clean;
+ const cacheKey='cod:clan-detail:v3:'+clean;
  let cached=detailCache.get(clean)||null;
  if(!cached){
-  try{const saved=JSON.parse(localStorage.getItem(cacheKey)||'null');if(saved?.data?.clan)cached=saved;}catch{}
+  try{const saved=JSON.parse(localStorage.getItem(cacheKey)||'null');if(saved?.data?.clan&&Array.isArray(saved.data.players)&&saved.data.players.length>0)cached=saved;}catch{}
  }
  if(cached?.data){
   try{applyClanDetailPayload(cached.data,clean);}catch(error){console.warn('COD cached clan detail invalid',error);cached=null;}
@@ -235,7 +235,7 @@ async function loadClanDetails(tag,force=false){
  if(status)status.textContent=cached?.data?'Showing saved verified clan data · Checking for updates…':'Loading clan details…';
  const task=(async()=>{
   try{
-   if(!force&&cached?.data&&Date.now()-cached.at<90000)return;
+   if(!force&&cached?.data&&Array.isArray(cached.data.players)&&cached.data.players.length>0&&Date.now()-cached.at<90000)return;
    const response=await fetch('/api/clan-details?tag='+encodeURIComponent(clean)+'&build=20261222-v2',{cache:'no-store',headers:{Accept:'application/json'},signal:AbortSignal.timeout(18000)});
    const contentType=response.headers.get('content-type')||'';
    if(!contentType.toLowerCase().includes('application/json'))throw Error('Clan details returned a non-JSON response ('+response.status+').');
@@ -267,13 +267,13 @@ async function loadClanDetails(tag,force=false){
  detailPromises.set(clean,task);
  return task;
 }
-document.getElementById('clanSearchBtn').addEventListener('click',renderClans);document.getElementById('clanSearch').addEventListener('input',renderClans);document.getElementById('tagFilter').addEventListener('input',renderClans);document.getElementById('clanSort').addEventListener('change',renderClans);document.getElementById('reloadClans').addEventListener('click',loadClans);const PLAYER_RANKING_CACHE_KEY='cod:player-rankings:v3';
+document.getElementById('clanSearchBtn').addEventListener('click',renderClans);document.getElementById('clanSearch').addEventListener('input',renderClans);document.getElementById('tagFilter').addEventListener('input',renderClans);document.getElementById('clanSort').addEventListener('change',renderClans);document.getElementById('reloadClans').addEventListener('click',loadClans);const PLAYER_RANKING_CACHE_KEY='cod:player-rankings:v4';
 let playerRankingData={top_donations:[],top_received:[],daily_donations:[],daily_received:[],highest_levels:[],player_count:0,updated_at:null};
-try{const cached=JSON.parse(localStorage.getItem(PLAYER_RANKING_CACHE_KEY)||'null');if(cached&&Array.isArray(cached.highest_levels)&&Array.isArray(cached.top_donations)){playerRankingData=cached;playerRankingsLoaded=true;}}catch{}
+try{const cached=JSON.parse(localStorage.getItem(PLAYER_RANKING_CACHE_KEY)||'null');if(cached&&Array.isArray(cached.highest_levels)&&Array.isArray(cached.top_donations)&&(cached.top_donations.length>0||cached.highest_levels.length>0)){playerRankingData=cached;playerRankingsLoaded=true;}}catch{}
 async function loadPlayerRankingsOnce(){
  const status=document.getElementById('playerStatus');
  const rows=document.getElementById('playerRows'),levels=document.getElementById('levelRows');
- const hasCachedRows=Array.isArray(playerRankingData.top_donations)&&playerRankingData.top_donations.length>0;
+ const hasCachedRows=(Array.isArray(playerRankingData.top_donations)&&playerRankingData.top_donations.length>0)||(Array.isArray(playerRankingData.highest_levels)&&playerRankingData.highest_levels.length>0);
  if(status)status.textContent=hasCachedRows?'Refreshing verified player rankings…':'Loading verified player rankings…';
  if(!hasCachedRows){
   if(rows)rows.innerHTML='<tr><td colspan="5" class="empty">Loading verified player rankings…</td></tr>';
