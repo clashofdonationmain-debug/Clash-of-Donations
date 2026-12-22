@@ -1,6 +1,6 @@
 // Only expose a COD season after the sync worker has completed its full-season freeze and rolled to the next season.
 export async function onRequest({ request, env }) {
-  const headers = { "Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=60", "Content-Type": "application/json" };
+  const headers = { "Cache-Control": "public, max-age=90, stale-while-revalidate=30", "Content-Type": "application/json" };
   const json = (body,status=200) => Response.json(body,{status,headers});
   if (request.method !== "GET") return json({ok:false,error:"Method not allowed"},405);
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return json({ok:false,error:"History service is not configured"},503);
