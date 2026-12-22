@@ -5,7 +5,7 @@ let departedCache = { expiresAt: 0, tagsKey: "", rows: [] };
 let clansApiCache = { expiresAt: 0, payload: null };
 // Supabase service-role credentials remain server-side in Cloudflare Pages secrets.
 export async function onRequest({ request, env }) {
-  const headers = { "Cache-Control": "public, max-age=0, s-maxage=90", "Content-Type": "application/json" };
+  const headers = { "Cache-Control": "public, max-age=90", "Content-Type": "application/json" };
   // Cache only this public leaderboard response at Cloudflare's edge for 60 seconds.
   // This is separate from Supabase and does not cache sync writes or private endpoints.
   const cacheKey = new Request(new URL(request.url).toString(), { method: "GET" });
