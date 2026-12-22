@@ -2198,3 +2198,40 @@ body .footer,body footer{font-size:13px;font-weight:600}
  #page-clans .cod-detail-label{font-size:11px!important;font-weight:800!important}
  #page-clans .cod-detail-value{font-size:16px!important;font-weight:900!important}
 }
+
+/* Final unified site typography: consistent readable scale across all pages */
+:root{font-size:16px}
+body{font-size:16px!important;line-height:1.55!important}
+body :where(p,li,dd,dt,summary,.card-copy,.stat-value,.detail-value,.clan-name,.player-name,.leader-name,.metric-value,.profile-item-copy b){font-size:15px!important;font-weight:650!important;line-height:1.45!important}
+body :where(h1){font-size:clamp(24px,4vw,32px)!important;font-weight:850!important;line-height:1.2!important}
+body :where(h2){font-size:clamp(21px,3vw,26px)!important;font-weight:850!important;line-height:1.25!important}
+body :where(h3){font-size:18px!important;font-weight:800!important;line-height:1.3!important}
+body :where(input,select,textarea,button){font-size:15px!important;font-weight:700!important;line-height:1.35!important}
+body :where(.table-scroll th,.table-scroll td){font-size:14px!important;font-weight:700!important;line-height:1.4!important}
+body :where(.eyebrow,label,.field>span,.table-scroll td:before){font-size:12px!important;font-weight:800!important;line-height:1.35!important}
+body :where(small,.muted,.hint,.helper-text,.table-bottom,.api-state,.season-clock-note){font-size:12px!important;font-weight:650!important;line-height:1.4!important}
+body :where(.rank-chip,.townhall-chip,.xp-level-badge){font-weight:850!important}
+@media(max-width:760px){
+ body{font-size:15px!important}
+ body :where(p,li,dd,dt,summary,.card-copy,.stat-value,.detail-value,.clan-name,.player-name,.leader-name,.metric-value,.profile-item-copy b){font-size:14px!important;font-weight:700!important;line-height:1.45!important}
+ body :where(h1){font-size:25px!important}
+ body :where(h2){font-size:21px!important}
+ body :where(h3){font-size:17px!important}
+ body :where(input,select,textarea,button){font-size:14px!important;font-weight:700!important}
+ body :where(.table-scroll th,.table-scroll td){font-size:13px!important;font-weight:700!important}
+ body :where(.eyebrow,label,.field>span,.table-scroll td:before){font-size:11px!important;font-weight:850!important}
+ body :where(small,.muted,.hint,.helper-text,.table-bottom,.api-state,.season-clock-note){font-size:11px!important;font-weight:700!important}
+}
+/* Header takes less vertical space while preserving the existing COD logo size */
+@media(max-width:1000px){
+ .site-header{height:56px!important;min-height:56px!important;padding:0 12px!important;align-items:center!important}
+ body{padding-top:56px!important}
+ .site-header .logo{height:50px!important;min-height:0!important;align-items:center!important}
+ .site-header .logo .cod-wordmark-image{width:145px!important;height:48px!important;max-width:145px!important;max-height:48px!important;object-fit:contain!important}
+ .site-header .hamburger{width:40px!important;height:40px!important;min-height:40px!important}
+}
+@media(max-width:390px){
+ .site-header{height:54px!important;min-height:54px!important}
+ body{padding-top:54px!important}
+ .site-header .logo .cod-wordmark-image{width:145px!important;height:48px!important}
+}
