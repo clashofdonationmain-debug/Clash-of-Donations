@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.view.View;
+import android.view.Gravity;
+import android.graphics.Typeface;
 import android.view.WindowInsets;
 import android.widget.Button;
 import android.widget.FrameLayout;
@@ -90,7 +92,6 @@ public class MainActivity extends Activity {
             public void onReceivedError(WebView view, WebResourceRequest request, android.webkit.WebResourceError error) {
                 if (request.isForMainFrame()) {
                     if (swipeRefresh != null) swipeRefresh.setRefreshing(false);
-                    hideSplash();
                     showOffline();
                 }
             }
