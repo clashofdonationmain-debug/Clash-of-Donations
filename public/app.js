@@ -117,9 +117,10 @@ async function openProfileSection(id){
  const content=document.getElementById('profileCollectionContent');
  content.innerHTML='<div class="empty profile-loading">Loading '+esc(section.title)+'…</div>';
  activeProfileSectionId=id;
- showPage('profile-collection');
+ showPage('profile-collection',{tag:activeProfileData.tag||''});
  document.getElementById('pageTitle').textContent=section.title.toUpperCase();
- document.getElementById('pageDesc').textContent=section.note;
+ const collectionDescription=document.getElementById('pageDesc');
+ if(collectionDescription)collectionDescription.textContent=section.note;
  window.scrollTo({top:0,behavior:'instant'});
  try{
   const catalog=await profileCatalogPromise;
@@ -130,7 +131,13 @@ async function openProfileSection(id){
  }
  window.scrollTo({top:0,behavior:'instant'});
 }
-function closeProfileSection(){activeProfileSectionId='';showPage('player-details');}
+function closeProfileSection(){
+ activeProfileSectionId='';
+ const tag=activeProfileData?.tag||document.getElementById('profileTagSearch')?.value||'';
+ const hash='#player-details'+(tag?'?tag='+encodeURIComponent(tag):'');
+ history.replaceState({codPage:'player-details',tag},'',hash);
+ showPage('player-details',{fromHistory:true});
+}
 document.getElementById('profileCollectionBack')?.addEventListener('click',closeProfileSection);
 function renderPlayerProfile(p){
  activeProfileData=p;
