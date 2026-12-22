@@ -8,13 +8,17 @@ function scheduledSeason(now=Date.now()){
  const parts=Object.fromEntries(istParts.map(x=>[x.type,x.value]));
  return {season_key:"COD-"+parts.year+"-"+parts.month,season_end_at:new Date(end).toISOString()};
 }
-export async function onRequest({env}) {
- const headers={"Cache-Control":"public, max-age=30, s-maxage=60, stale-while-revalidate=120","Content-Type":"application/json"};
+export async function onRequest({request,env}) {
+ const headers={"Cache-Control":"public, max-age=60, stale-while-revalidate=120","Content-Type":"application/json"};
+ const cacheKey=new Request(new URL(request.url).toString(),{method:"GET"});
+ try{const edgeHit=await caches.default.match(cacheKey);if(edgeHit)return edgeHit;}catch{}
  if(seasonClockCache.value&&seasonClockCache.expiresAt>Date.now())return Response.json(seasonClockCache.value,{headers});
  const fallback=scheduledSeason();
  if(!env.SUPABASE_URL||!env.SUPABASE_SERVICE_ROLE_KEY){
   const value={ok:true,...fallback,reset_rule:"Monthly on the 28th at 10:30 Asia/Kolkata",source:"scheduled-fallback"};
-  return Response.json(value,{headers});
+  const response=Response.json(value,{headers});
+  try{await caches.default.put(cacheKey,response.clone());}catch{}
+  return response;
  }
  const base=env.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1/cod_site_settings?id=eq.1&select=season_start_at,season_end_at,season_key";
  try{
