@@ -259,23 +259,28 @@ export async function onRequest({ request, env }) {
               if(!freezeMark.ok){await recordResult({tag:item.tag,ok:false,error:"Final season data saved, but freeze status could not be recorded.",http_status:freezeMark.status,detail:(await freezeMark.text()).slice(0,800)});continue;}
             }
           }
-          let retentionCleanupOk=true;
-          const cleanupTime=new Date();
-          if(cleanupTime.getUTCHours()===3&&cleanupTime.getUTCMinutes()===0){
-            const playerCutoff=new Date(Date.now()-7*24*60*60*1000).toISOString();
-            const historyCutoff=new Date(Date.now()-90*24*60*60*1000).toISOString();
-            const [playerCleanup,clanCleanup]=await Promise.all([
-              fetch(base+"/player_snapshots?clan_tag=eq."+encodeURIComponent(item.tag)+"&captured_at=lt."+encodeURIComponent(playerCutoff),{method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}}),
-              fetch(base+"/clan_snapshots?clan_tag=eq."+encodeURIComponent(item.tag)+"&captured_at=lt."+encodeURIComponent(historyCutoff),{method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}})
-            ]);
-            retentionCleanupOk=[playerCleanup,clanCleanup].every(response=>response.ok);
-          }
           await recordResult({tag:item.tag,ok:true,donated:item.donated,received:item.received,member_count:item.playerRows.length,
             player_snapshots_saved:Number(ingest.player_snapshots_due)||0,current_members_saved:Number(ingest.current_rows_written)||0,
-            departed_members_saved:Number(ingest.departed_to_archive)||0,retention_cleanup_ok:retentionCleanupOk,
+            departed_members_saved:Number(ingest.departed_to_archive)||0,
             previous_checked_at:ingest.previous_checked_at||null});
         }
       }
+    }
+    // Compact operational player snapshots to 72 hours. Hourly/daily donation
+    // baselines need at most 24 hours; the extra 48 hours protect late joins and
+    // short sync interruptions. Season history is stored separately and retained 90 days.
+    // The scheduled Worker runs every minute, so run one global cleanup at 03:00 UTC.
+    let retentionCleanup={ran:false,ok:true,player_cutoff:null,history_cutoff:null};
+    const cleanupTime=new Date();
+    if(batchIndex===0&&cleanupTime.getUTCHours()===3&&cleanupTime.getUTCMinutes()===0){
+      const playerCutoff=new Date(Date.now()-72*60*60*1000).toISOString();
+      const historyCutoff=new Date(Date.now()-90*24*60*60*1000).toISOString();
+      const [playerCleanup,clanCleanup]=await Promise.all([
+        fetch(base+"/player_snapshots?captured_at=lt."+encodeURIComponent(playerCutoff),{method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}}),
+        fetch(base+"/clan_snapshots?captured_at=lt."+encodeURIComponent(historyCutoff),{method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}})
+      ]);
+      retentionCleanup={ran:true,ok:playerCleanup.ok&&clanCleanup.ok,player_cutoff:playerCutoff,history_cutoff:historyCutoff};
+      if(!retentionCleanup.ok)console.error("COD snapshot retention cleanup failed.",JSON.stringify({player_status:playerCleanup.status,clan_status:clanCleanup.status}));
     }
     // Finalize only after the season has ended and every approved clan has
     // a successful pre-boundary freeze. Missing/failed freezes block rollover
@@ -318,6 +323,7 @@ export async function onRequest({ request, env }) {
       results,
       duration_ms:Date.now()-syncStartedAt,
       diagnostics,
+      retention_cleanup:retentionCleanup,
       completed_at:new Date().toISOString()
     });
   } catch {
