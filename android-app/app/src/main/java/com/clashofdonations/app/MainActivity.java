@@ -15,6 +15,13 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.content.Intent;
+import android.net.Uri;
+import android.app.AlertDialog;
+import android.content.SharedPreferences;
+import org.json.JSONObject;
+import java.net.HttpURLConnection;
+import java.net.URL;
 
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
@@ -114,6 +121,68 @@ public class MainActivity extends Activity {
         } else {
             webView.restoreState(savedInstanceState);
         }
+        checkForAppUpdate();
+    }
+
+    private void checkForAppUpdate() {
+        SharedPreferences prefs = getSharedPreferences("cod_app", MODE_PRIVATE);
+        long lastCheck = prefs.getLong("last_update_check", 0L);
+        long now = System.currentTimeMillis();
+        if (now - lastCheck < 24L * 60L * 60L * 1000L) return;
+        prefs.edit().putLong("last_update_check", now).apply();
+
+        new Thread(() -> {
+            HttpURLConnection connection = null;
+            try {
+                URL url = new URL("https://api.github.com/repos/clashofdonationmain-debug/Clash-of-Donations/releases/latest");
+                connection = (HttpURLConnection) url.openConnection();
+                connection.setRequestMethod("GET");
+                connection.setConnectTimeout(7000);
+                connection.setReadTimeout(7000);
+                connection.setRequestProperty("Accept", "application/vnd.github+json");
+                connection.setRequestProperty("User-Agent", "COD-Android-App");
+                if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) return;
+                java.io.InputStream input = connection.getInputStream();
+                java.util.Scanner scanner = new java.util.Scanner(input, "UTF-8").useDelimiter("\\A");
+                String body = scanner.hasNext() ? scanner.next() : "";
+                scanner.close();
+                JSONObject release = new JSONObject(body);
+                String tag = release.optString("tag_name", "");
+                String page = release.optString("html_url", "https://github.com/clashofdonationmain-debug/Clash-of-Donations/releases");
+                if (isNewerVersion(tag, BuildConfig.VERSION_NAME)) {
+                    runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        new AlertDialog.Builder(this)
+                            .setTitle("COD update available")
+                            .setMessage("A newer version of Clash of Donations is available. Open the release page to view update details.")
+                            .setNegativeButton("Later", (dialog, which) -> dialog.dismiss())
+                            .setPositiveButton("VIEW UPDATE", (dialog, which) -> {
+                                try {
+                                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(page)));
+                                } catch (Exception ignored) { }
+                            })
+                            .show();
+                    });
+                }
+            } catch (Exception ignored) {
+                // Update checks are optional; keep the app usable when offline or GitHub is unavailable.
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+        }).start();
+    }
+
+    private boolean isNewerVersion(String latest, String current) {
+        try {
+            String[] a = latest.replaceFirst("^[vV]", "").split("\\.");
+            String[] b = current.replaceFirst("^[vV]", "").split("\\.");
+            for (int i = 0; i < Math.max(a.length, b.length); i++) {
+                int av = i < a.length ? Integer.parseInt(a[i].replaceAll("[^0-9].*$", "")) : 0;
+                int bv = i < b.length ? Integer.parseInt(b[i].replaceAll("[^0-9].*$", "")) : 0;
+                if (av != bv) return av > bv;
+            }
+        } catch (Exception ignored) { }
+        return false;
     }
 
     private void showOffline() {
