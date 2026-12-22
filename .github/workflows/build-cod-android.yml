@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -62,6 +62,21 @@ jobs:
           COD_KEY_ALIAS: ${{ secrets.COD_KEY_ALIAS }}
           COD_KEY_PASSWORD: ${{ secrets.COD_KEY_PASSWORD }}
         run: gradle assembleDebug
+
+      - name: Publish APK to COD website
+        shell: bash
+        run: |
+          mkdir -p public/downloads
+          cp android-app/app/build/outputs/apk/debug/app-debug.apk public/downloads/COD.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/downloads/COD.apk
+          if git diff --cached --quiet; then
+            echo "Published APK is already up to date."
+          else
+            git commit -m "Publish latest COD Android APK"
+            git push
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
