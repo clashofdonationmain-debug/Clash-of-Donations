@@ -2010,3 +2010,15 @@ html{scroll-padding-top:76px}
  .season-clock-unit b{font-size:17px!important}
  .season-clock-unit small{font-size:6px!important;letter-spacing:.04em!important}
 }
+
+/* Compact the mobile header slightly while preserving the large COD wordmark. */
+@media(max-width:1000px){
+ .site-header{height:62px!important;min-height:62px!important}
+ body{padding-top:62px!important}
+ .site-header .logo .cod-wordmark{font-size:58px!important;line-height:.95!important}
+}
+@media(max-width:390px){
+ .site-header{height:60px!important;min-height:60px!important}
+ body{padding-top:60px!important}
+ .site-header .logo .cod-wordmark{font-size:54px!important}
+}
