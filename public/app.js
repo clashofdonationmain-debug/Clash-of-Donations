@@ -237,7 +237,7 @@ function renderClanDetailPlayers(data){
  const status=document.getElementById('detailPlayerStatus');
  if(status)status.textContent=players.length+' verified players · Updated '+timeLabel(data?.updated_at||data?.clan?.captured_at||null)+' · — means a reliable period baseline is not available';
  const note=document.getElementById('detailPeriodNote');
- if(note)note.textContent='Daily reset 10:30 AM IST · Hourly reset every hour · — = baseline unavailable';
+ if(note)note.textContent='Hourly reset every hour · Daily reset 10:30 AM IST · — = baseline unavailable';
 }
 const detailPromises=new Map();
 // Restore deep-linked clan details only after the request registry exists.
