@@ -176,7 +176,7 @@
  async function refresh(){
   try{
    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),4000);
-   const r=await fetch("/api/season-clock?refresh="+Date.now(),{cache:"no-store",signal:controller.signal});clearTimeout(timer);
+   const r=await fetch("/api/season-clock",{cache:"no-store",signal:controller.signal});clearTimeout(timer);
    const d=await r.json();
    if(!r.ok||!d.ok||!d.season_end_at)throw Error("Season API unavailable");
    const parsed=Date.parse(d.season_end_at);if(!Number.isFinite(parsed))throw Error("Invalid season date");
