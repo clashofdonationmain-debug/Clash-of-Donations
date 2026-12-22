@@ -605,3 +605,40 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
  renderClans=function(){if(metric==='minus'){renderMinus();return}originalRender();decorateMetric()};
  select(switcher.value||metric);
 })();
+
+
+/* COD season countdown: explicitly populate the compact timer elements. */
+(function initCodSeasonClock(){
+ const title=document.getElementById('seasonClockTitle');
+ const note=document.getElementById('seasonClockNote');
+ const count=document.getElementById('seasonClockCount');
+ if(!title||!note||!count)return;
+ const parts=[...count.querySelectorAll('.season-clock-unit')];
+ if(parts.length<4)return;
+ const getIndiaNow=()=>new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Kolkata'}));
+ const pad=n=>String(n).padStart(2,'0');
+ function update(){
+  const now=getIndiaNow();
+  const y=now.getFullYear(),m=now.getMonth();
+  const end=new Date(y,m+1,1,0,0,0,0);
+  const remaining=Math.max(0,end.getTime()-now.getTime());
+  const total=Math.floor(remaining/1000);
+  const days=Math.floor(total/86400);
+  const hours=Math.floor((total%86400)/3600);
+  const minutes=Math.floor((total%3600)/60);
+  const seconds=total%60;
+  const month=new Intl.DateTimeFormat('en',{month:'long',timeZone:'Asia/Kolkata'}).format(now);
+  const monthShort=new Intl.DateTimeFormat('en',{month:'short',timeZone:'Asia/Kolkata'}).format(now);
+  title.textContent='COD-'+y+'-'+pad(m+1)+' · Time remaining';
+  note.textContent='Season ends '+(end.getTime()>now.getTime()?new Date(end.getTime()-86400000).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric'}):monthShort)+' · 11:59 PM IST';
+  const values=[days,hours,minutes,seconds];
+  const labels=['DAYS','HOURS','MIN','SEC'];
+  parts.slice(0,4).forEach((el,i)=>{
+   const b=el.querySelector('b'),small=el.querySelector('small');
+   if(b)b.textContent=String(values[i]);
+   if(small)small.textContent=labels[i];
+  });
+ }
+ update();
+ window.setInterval(update,1000);
+})();
