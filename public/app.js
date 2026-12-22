@@ -336,7 +336,7 @@ async function loadPlayerRankingsOnce(){
  const controller=new AbortController();
  const timer=setTimeout(()=>controller.abort(),15000);
  try{
-  const response=await fetch('/api/player-rankings?build=20261222-v9',{cache:'default',headers:{Accept:'application/json'},signal:controller.signal});
+  const response=await fetch('/api/player-rankings?build=20261222-v10',{cache:'default',headers:{Accept:'application/json'},signal:controller.signal});
   const contentType=response.headers.get('content-type')||'';
   if(!contentType.toLowerCase().includes('application/json'))throw Error('Player service returned a non-JSON response ('+response.status+').');
   const payload=await response.json();
