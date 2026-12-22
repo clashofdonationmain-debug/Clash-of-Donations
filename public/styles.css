@@ -207,7 +207,7 @@
 
 
 /* COD premium ranking visual system — Midnight Black / Electric Blue */
-.rank-chip{display:inline-grid;place-items:center;min-width:32px;height:30px;padding:0 7px;border-radius:9px;background:linear-gradient(145deg,#183b59,#10263b);border:1px solid #32668b;color:#d9f5ff;font-weight:900;font-size:11px;box-shadow:inset 0 1px #ffffff12}
+.rank-chip{display:inline-grid;place-items:center;min-width:44px;white-space:nowrap;overflow-wrap:normal;word-break:keep-all;flex:0 0 auto;height:30px;padding:0 7px;border-radius:9px;background:linear-gradient(145deg,#183b59,#10263b);border:1px solid #32668b;color:#d9f5ff;font-weight:900;font-size:11px;box-shadow:inset 0 1px #ffffff12}
 .rank-chip.rank-1{background:linear-gradient(145deg,#d8a83c,#8e5d12);border-color:#f6d77b;color:#fff9df;box-shadow:0 0 13px #e5ad3540}
 .rank-chip.rank-2{background:linear-gradient(145deg,#a9c5d8,#506b82);border-color:#d7e9f6;color:#fff}
 .rank-chip.rank-3{background:linear-gradient(145deg,#c47b48,#74401f);border-color:#e4a36c;color:#fff}
@@ -2107,4 +2107,13 @@ html{scroll-padding-top:76px}
 }
 @media(max-width:520px){
   .site-header .logo .cod-wordmark-image{width:145px!important;height:48px!important}
+}
+
+/* Player ranking pagination and rank badge mobile fix */
+@media(max-width:760px){
+ #page-players .table-bottom,#page-levels .table-bottom{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:10px!important;}
+ #page-players .table-bottom>span,#page-levels .table-bottom>span{flex:1 1 100%;text-align:center;}
+ #page-players .pagination,#page-levels .pagination{display:flex!important;flex:1 1 100%;justify-content:center;flex-wrap:wrap;gap:5px;}
+ #page-players .pagination button,#page-levels .pagination button{min-width:30px;height:30px;}
+ .rank-chip{min-width:44px!important;width:44px;white-space:nowrap!important;overflow-wrap:normal!important;word-break:keep-all!important;}
 }
