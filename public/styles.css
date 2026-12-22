@@ -2283,3 +2283,7 @@ body :where(.rank-chip,.townhall-chip,.xp-level-badge){font-weight:850!important
 /* Quick menu download link: match the menu buttons and remain visible */
 .quick-pop .quick-menu-download{display:block!important;width:100%;box-sizing:border-box;text-align:left;padding:10px;border:1px solid #237eae;border-radius:7px;background:linear-gradient(120deg,#0d5685,#123b5d);color:#eaf8ff!important;text-decoration:none!important;font-size:11px;font-weight:800;line-height:1.4}
 .quick-pop .quick-menu-download:hover,.quick-pop .quick-menu-download:focus-visible{background:linear-gradient(120deg,#147db9,#18527d);color:#fff!important;outline:2px solid #42c8ff;outline-offset:1px}
+
+/* Download link inside the mobile hamburger navigation */
+.main-nav .nav-download-link{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;color:#eaf8ff!important;border:1px solid #238fc7;background:linear-gradient(135deg,#0b5f91,#123c5d);font-weight:850}
+.main-nav .nav-download-link:hover{background:linear-gradient(135deg,#1289c8,#15527b);color:#fff!important}
