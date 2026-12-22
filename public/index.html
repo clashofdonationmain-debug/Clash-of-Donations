@@ -151,7 +151,12 @@
 <section class="cod-minus-dialog" role="dialog" aria-modal="true" aria-labelledby="codMinusTitle">
 <header><div><span class="eyebrow">CLAN DONATION HISTORY</span><h2 id="codMinusTitle">Minus Donations</h2><p id="codMinusSummary">Loading verified player records…</p></div><button type="button" id="codMinusClose" aria-label="Close">×</button></header>
 <div class="table-scroll"><table><thead><tr><th>PLAYER TAG</th><th>PLAYER NAME</th><th>DONATED WHEN LEFT</th></tr></thead><tbody id="codMinusPlayers"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody></table></div>
-</section></div><footer><span>CLASH OF DONATIONS</span><a href="/about">Founder: Reetam Khan · About COD</a><span>Independent community project · Not affiliated with Supercell</span><nav class="social-links" id="socialLinks" aria-label="Social media"></nav></footer>
+</section></div><section class="cod-app-download" aria-labelledby="codAppDownloadTitle">
+<div class="cod-app-download-copy"><span class="cod-app-download-kicker">ANDROID APP</span><h2 id="codAppDownloadTitle">Get Clash of Donations on Android</h2><p>Use COD in a convenient app experience with pull-to-refresh and offline support.</p></div>
+<a class="cod-app-download-btn" href="https://github.com/clashofdonationmain-debug/Clash-of-Donations/releases" target="_blank" rel="noopener noreferrer">Download COD App <span aria-hidden="true">↓</span></a>
+<small>Android · Official COD app download page</small>
+</section>
+<footer><span>CLASH OF DONATIONS</span><a href="/about">Founder: Reetam Khan · About COD</a><span>Independent community project · Not affiliated with Supercell</span><nav class="social-links" id="socialLinks" aria-label="Social media"></nav></footer>
 </main><script>
 (()=> {
  const title=document.getElementById("seasonClockTitle"),note=document.getElementById("seasonClockNote"),count=document.getElementById("seasonClockCount");
@@ -206,5 +211,12 @@
 }
 .profile-item.is-locked{filter:grayscale(1)!important;opacity:.55!important}
 .profile-item.is-locked .profile-lock-overlay{display:grid!important;place-items:center}
+</style>
+<style id="cod-app-download-style">
+.cod-app-download{margin:28px 0 18px;padding:22px;border:1px solid #176da0;border-radius:18px;background:radial-gradient(ellipse at 90% 10%,#087fc044,transparent 48%),linear-gradient(135deg,#0c1c2c,#07111d);box-shadow:0 10px 30px #0004;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.cod-app-download-copy{min-width:0;flex:1 1 230px}.cod-app-download-kicker{font-size:10px;font-weight:900;letter-spacing:.18em;color:#57c7ff}
+.cod-app-download h2{margin:7px 0;color:#eaf7ff;font-size:clamp(18px,3vw,24px)}.cod-app-download p{margin:0;color:#a8c3d8;font-size:13px;line-height:1.6}
+.cod-app-download-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:12px 18px;border:1px solid #42c1ff;border-radius:11px;background:linear-gradient(135deg,#087fbd,#14558a);color:#fff;text-decoration:none;font-size:13px;font-weight:900;white-space:nowrap;box-shadow:0 0 18px #16aaff30}
+.cod-app-download-btn:active{transform:translateY(1px)}.cod-app-download>small{flex-basis:100%;color:#7899b2;font-size:10px}
 </style>
 </body></html>
