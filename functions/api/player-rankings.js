@@ -40,11 +40,11 @@ export async function onRequest({request,env}){
   const payload={
    ok:true,
    player_count:Number(result.player_count)||rows.length,
-   top_donations:byTotal("donations").slice(0,200),
-   top_received:byTotal("donations_received").slice(0,200),
-   daily_donations:dailySort("daily_donated").slice(0,200),
-   daily_received:dailySort("daily_received").slice(0,200),
-   highest_levels:[...rows].sort((a,b)=>(Number(b.exp_level)||0)-(Number(a.exp_level)||0)||(Number(b.donations)||0)-(Number(a.donations)||0)).slice(0,200),
+   top_donations:byTotal("donations"),
+   top_received:byTotal("donations_received"),
+   daily_donations:dailySort("daily_donated"),
+   daily_received:dailySort("daily_received"),
+   highest_levels:[...rows].sort((a,b)=>(Number(b.exp_level)||0)-(Number(a.exp_level)||0)||(Number(b.donations)||0)-(Number(a.donations)||0)),
    updated_at:result.updated_at||null,
    periods:{daily_reset:result.daily_reset||"10:30 AM",timezone:result.timezone||"Asia/Kolkata"}
   };
