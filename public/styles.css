@@ -1886,3 +1886,11 @@ body{padding-top:66px!important}
  body{padding-top:58px!important}
 }
 html{scroll-padding-top:76px}
+
+/* COD brand refresh: prominent COD-only metallic wordmark across the site. */
+.site-header .logo{gap:12px!important}
+.site-header .logo img{width:174px!important;height:58px!important;max-width:174px!important;max-height:58px!important;flex:0 0 174px!important;object-fit:contain!important;border-radius:0!important;box-shadow:none!important}
+.site-header .logo .logo-name{display:block!important;font-size:clamp(12px,1.35vw,15px)!important;letter-spacing:.045em!important}
+.cod-about-logo{width:260px!important;height:auto!important;max-width:82vw!important;object-fit:contain!important}
+@media(max-width:1000px){.site-header .logo img{width:130px!important;height:44px!important;max-width:130px!important;max-height:44px!important;flex-basis:130px!important}.site-header .logo .logo-name{font-size:11px!important;white-space:normal!important;max-width:116px!important;line-height:1.15!important}}
+@media(max-width:390px){.site-header .logo img{width:112px!important;height:38px!important;max-width:112px!important;max-height:38px!important;flex-basis:112px!important}.site-header .logo .logo-name{font-size:10px!important;max-width:94px!important}}
