@@ -2117,3 +2117,11 @@ html{scroll-padding-top:76px}
  #page-players .pagination button,#page-levels .pagination button{min-width:30px;height:30px;}
  .rank-chip{min-width:44px!important;width:44px;white-space:nowrap!important;overflow-wrap:normal!important;word-break:keep-all!important;}
 }
+
+/* Fix 3-digit ranking badges: reserve enough grid width on mobile */
+@media(max-width:760px){
+ #page-players .table-scroll tr.donor-card{grid-template-columns:56px minmax(0,1fr) 42px!important;}
+ #page-levels .table-scroll tr.level-card{grid-template-columns:56px minmax(0,1fr) 48px!important;}
+ #page-players .table-scroll td:nth-child(1),#page-levels .table-scroll td:nth-child(1){min-width:52px!important;width:52px!important;white-space:nowrap!important;overflow:visible!important;}
+ #page-players .table-scroll td:nth-child(1) .rank-chip,#page-levels .table-scroll td:nth-child(1) .rank-chip{display:inline-grid!important;box-sizing:border-box!important;width:50px!important;min-width:50px!important;max-width:50px!important;height:30px!important;padding:0 3px!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:keep-all!important;line-height:1!important;font-size:10px!important;}
+}
