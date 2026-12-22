@@ -2,16 +2,11 @@ package com.clashofdonations.app;
 
 import android.app.Activity;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.graphics.Color;
-import android.graphics.Typeface;
-import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
 import android.widget.Button;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.webkit.WebChromeClient;
@@ -28,9 +23,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private SwipeRefreshLayout swipeRefresh;
     private FrameLayout root;
-    private View splashView;
     private View offlineView;
-    private final Handler handler = new Handler(Looper.getMainLooper());
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -90,8 +83,7 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 if (swipeRefresh != null) swipeRefresh.setRefreshing(false);
-                hideSplash();
-                hideOffline();
+                    hideOffline();
             }
 
             @Override
@@ -117,49 +109,9 @@ public class MainActivity extends Activity {
         setContentView(root);
 
         if (savedInstanceState == null) {
-            showSplash();
             webView.loadUrl(HOME);
-            handler.postDelayed(this::hideSplash, 4500);
         } else {
             webView.restoreState(savedInstanceState);
-        }
-    }
-
-    private void showSplash() {
-        if (splashView != null) return;
-        LinearLayout panel = new LinearLayout(this);
-        panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setGravity(Gravity.CENTER);
-        panel.setBackgroundColor(BG);
-        ImageView logo = new ImageView(this);
-        logo.setImageResource(R.drawable.cod_logo);
-        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        LinearLayout.LayoutParams logoParams = new LinearLayout.LayoutParams(dp(112), dp(112));
-        logoParams.bottomMargin = dp(18);
-        panel.addView(logo, logoParams);
-        TextView name = new TextView(this);
-        name.setText("CLASH OF DONATIONS");
-        name.setTextColor(Color.WHITE);
-        name.setTextSize(20);
-        name.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        name.setGravity(Gravity.CENTER);
-        panel.addView(name);
-        TextView tagline = new TextView(this);
-        tagline.setText("Clan Leaderboard");
-        tagline.setTextColor(BLUE);
-        tagline.setTextSize(13);
-        tagline.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams tagParams = new LinearLayout.LayoutParams(-2, -2);
-        tagParams.topMargin = dp(8);
-        panel.addView(tagline, tagParams);
-        splashView = panel;
-        root.addView(splashView, new FrameLayout.LayoutParams(-1, -1));
-    }
-
-    private void hideSplash() {
-        if (splashView != null) {
-            root.removeView(splashView);
-            splashView = null;
         }
     }
 
@@ -232,7 +184,6 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        handler.removeCallbacksAndMessages(null);
         if (webView != null) {
             webView.stopLoading();
             webView.destroy();
