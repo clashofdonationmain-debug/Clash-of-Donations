@@ -131,7 +131,7 @@ async function openProfileSection(id){
  window.scrollTo({top:0,behavior:'instant'});
 }
 function closeProfileSection(){activeProfileSectionId='';showPage('player-details');}
-document.getElementById('profileCategoryBack')?.addEventListener('click',closeProfileSection);
+document.getElementById('profileCollectionBack')?.addEventListener('click',closeProfileSection);
 function renderPlayerProfile(p){
  activeProfileData=p;
  const avatar=document.getElementById('profileAvatar');
