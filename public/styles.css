@@ -1790,3 +1790,14 @@ button,.nav-link,.nav-grid,.hamburger,select,input{touch-action:manipulation}
 .profile-category-card[data-kind="spells"]{--profile-card-a:#7041b5;--profile-card-b:#28194a;--profile-card-border:#c39aff;--profile-card-glow:#a76aff}
 .profile-category-card[data-kind="equipment"]{--profile-card-a:#087d83;--profile-card-b:#102d42;--profile-card-border:#64f1e8;--profile-card-glow:#2be6dc}
 @media(max-width:600px){.profile-category-card{min-height:136px!important;padding:17px!important}.profile-category-card .profile-category-icon{font-size:35px!important;right:13px!important;top:12px!important}.profile-category-card b{font-size:15px!important}}
+
+
+/* Player collection categories open as a dedicated full-page view. */
+.profile-collection-open #playerProfileResult .player-profile-banner,
+.profile-collection-open #playerProfileResult .player-profile-stats,
+.profile-collection-open #playerProfileResult #profileCategoryGrid{display:none!important}
+.profile-collection-open #playerProfileResult .profile-subpage{display:block!important;width:100%;margin-top:0;min-height:65vh}
+.profile-back-btn{display:inline-flex;align-items:center;gap:7px;margin:0 0 14px;padding:9px 13px;border:1px solid #299dcc;border-radius:10px;background:linear-gradient(135deg,#123c59,#0c2238);color:#dff7ff;font-size:12px;font-weight:850;cursor:pointer}
+.profile-subpage-head{padding:18px 18px 12px}
+.profile-subpage-head h2{font-size:clamp(22px,4vw,30px);color:#eaf8ff}
+.profile-subpage-head p{color:#9fc4d9}
