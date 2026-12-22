@@ -11,6 +11,28 @@ android {
         versionCode 1
         versionName '1.0.0'
     }
+
+    // When GitHub signing secrets are configured, use the same keystore
+    // for every CI debug APK so Android can install updates in place.
+    signingConfigs {
+        ciStable {
+            def storePath = System.getenv('COD_KEYSTORE_FILE')
+            if (storePath) {
+                storeFile file(storePath)
+                storePassword System.getenv('COD_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('COD_KEY_ALIAS')
+                keyPassword System.getenv('COD_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            if (System.getenv('COD_KEYSTORE_FILE')) {
+                signingConfig signingConfigs.ciStable
+            }
+        }
+    }
 }
 
 dependencies {
