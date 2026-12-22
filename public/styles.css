@@ -1832,3 +1832,37 @@ button,.nav-link,.nav-grid,.hamburger,select,input{touch-action:manipulation}
  background:#173b59!important;
  color:#fff!important;
 }
+
+
+/* Normal Mode: fix the actual expanded hamburger navigation, not the separate quick popup. */
+:root[data-theme="light"] .main-nav.open{
+ background:#0d1b2b!important;
+ border:1px solid #29445d!important;
+ box-shadow:0 14px 32px #17324a35!important;
+}
+:root[data-theme="light"] .main-nav.open .nav-link{
+ color:#f4f8fc!important;
+ background:transparent!important;
+ opacity:1!important;
+ font-weight:700!important;
+ text-shadow:none!important;
+}
+:root[data-theme="light"] .main-nav.open .nav-link:hover,
+:root[data-theme="light"] .main-nav.open .nav-link:focus-visible{
+ color:#fff!important;
+ background:#173b59!important;
+}
+:root[data-theme="light"] .main-nav.open .nav-link.active{
+ color:#075b91!important;
+ background:#e6f3fc!important;
+ border-color:#75badd!important;
+}
+:root[data-theme="light"] .main-nav.open .nav-grid{
+ color:#eaf7ff!important;
+ background:transparent!important;
+}
+:root[data-theme="light"] .main-nav.open .nav-grid.theme-toggle{
+ color:#075b91!important;
+ background:#e6f3fc!important;
+ border:1px solid #9bcde6!important;
+}
