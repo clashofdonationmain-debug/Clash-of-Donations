@@ -1902,3 +1902,11 @@ html{scroll-padding-top:76px}
 .cod-about-logo{background:transparent!important;border:0!important;box-shadow:none!important}
 @media(max-width:1000px){.site-header .logo img{width:130px!important;height:44px!important;max-width:130px!important;max-height:44px!important;flex-basis:130px!important}}
 @media(max-width:390px){.site-header .logo img{width:112px!important;height:38px!important;max-width:112px!important;max-height:38px!important;flex-basis:112px!important}}
+
+/* Header brand is typography only: no image tile, no background, no subtitle. */
+.site-header .logo{display:flex!important;align-items:center!important;gap:0!important;text-decoration:none!important}
+.site-header .logo .cod-wordmark{display:block!important;font-family:Inter,Arial,sans-serif!important;font-size:clamp(34px,5vw,48px)!important;font-weight:1000!important;line-height:1!important;letter-spacing:-.075em!important;color:#087fc8!important;background:none!important;-webkit-text-fill-color:currentColor!important;text-shadow:0 1px 0 #b9efff,0 0 9px #18baff55!important}
+:root[data-theme="dark"] .site-header .logo .cod-wordmark{color:#62d8ff!important;text-shadow:0 0 5px #168bff,0 0 15px #168bff99!important}
+.site-header .logo img,.site-header .logo .logo-name{display:none!important}
+@media(max-width:1000px){.site-header .logo .cod-wordmark{font-size:40px!important}}
+@media(max-width:390px){.site-header .logo .cod-wordmark{font-size:36px!important}}
