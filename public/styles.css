@@ -2086,3 +2086,25 @@ html{scroll-padding-top:76px}
 .cod-about-wordmark{font-size:clamp(84px,16vw,148px)!important}
 @media(max-width:1000px){.site-header .logo .cod-wordmark{font-size:62px!important}}
 @media(max-width:390px){.site-header .logo .cod-wordmark{font-size:58px!important}}
+
+
+/* Use the same original COD artwork in the site header and About panel. */
+.site-header .logo .cod-wordmark-image{
+  display:block!important;
+  width:clamp(150px,20vw,190px)!important;
+  height:58px!important;
+  max-width:42vw!important;
+  object-fit:contain!important;
+  object-position:left center!important;
+}
+.cod-about-wordmark{
+  display:block!important;
+  width:min(520px,86vw)!important;
+  height:auto!important;
+  margin:0 auto!important;
+  object-fit:contain!important;
+  filter:drop-shadow(0 0 12px #08aaff66)!important;
+}
+@media(max-width:520px){
+  .site-header .logo .cod-wordmark-image{width:145px!important;height:48px!important}
+}
