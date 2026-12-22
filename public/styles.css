@@ -1894,3 +1894,11 @@ html{scroll-padding-top:76px}
 .cod-about-logo{width:260px!important;height:auto!important;max-width:82vw!important;object-fit:contain!important}
 @media(max-width:1000px){.site-header .logo img{width:130px!important;height:44px!important;max-width:130px!important;max-height:44px!important;flex-basis:130px!important}.site-header .logo .logo-name{font-size:11px!important;white-space:normal!important;max-width:116px!important;line-height:1.15!important}}
 @media(max-width:390px){.site-header .logo img{width:112px!important;height:38px!important;max-width:112px!important;max-height:38px!important;flex-basis:112px!important}.site-header .logo .logo-name{font-size:10px!important;max-width:94px!important}}
+
+/* Transparent COD-only wordmark: no dark rectangular logo plate or subtitle. */
+.site-header .logo{gap:0!important}
+.site-header .logo .logo-name{display:none!important}
+.site-header .logo img{width:174px!important;height:58px!important;max-width:174px!important;max-height:58px!important;flex:0 0 174px!important;object-fit:contain!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.cod-about-logo{background:transparent!important;border:0!important;box-shadow:none!important}
+@media(max-width:1000px){.site-header .logo img{width:130px!important;height:44px!important;max-width:130px!important;max-height:44px!important;flex-basis:130px!important}}
+@media(max-width:390px){.site-header .logo img{width:112px!important;height:38px!important;max-width:112px!important;max-height:38px!important;flex-basis:112px!important}}
