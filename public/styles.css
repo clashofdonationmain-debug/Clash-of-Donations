@@ -2022,3 +2022,83 @@ button,.nav-link,.nav-grid,.hamburger,select,input{touch-action:manipulation}
 :root[data-theme="light"] footer a{color:#405e78!important}
 :root[data-theme="light"] .season-clock-compact{display:none!important}
 :root[data-theme="light"] body.page-clans-active .season-clock-compact{display:flex!important}
+
+
+/* COD light mode: high-contrast typography, while preserving the dark dropdown surface. */
+:root[data-theme="light"] .quick-pop{
+ background:#0d1b2b!important;color:#f4f8fc!important;
+ border:1px solid #29445d!important;
+}
+:root[data-theme="light"] .quick-pop button,
+:root[data-theme="light"] .quick-pop button[data-page]{
+ color:#f1f6fc!important;background:transparent!important;
+ font-size:13px!important;font-weight:700!important;text-shadow:none!important;
+}
+:root[data-theme="light"] .quick-pop button:hover,
+:root[data-theme="light"] .quick-pop button:focus-visible{
+ background:#173b59!important;color:#fff!important;
+}
+:root[data-theme="light"] .quick-pop button.active{
+ background:#17496b!important;color:#fff!important;
+}
+:root[data-theme="light"] .nav-link,
+:root[data-theme="light"] .nav-grid{
+ color:#29445d!important;font-weight:700!important;
+}
+:root[data-theme="light"] .intro h1,
+:root[data-theme="light"] .intro h1 em{color:#142b40!important}
+:root[data-theme="light"] .eyebrow,
+:root[data-theme="light"] .table-title .eyebrow,
+:root[data-theme="light"] .section-eyebrow{color:#176b91!important;font-weight:900!important}
+:root[data-theme="light"] .table-title h2,
+:root[data-theme="light"] .table-title p,
+:root[data-theme="light"] .table-scroll th,
+:root[data-theme="light"] .table-scroll td,
+:root[data-theme="light"] .table-scroll td *,
+:root[data-theme="light"] .filter-panel label,
+:root[data-theme="light"] .control-row label,
+:root[data-theme="light"] .add-clan-panel label,
+:root[data-theme="light"] .field span,
+:root[data-theme="light"] .remember,
+:root[data-theme="light"] .season-history,
+:root[data-theme="light"] .season-history *,
+:root[data-theme="light"] .table-bottom,
+:root[data-theme="light"] .empty{
+ color:#172f45!important;opacity:1!important;
+}
+:root[data-theme="light"] .table-scroll th{
+ font-weight:900!important;background:#dceaf5!important;
+}
+:root[data-theme="light"] .table-scroll td{
+ font-weight:650!important;
+}
+:root[data-theme="light"] .table-scroll td small,
+:root[data-theme="light"] .table-scroll td .muted,
+:root[data-theme="light"] .table-scroll td .subtle{
+ color:#526b80!important;font-weight:600!important;
+}
+:root[data-theme="light"] .filter-panel input,
+:root[data-theme="light"] .control-row input,
+:root[data-theme="light"] .control-row select,
+:root[data-theme="light"] .add-clan-panel input,
+:root[data-theme="light"] .add-clan-panel select,
+:root[data-theme="light"] .add-clan-panel textarea{
+ color:#142b40!important;font-weight:600!important;
+}
+:root[data-theme="light"] .filter-panel input::placeholder,
+:root[data-theme="light"] .add-clan-panel input::placeholder{
+ color:#526b80!important;opacity:1!important;
+}
+:root[data-theme="light"] .player-profile-identity h2,
+:root[data-theme="light"] .player-profile-identity p,
+:root[data-theme="light"] .profile-stat b,
+:root[data-theme="light"] .profile-stat small,
+:root[data-theme="light"] .profile-items *{
+ color:#172f45!important;
+}
+:root[data-theme="light"] .profile-category-card,
+:root[data-theme="light"] .profile-category-card *,
+:root[data-theme="light"] .profile-category-card b,
+:root[data-theme="light"] .profile-category-card small{
+ color:#fff!important;
+}
