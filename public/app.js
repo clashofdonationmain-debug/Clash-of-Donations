@@ -119,12 +119,15 @@ async function openProfileSection(id){
  activeProfileSectionId=id;
  document.getElementById('profileCategoryGrid').hidden=true;
  document.getElementById('profileSubpage').hidden=false;
+ document.body.classList.add('profile-collection-open');
  document.getElementById('profileSubpageTitle').textContent=section.title;
  document.getElementById('profileSubpageNote').textContent=section.note+' · '+items.length+' catalog items';
  const content=document.getElementById('profileSubpageContent');
  content.innerHTML=items.length?'<section class="profile-group"><h3>'+esc(section.title)+' <span>'+items.length+'</span></h3><div class="profile-items">'+items.map(profileItem).join('')+'</div></section>':'<div class="empty">No '+esc(section.title.toLowerCase())+' data available.</div>';
  window.scrollTo({top:0,behavior:'instant'});
 }
+function closeProfileSection(){document.body.classList.remove('profile-collection-open');document.getElementById('profileSubpage').hidden=true;document.getElementById('profileCategoryGrid').hidden=false;activeProfileSectionId='';window.scrollTo({top:0,behavior:'instant'});}
+document.getElementById('profileCategoryBack')?.addEventListener('click',closeProfileSection);
 function renderPlayerProfile(p){
  activeProfileData=p;
  const avatar=document.getElementById('profileAvatar');
