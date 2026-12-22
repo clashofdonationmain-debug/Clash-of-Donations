@@ -1,5 +1,5 @@
 // Public profile lookup restricted to players currently tracked by approved COD clans.
-const headers={"Cache-Control":"public, max-age=0, s-maxage=300, stale-while-revalidate=60","Content-Type":"application/json"};
+const headers={"Cache-Control":"public, max-age=300, stale-while-revalidate=60","Content-Type":"application/json"};
 const json=(body,status=200)=>Response.json(body,{status,headers});
 const clean=value=>String(value||"").trim().toUpperCase();
 export async function onRequest({request,env}){
