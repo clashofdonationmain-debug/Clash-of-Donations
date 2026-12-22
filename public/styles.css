@@ -2022,3 +2022,28 @@ html{scroll-padding-top:76px}
  body{padding-top:60px!important}
  .site-header .logo .cod-wordmark{font-size:54px!important}
 }
+
+/* Final compact mobile header: materially reduce its vertical footprint. */
+@media(max-width:1000px){
+ .site-header{
+  height:52px!important;min-height:52px!important;
+  padding:0 12px!important;
+  align-items:center!important;
+ }
+ body{padding-top:52px!important}
+ .site-header .logo{height:48px!important;min-height:0!important;align-items:center!important}
+ .site-header .logo .cod-wordmark{
+  font-size:46px!important;line-height:.9!important;
+  letter-spacing:-.09em!important;
+ }
+ .site-header .hamburger{
+  width:40px!important;height:40px!important;
+  min-height:40px!important;padding:0!important;
+  display:grid!important;place-items:center!important;
+ }
+}
+@media(max-width:390px){
+ .site-header{height:50px!important;min-height:50px!important}
+ body{padding-top:50px!important}
+ .site-header .logo .cod-wordmark{font-size:44px!important}
+}
