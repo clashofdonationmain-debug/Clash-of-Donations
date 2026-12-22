@@ -2155,3 +2155,46 @@ body .footer,body footer{font-size:13px;font-weight:600}
  body .donor-player small,body .donor-clan-copy small{font-size:9px!important;font-weight:700!important}
  body .rank-chip{font-size:11px;font-weight:900}
 }
+
+/* Larger mobile clan leaderboard typography and clan emblems */
+@media(max-width:760px){
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll th,
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll td{
+   font-size:13px!important;font-weight:700!important;line-height:1.45!important;
+   padding:15px 5px!important;
+ }
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll th{
+   font-size:11px!important;font-weight:900!important;letter-spacing:.035em!important;
+ }
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll th:nth-child(1),
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(1){width:8%!important;font-size:12px!important;font-weight:850!important}
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll th:nth-child(2),
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(2){width:37%!important;font-size:13px!important;font-weight:750!important}
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll th:nth-child(3),
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(3){width:25%!important;font-size:14px!important;font-weight:900!important;line-height:1.45!important}
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll th:nth-child(4),
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(4){width:30%!important;font-size:13px!important;font-weight:850!important}
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(2) .clan-badge{
+   width:42px!important;height:42px!important;min-width:42px!important;
+   margin:0 8px 5px 0!important;border-radius:9px!important;
+ }
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(2) b{
+   display:inline-block;font-size:13px!important;font-weight:850!important;line-height:1.35!important;
+ }
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(2) small{
+   display:block;font-size:10px!important;font-weight:700!important;line-height:1.3!important;
+ }
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(3){letter-spacing:.005em}
+ #page-clans .cod-detail-label{font-size:10px!important;font-weight:800!important}
+ #page-clans .cod-detail-value{font-size:14px!important;font-weight:900!important;line-height:1.35!important}
+ #page-clans .cod-leader-metric{font-size:10px!important;font-weight:800!important;line-height:1.35!important}
+}
+@media(min-width:761px){
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll th,
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll td{font-size:15px!important;font-weight:700!important}
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(2) .clan-badge{width:46px!important;height:46px!important;min-width:46px!important}
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(2) b{font-size:15px!important;font-weight:850!important}
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(3){font-size:16px!important;font-weight:900!important}
+ #page-clans .cod-detail-label{font-size:11px!important;font-weight:800!important}
+ #page-clans .cod-detail-value{font-size:16px!important;font-weight:900!important}
+}
