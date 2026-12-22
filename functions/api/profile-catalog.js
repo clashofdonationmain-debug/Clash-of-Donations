@@ -1,5 +1,6 @@
 // Dynamic profile catalog: profile lookups remain read-only; equipment metadata is refreshed from the maintained game-data feed.
-const json=(body,status=200)=>Response.json(body,{status,headers:{"Content-Type":"application/json","Cache-Control":"public, max-age=0, s-maxage=3600, stale-while-revalidate=86400"}});
+const headers={"Content-Type":"application/json","Cache-Control":"public, max-age=3600, stale-while-revalidate=86400"};
+const json=(body,status=200)=>Response.json(body,{status,headers});
 const permanentEquipment=(items)=>{
  const seen=new Set();
  return (Array.isArray(items)?items:[]).filter(item=>{
@@ -10,6 +11,8 @@ const permanentEquipment=(items)=>{
 };
 export async function onRequest({request}){
  if(request.method!=="GET")return json({ok:false,error:"Method not allowed"},405);
+ const cacheKey=new Request(new URL(request.url).toString(),{method:"GET"});
+ try{const cached=await caches.default.match(cacheKey);if(cached)return cached;}catch{}
  const fallbackUrl=new URL("/profile-catalog.json",request.url);
  try{
   const baseResponse=await fetch(fallbackUrl,{headers:{Accept:"application/json"}});
@@ -21,10 +24,12 @@ export async function onRequest({request}){
   if(!items.length)throw new Error("Equipment feed was empty");
   const merged=new Map((base.categories?.equipment||[]).map(item=>[String(item.name).toLowerCase(),item]));
   for(const item of items)merged.set(item.name.toLowerCase(),{...merged.get(item.name.toLowerCase()),...item});
-  return json({...base,categories:{...base.categories,equipment:[...merged.values()]}});
+  const response=json({...base,categories:{...base.categories,equipment:[...merged.values()]}});
+  try{await caches.default.put(cacheKey,response.clone());}catch{}
+  return response;
  }catch{
   const fallback=await fetch(fallbackUrl,{headers:{Accept:"application/json"}});
-  if(fallback.ok)return json(await fallback.json());
+  if(fallback.ok){const response=json(await fallback.json());try{await caches.default.put(cacheKey,response.clone());}catch{}return response;}
   return json({ok:false,error:"Profile catalog could not be loaded."},502);
  }
 }
