@@ -111,12 +111,20 @@ function profileItem(item){
 function profileGroup(title,items){if(!Array.isArray(items)||!items.length)return '';return '<section class="profile-group"><h3>'+esc(title)+' · '+items.length+'</h3><div class="profile-items">'+items.map(profileItem).join('')+'</div></section>';}
 let activeProfileSectionId='';
 let activeProfileData=null;
+const PROFILE_COLLECTION_ROUTE_KEY='cod:player-collection-route:v1';
+function saveProfileCollectionRoute(tag,section){
+ try{sessionStorage.setItem(PROFILE_COLLECTION_ROUTE_KEY,JSON.stringify({tag:String(tag||''),section:String(section||'')}));}catch{}
+}
+function readProfileCollectionRoute(){
+ try{const value=JSON.parse(sessionStorage.getItem(PROFILE_COLLECTION_ROUTE_KEY)||'null');return value&&typeof value==='object'?value:{};}catch{return {};}
+}
 async function openProfileSection(id){
  if(!activeProfileData)return;
  const section=profileSections.find(x=>x.id===id);if(!section)return;
  const content=document.getElementById('profileCollectionContent');
  content.innerHTML='<div class="empty profile-loading">Loading '+esc(section.title)+'…</div>';
  activeProfileSectionId=id;
+ saveProfileCollectionRoute(activeProfileData.tag||'',id);
  showPage('profile-collection',{tag:activeProfileData.tag||'',section:id});
  document.getElementById('pageTitle').textContent=section.title.toUpperCase();
  const collectionDescription=document.getElementById('pageDesc');
@@ -193,7 +201,21 @@ document.getElementById('profileTagSearch').addEventListener('keydown',e=>{if(e.
 document.addEventListener('click',e=>{const target=e.target.closest('[data-player-tag]');if(target){e.preventDefault();openPlayerProfile(target.dataset.playerTag);}});
 const DETAIL_RANK_MODE_KEY='cod:clan-detail-rank-mode:v1';const validDetailRankModes=['hourly','daily','total'];function getSavedDetailRankMode(){try{const saved=localStorage.getItem(DETAIL_RANK_MODE_KEY);return validDetailRankModes.includes(saved)?saved:'hourly';}catch{return 'hourly';}}function setDetailRankMode(mode,save=true){const selected=validDetailRankModes.includes(mode)?mode:'hourly';document.querySelectorAll('.player-rank-tab').forEach(btn=>{const active=btn.dataset.rankMode===selected;btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',String(active));});if(save){try{localStorage.setItem(DETAIL_RANK_MODE_KEY,selected);}catch{}}return selected;}setDetailRankMode(getSavedDetailRankMode(),false);document.querySelectorAll('.player-rank-tab').forEach(btn=>btn.addEventListener('click',()=>{setDetailRankMode(btn.dataset.rankMode,true);if(activeDetailData)renderClanDetailPlayers(activeDetailData);}));let activeDetailTag='';let activeDetailData=null;let detailBusy=false;let detailRequestId=0;const detailCache=new Map();function openClanDetails(tag){activeDetailTag=tag;const cachedClan=clans.find(c=>String(c.tag||'').toUpperCase()===String(tag||'').toUpperCase());if(cachedClan){document.getElementById('detailClanName').textContent=cachedClan.name||'Clan Details';document.getElementById('detailClanTag').textContent=cachedClan.tag||tag;document.getElementById('detailDescription').textContent=cachedClan.description||'Loading verified clan description…';document.getElementById('detailLeader').textContent=cachedClan.leader||'—';document.getElementById('detailLeaderTag').textContent=cachedClan.leader_player_tag||'—';document.getElementById('detailMemberCount').textContent=num(cachedClan.member_count);document.getElementById('detailTotalDonated').textContent=num(cachedClan.donated);document.getElementById('detailTotalReceived').textContent=num(cachedClan.received);document.getElementById('detailBadge').hidden=false;configureClanBadge(document.getElementById('detailBadge'),cachedClan.badge_url,cachedClan.tag||tag);}showPage('clan-details',{tag});loadClanDetails(tag)}
 function openPlayerProfile(tag){const current=document.querySelector('.page.active');if(current&&current.id!=='page-player-details')playerReturnPage=current.id.replace('page-','');const input=document.getElementById('profileTagSearch');if(input)input.value=tag||'';showPage('player-details',{tag});if(tag)loadPlayerProfile(tag);}
-async function restoreRouteDetails(name,tag,sectionId=''){if(name==='clan-details'&&tag){activeDetailTag=tag;detailCache.delete(tag);loadClanDetails(tag,true);}else if((name==='player-details'||name==='profile-collection')&&tag){const input=document.getElementById('profileTagSearch');if(input)input.value=tag;const player=await loadPlayerProfile(tag);if(name==='profile-collection'){const section=profileSections.find(x=>x.id===sectionId);if(player&&section){await openProfileSection(sectionId);}else{const content=document.getElementById('profileCollectionContent');if(content)content.innerHTML='<div class="empty">Player collection link is incomplete. Return to Player Stats and open a collection again.</div>';}}}}
+async function restoreRouteDetails(name,tag,sectionId=''){
+ if(name==='clan-details'&&tag){activeDetailTag=tag;detailCache.delete(tag);loadClanDetails(tag,true);return;}
+ if(name!=='player-details'&&name!=='profile-collection')return;
+ const saved=name==='profile-collection'?readProfileCollectionRoute():{};
+ const resolvedTag=tag||saved.tag||'';
+ const resolvedSection=sectionId||saved.section||'';
+ if(!resolvedTag){if(name==='profile-collection'){const content=document.getElementById('profileCollectionContent');if(content)content.innerHTML='<div class="empty">Player tag is missing. Return to Player Stats and search the player again.</div>';}return;}
+ const input=document.getElementById('profileTagSearch');if(input)input.value=resolvedTag;
+ const player=await loadPlayerProfile(resolvedTag);
+ if(name==='profile-collection'){
+  const section=profileSections.find(x=>x.id===resolvedSection);
+  if(player&&section){activeProfileData=player;await openProfileSection(resolvedSection);}
+  else{const content=document.getElementById('profileCollectionContent');if(content)content.innerHTML='<div class="empty">Could not restore this collection. Go back to Player Stats and open the category again.</div>';}
+ }
+}
 function renderClanDetailPlayers(data){
  const rows=document.getElementById('detailPlayerRows');
  if(!rows)return;
