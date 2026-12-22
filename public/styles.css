@@ -2065,3 +2065,24 @@ html{scroll-padding-top:76px}
  -webkit-background-clip:text!important;background-clip:text!important;
  color:transparent!important;-webkit-text-fill-color:transparent!important;
 }
+
+/* COD single-source visual wordmark: identical metallic-blue lettering in header and About Us. */
+.site-header .logo .cod-wordmark,
+.cod-about-wordmark{
+  font-family:Georgia,'Times New Roman',serif!important;
+  font-weight:900!important;
+  letter-spacing:-.085em!important;
+  line-height:.98!important;
+  background:linear-gradient(180deg,#fff 0%,#c9f2ff 18%,#258fd0 43%,#f5fcff 58%,#0874bf 80%,#dff9ff 100%)!important;
+  -webkit-background-clip:text!important;
+  background-clip:text!important;
+  color:transparent!important;
+  -webkit-text-fill-color:transparent!important;
+  -webkit-text-stroke:1.6px #08bfff!important;
+  text-shadow:0 2px 0 #fff,0 4px 0 #168ac1,0 7px 0 #07548e,0 10px 0 #063d70,0 13px 18px #087fc866,0 0 20px #19baff99!important;
+  filter:drop-shadow(0 0 6px #08aaff77)!important;
+}
+.site-header .logo .cod-wordmark{font-size:68px!important}
+.cod-about-wordmark{font-size:clamp(84px,16vw,148px)!important}
+@media(max-width:1000px){.site-header .logo .cod-wordmark{font-size:62px!important}}
+@media(max-width:390px){.site-header .logo .cod-wordmark{font-size:58px!important}}
