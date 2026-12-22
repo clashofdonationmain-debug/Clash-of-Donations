@@ -34,6 +34,22 @@ jobs:
           yes | "$SDKMANAGER" --licenses >/dev/null || true
           "$SDKMANAGER" --install "platforms;android-35" "build-tools;35.0.0"
 
+      - name: Configure stable app signing
+        shell: bash
+        env:
+          COD_KEYSTORE_BASE64: ${{ secrets.COD_KEYSTORE_BASE64 }}
+          COD_KEYSTORE_PASSWORD: ${{ secrets.COD_KEYSTORE_PASSWORD }}
+          COD_KEY_ALIAS: ${{ secrets.COD_KEY_ALIAS }}
+          COD_KEY_PASSWORD: ${{ secrets.COD_KEY_PASSWORD }}
+        run: |
+          if [ -n "$COD_KEYSTORE_BASE64" ] && [ -n "$COD_KEYSTORE_PASSWORD" ] && [ -n "$COD_KEY_ALIAS" ] && [ -n "$COD_KEY_PASSWORD" ]; then
+            echo "$COD_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/cod-release-key.jks"
+            echo "COD_KEYSTORE_FILE=$RUNNER_TEMP/cod-release-key.jks" >> "$GITHUB_ENV"
+            echo "Stable signing configured."
+          else
+            echo "::warning::Stable signing secrets are not configured. This APK will use a temporary debug key and will not be suitable as an in-place update."
+          fi
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -41,6 +57,10 @@ jobs:
 
       - name: Build debug APK
         working-directory: android-app
+        env:
+          COD_KEYSTORE_PASSWORD: ${{ secrets.COD_KEYSTORE_PASSWORD }}
+          COD_KEY_ALIAS: ${{ secrets.COD_KEY_ALIAS }}
+          COD_KEY_PASSWORD: ${{ secrets.COD_KEY_PASSWORD }}
         run: gradle assembleDebug
 
       - name: Upload APK
