@@ -96,7 +96,7 @@ export async function onRequest({ request, env }) {
     // Backward-compatible orchestrator: the already-deployed Cron Worker calls
     // this endpoint without a batch parameter. Fan out into small independent
     // Pages Function invocations so each stays below the Free subrequest cap.
-    const batchSize = 2;
+    const batchSize = 4;
     const batchParam = requestUrl.searchParams.get("batch");
     if (batchParam === null) {
       const batchCount = Math.ceil(approved.length / batchSize);
