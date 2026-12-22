@@ -149,7 +149,7 @@ public class MainActivity extends Activity {
                 JSONObject release = new JSONObject(body);
                 String tag = release.optString("tag_name", "");
                 String page = release.optString("html_url", "https://github.com/clashofdonationmain-debug/Clash-of-Donations/releases");
-                if (isNewerVersion(tag, BuildConfig.VERSION_NAME)) {
+                if (isNewerVersion(tag, getCurrentVersion())) {
                     runOnUiThread(() -> {
                         if (isFinishing() || isDestroyed()) return;
                         new AlertDialog.Builder(this)
@@ -170,6 +170,14 @@ public class MainActivity extends Activity {
                 if (connection != null) connection.disconnect();
             }
         }).start();
+    }
+
+    private String getCurrentVersion() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception ignored) {
+            return "1.0.0";
+        }
     }
 
     private boolean isNewerVersion(String latest, String current) {
