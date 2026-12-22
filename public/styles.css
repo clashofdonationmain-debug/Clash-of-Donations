@@ -1910,3 +1910,37 @@ html{scroll-padding-top:76px}
 .site-header .logo img,.site-header .logo .logo-name{display:none!important}
 @media(max-width:1000px){.site-header .logo .cod-wordmark{font-size:40px!important}}
 @media(max-width:390px){.site-header .logo .cod-wordmark{font-size:36px!important}}
+
+/* COD text wordmark: large metallic-blue 3D typography, still plain live text. */
+.site-header .logo .cod-wordmark{
+ font-family:Georgia,'Times New Roman',serif!important;
+ font-size:clamp(48px,6vw,62px)!important;
+ font-weight:1000!important;
+ letter-spacing:-.075em!important;
+ line-height:.98!important;
+ background:linear-gradient(180deg,#ffffff 0%,#b9edff 17%,#168bdc 42%,#eafaff 58%,#0875c8 78%,#d8f7ff 100%)!important;
+ -webkit-background-clip:text!important;background-clip:text!important;
+ color:transparent!important;-webkit-text-fill-color:transparent!important;
+ -webkit-text-stroke:1px #078bd5!important;
+ text-shadow:0 1px 0 #e8fbff,0 2px 0 #147db8,0 3px 0 #07548e,0 4px 0 #063d70,0 6px 8px #087fc866,0 0 13px #19baff88!important;
+ filter:drop-shadow(0 0 5px #14aaff55)!important;
+}
+:root[data-theme="dark"] .site-header .logo .cod-wordmark{
+ background:linear-gradient(180deg,#fff 0%,#b9edff 18%,#28baff 45%,#f1fcff 60%,#087fe0 82%,#c9f5ff 100%)!important;
+ -webkit-background-clip:text!important;background-clip:text!important;
+ color:transparent!important;-webkit-text-fill-color:transparent!important;
+}
+@media(max-width:1000px){.site-header .logo .cod-wordmark{font-size:54px!important}}
+@media(max-width:390px){.site-header .logo .cod-wordmark{font-size:48px!important}}
+
+/* High-contrast season countdown in Normal/Light mode. */
+:root[data-theme="light"] .season-clock{
+ background:linear-gradient(115deg,#fffaf0 0%,#f4faff 55%,#e8f6ff 100%)!important;
+ border-color:#b9a05c!important;border-left-color:#d49b28!important;
+}
+:root[data-theme="light"] .season-clock-label{color:#76500a!important;text-shadow:none!important;font-weight:950!important}
+:root[data-theme="light"] .season-clock-title{color:#163a56!important;text-shadow:none!important;font-weight:950!important}
+:root[data-theme="light"] .season-clock-note{color:#38566e!important}
+:root[data-theme="light"] .season-clock-unit{background:#fff!important;border-color:#b8cddd!important;box-shadow:inset 0 0 0 1px #e1edf5!important}
+:root[data-theme="light"] .season-clock-unit b{color:#075f9d!important;text-shadow:none!important;font-weight:950!important}
+:root[data-theme="light"] .season-clock-unit small{color:#284c68!important;font-weight:900!important}
