@@ -1866,3 +1866,6 @@ button,.nav-link,.nav-grid,.hamburger,select,input{touch-action:manipulation}
  background:#e6f3fc!important;
  border:1px solid #9bcde6!important;
 }
+
+/* The browser default [hidden] rule must win over .season-clock display styles. */
+#seasonClock[hidden]{display:none!important;}
