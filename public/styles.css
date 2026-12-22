@@ -1987,3 +1987,26 @@ html{scroll-padding-top:76px}
  .season-clock-compact-label{min-width:100px!important;max-width:125px!important;flex:1 1 100px!important}
  #seasonClockTitle{font-size:11px!important}
 }
+
+/* Final mobile header sizing and season timer layout/contrast. */
+.site-header .logo .cod-wordmark{font-size:76px!important;letter-spacing:-.09em!important}
+@media(max-width:1000px){.site-header{height:72px!important}body{padding-top:72px!important}.site-header .logo .cod-wordmark{font-size:68px!important}}
+@media(max-width:390px){.site-header .logo .cod-wordmark{font-size:62px!important}}
+.season-clock-compact-label{min-width:120px!important;max-width:150px!important;flex:1 1 120px!important}
+#seasonClockTitle{display:block!important;min-height:2.7em!important;visibility:visible!important;opacity:1!important;color:#f2f8ff!important;font-size:12px!important;font-weight:900!important;line-height:1.35!important;overflow-wrap:anywhere!important}
+:root[data-theme="light"] .season-clock-compact-label>b{color:#704900!important;font-size:11px!important}
+:root[data-theme="light"] #seasonClockTitle{color:#123d5b!important;font-size:12px!important;font-weight:950!important;text-shadow:none!important}
+:root[data-theme="light"] .season-clock-note{color:#294f6c!important;font-size:10px!important;font-weight:850!important}
+:root[data-theme="light"] .season-clock-unit b{color:#074f83!important;font-weight:950!important}
+:root[data-theme="light"] .season-clock-unit small{color:#075f9d!important;font-weight:950!important}
+@media(max-width:520px){
+ .season-clock{padding:9px!important;gap:5px!important;flex-wrap:nowrap!important;align-items:center!important}
+ .season-clock-compact-label{min-width:78px!important;max-width:88px!important;flex:0 0 78px!important;gap:4px!important}
+ .season-clock-compact-label>b{font-size:8px!important;letter-spacing:.1em!important}
+ #seasonClockTitle{font-size:9px!important;line-height:1.25!important;min-height:0!important}
+ .season-clock-note{font-size:8px!important;line-height:1.2!important}
+ .season-clock-count{width:auto!important;flex:1 1 auto!important;gap:3px!important}
+ .season-clock-unit{min-width:0!important;flex:1 1 0!important;padding:7px 2px!important}
+ .season-clock-unit b{font-size:17px!important}
+ .season-clock-unit small{font-size:6px!important;letter-spacing:.04em!important}
+}
