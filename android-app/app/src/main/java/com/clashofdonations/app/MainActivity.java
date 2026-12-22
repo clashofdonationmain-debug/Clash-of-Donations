@@ -18,10 +18,8 @@ import android.webkit.WebView;
 import android.content.Intent;
 import android.net.Uri;
 import android.app.AlertDialog;
-import android.content.SharedPreferences;
-import org.json.JSONObject;
-import java.net.HttpURLConnection;
-import java.net.URL;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
 
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
@@ -98,6 +96,7 @@ public class MainActivity extends Activity {
             @Override
             public void onReceivedError(WebView view, WebResourceRequest request, android.webkit.WebResourceError error) {
                 if (request.isForMainFrame()) {
+                    view.stopLoading();
                     if (swipeRefresh != null) swipeRefresh.setRefreshing(false);
                     showOffline();
                 }
@@ -116,81 +115,23 @@ public class MainActivity extends Activity {
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         setContentView(root);
 
-        if (savedInstanceState == null) {
+        if (!isNetworkAvailable()) {
+            showOffline();
+        } else if (savedInstanceState == null) {
             webView.loadUrl(HOME);
         } else {
             webView.restoreState(savedInstanceState);
         }
-        checkForAppUpdate();
     }
 
-    private void checkForAppUpdate() {
-        SharedPreferences prefs = getSharedPreferences("cod_app", MODE_PRIVATE);
-        long lastCheck = prefs.getLong("last_update_check", 0L);
-        long now = System.currentTimeMillis();
-        if (now - lastCheck < 24L * 60L * 60L * 1000L) return;
-        prefs.edit().putLong("last_update_check", now).apply();
-
-        new Thread(() -> {
-            HttpURLConnection connection = null;
-            try {
-                URL url = new URL("https://api.github.com/repos/clashofdonationmain-debug/Clash-of-Donations/releases/latest");
-                connection = (HttpURLConnection) url.openConnection();
-                connection.setRequestMethod("GET");
-                connection.setConnectTimeout(7000);
-                connection.setReadTimeout(7000);
-                connection.setRequestProperty("Accept", "application/vnd.github+json");
-                connection.setRequestProperty("User-Agent", "COD-Android-App");
-                if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) return;
-                java.io.InputStream input = connection.getInputStream();
-                java.util.Scanner scanner = new java.util.Scanner(input, "UTF-8").useDelimiter("\\A");
-                String body = scanner.hasNext() ? scanner.next() : "";
-                scanner.close();
-                JSONObject release = new JSONObject(body);
-                String tag = release.optString("tag_name", "");
-                String page = release.optString("html_url", "https://github.com/clashofdonationmain-debug/Clash-of-Donations/releases");
-                if (isNewerVersion(tag, getCurrentVersion())) {
-                    runOnUiThread(() -> {
-                        if (isFinishing() || isDestroyed()) return;
-                        new AlertDialog.Builder(this)
-                            .setTitle("COD update available")
-                            .setMessage("A newer version of Clash of Donations is available. Open the release page to view update details.")
-                            .setNegativeButton("Later", (dialog, which) -> dialog.dismiss())
-                            .setPositiveButton("VIEW UPDATE", (dialog, which) -> {
-                                try {
-                                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(page)));
-                                } catch (Exception ignored) { }
-                            })
-                            .show();
-                    });
-                }
-            } catch (Exception ignored) {
-                // Update checks are optional; keep the app usable when offline or GitHub is unavailable.
-            } finally {
-                if (connection != null) connection.disconnect();
-            }
-        }).start();
-    }
-
-    private String getCurrentVersion() {
+    private boolean isNetworkAvailable() {
         try {
-            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            ConnectivityManager manager = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+            NetworkInfo info = manager != null ? manager.getActiveNetworkInfo() : null;
+            return info != null && info.isConnected();
         } catch (Exception ignored) {
-            return "1.0.0";
+            return false;
         }
-    }
-
-    private boolean isNewerVersion(String latest, String current) {
-        try {
-            String[] a = latest.replaceFirst("^[vV]", "").split("\\.");
-            String[] b = current.replaceFirst("^[vV]", "").split("\\.");
-            for (int i = 0; i < Math.max(a.length, b.length); i++) {
-                int av = i < a.length ? Integer.parseInt(a[i].replaceAll("[^0-9].*$", "")) : 0;
-                int bv = i < b.length ? Integer.parseInt(b[i].replaceAll("[^0-9].*$", "")) : 0;
-                if (av != bv) return av > bv;
-            }
-        } catch (Exception ignored) { }
-        return false;
     }
 
     private void showOffline() {
@@ -226,6 +167,7 @@ public class MainActivity extends Activity {
         Button retry = new Button(this);
         retry.setText("TRY AGAIN");
         retry.setOnClickListener(v -> {
+            if (!isNetworkAvailable()) return;
             hideOffline();
             if (webView != null) webView.loadUrl(HOME);
         });
