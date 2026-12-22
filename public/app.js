@@ -622,7 +622,7 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
 })();
 
 
-/* COD season countdown: explicitly populate the compact timer elements. */
+/* COD season countdown: use the configured backend season boundary (28th, 10:30 AM IST). */
 (function initCodSeasonClock(){
  const title=document.getElementById('seasonClockTitle');
  const note=document.getElementById('seasonClockNote');
@@ -630,22 +630,26 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
  if(!title||!note||!count)return;
  const parts=[...count.querySelectorAll('.season-clock-unit')];
  if(parts.length<4)return;
- const getIndiaNow=()=>new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Kolkata'}));
  const pad=n=>String(n).padStart(2,'0');
+ const fallbackSeason=()=>{
+  const now=Date.now();let y=new Date(now).getUTCFullYear(),m=new Date(now).getUTCMonth();
+  let end=Date.UTC(y,m,28,5,0,0,0);
+  if(end<=now){m++;if(m>11){m=0;y++;}end=Date.UTC(y,m,28,5,0,0,0);}
+  return {season_key:'COD-'+y+'-'+pad(m+1),season_end_at:new Date(end).toISOString()};
+ };
+ let season=fallbackSeason();
  function update(){
-  const now=getIndiaNow();
-  const y=now.getFullYear(),m=now.getMonth();
-  const end=new Date(y,m+1,1,0,0,0,0);
-  const remaining=Math.max(0,end.getTime()-now.getTime());
+  const endMs=Date.parse(season.season_end_at);
+  const safeEnd=Number.isFinite(endMs)?endMs:Date.parse(fallbackSeason().season_end_at);
+  const remaining=Math.max(0,safeEnd-Date.now());
   const total=Math.floor(remaining/1000);
   const days=Math.floor(total/86400);
   const hours=Math.floor((total%86400)/3600);
   const minutes=Math.floor((total%3600)/60);
   const seconds=total%60;
-  const month=new Intl.DateTimeFormat('en',{month:'long',timeZone:'Asia/Kolkata'}).format(now);
-  const monthShort=new Intl.DateTimeFormat('en',{month:'short',timeZone:'Asia/Kolkata'}).format(now);
-  title.textContent='COD-'+y+'-'+pad(m+1)+' · Time remaining';
-  note.textContent='Season ends '+(end.getTime()>now.getTime()?new Date(end.getTime()-86400000).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric'}):monthShort)+' · 11:59 PM IST';
+  const endDate=new Date(safeEnd);
+  title.textContent=(season.season_key||fallbackSeason().season_key)+' · Time remaining';
+  note.textContent='Season ends '+endDate.toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric'})+' · 10:30 AM IST';
   const values=[days,hours,minutes,seconds];
   const labels=['DAYS','HOURS','MIN','SEC'];
   parts.slice(0,4).forEach((el,i)=>{
@@ -654,6 +658,19 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
    if(small)small.textContent=labels[i];
   });
  }
+ async function refreshSeason(){
+  try{
+   const response=await fetch('/api/season-clock',{headers:{Accept:'application/json'},cache:'no-store',signal:AbortSignal.timeout(8000)});
+   if(!response.ok)throw new Error('Season clock unavailable');
+   const data=await response.json();
+   if(data?.ok&&Number.isFinite(Date.parse(data.season_end_at))){
+    season={season_key:String(data.season_key||season.season_key),season_end_at:data.season_end_at};
+   }
+  }catch{}
+  update();
+ }
  update();
+ refreshSeason();
  window.setInterval(update,1000);
+ window.setInterval(refreshSeason,60000);
 })();
