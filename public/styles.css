@@ -2125,3 +2125,33 @@ html{scroll-padding-top:76px}
  #page-players .table-scroll td:nth-child(1),#page-levels .table-scroll td:nth-child(1){min-width:52px!important;width:52px!important;white-space:nowrap!important;overflow:visible!important;}
  #page-players .table-scroll td:nth-child(1) .rank-chip,#page-levels .table-scroll td:nth-child(1) .rank-chip{display:inline-grid!important;box-sizing:border-box!important;width:50px!important;min-width:50px!important;max-width:50px!important;height:30px!important;padding:0 3px!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:keep-all!important;line-height:1!important;font-size:10px!important;}
 }
+
+/* COD site-wide typography refresh: larger, clearer and stronger text */
+body{font-size:16px!important;font-weight:500;line-height:1.55}
+body p{font-size:15px;font-weight:500;line-height:1.55}
+body small,body .muted,body .table-bottom,body .api-state,body .intro p{font-size:12px!important;font-weight:600!important;line-height:1.45}
+body label,body .field span,body .eyebrow,body .table-scroll th{font-size:12px!important;font-weight:800!important;letter-spacing:.045em}
+body input,body select,body textarea,body button{font-size:14px;font-weight:650}
+body .nav-link,body .nav-grid,body .quick-pop button{font-size:14px;font-weight:750}
+body h1{font-weight:850!important}
+body h2{font-size:clamp(19px,2.4vw,24px);font-weight:850!important;line-height:1.3}
+body h3{font-size:17px;font-weight:800!important;line-height:1.35}
+body .table-scroll td{font-size:14px;font-weight:600}
+body .table-scroll td:before{font-size:10px;font-weight:850}
+body .rank-chip{font-size:11px;font-weight:850}
+body .xp-level-badge,body .townhall-chip{font-weight:850}
+body .donor-clan-copy b,body .donor-player b,body .level-clan b{font-weight:800}
+body .donor-player small,body .donor-clan-copy small{font-size:10px!important;font-weight:650!important}
+body .footer,body footer{font-size:13px;font-weight:600}
+@media(max-width:760px){
+ body{font-size:15px!important}
+ body p{font-size:14px}
+ body small,body .muted,body .table-bottom,body .api-state,body .intro p{font-size:11px!important;font-weight:650!important}
+ body label,body .field span,body .eyebrow{font-size:11px!important;font-weight:800!important}
+ body input,body select,body textarea,body button{font-size:13px;font-weight:700}
+ body .table-scroll td{font-size:12px;font-weight:650}
+ body .table-scroll td:before{font-size:9px;font-weight:850}
+ body .donor-player b,body .donor-clan-copy b,body .level-clan b{font-size:12px;font-weight:850}
+ body .donor-player small,body .donor-clan-copy small{font-size:9px!important;font-weight:700!important}
+ body .rank-chip{font-size:11px;font-weight:900}
+}
