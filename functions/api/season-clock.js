@@ -27,10 +27,14 @@ export async function onRequest({request,env}) {
   const rows=await r.json(),s=rows[0]||{};
   const value={ok:true,season_start_at:s.season_start_at||null,season_end_at:s.season_end_at||fallback.season_end_at,season_key:s.season_key||fallback.season_key,reset_rule:"Monthly on the 28th at 10:30 Asia/Kolkata",source:"database"};
   seasonClockCache={value,expiresAt:Date.now()+60000};
-  return Response.json(value,{headers});
+  const response=Response.json(value,{headers});
+  try{await caches.default.put(cacheKey,response.clone());}catch{}
+  return response;
  }catch{
   const value={ok:true,...fallback,reset_rule:"Monthly on the 28th at 10:30 Asia/Kolkata",source:"scheduled-fallback"};
   seasonClockCache={value,expiresAt:Date.now()+30000};
-  return Response.json(value,{headers});
+  const response=Response.json(value,{headers});
+  try{await caches.default.put(cacheKey,response.clone());}catch{}
+  return response;
  }
 }
