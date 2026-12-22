@@ -2,7 +2,6 @@ package com.clashofdonations.app;
 
 import android.app.Activity;
 import android.os.Bundle;
-import android.view.View;
 import android.view.WindowInsets;
 import android.widget.FrameLayout;
 import android.webkit.WebChromeClient;
@@ -12,9 +11,12 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
+
 public class MainActivity extends Activity {
     private static final String HOME = "https://clashofdonations.com/";
     private WebView webView;
+    private SwipeRefreshLayout swipeRefresh;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -22,8 +24,6 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(android.graphics.Color.rgb(5, 10, 20));
         getWindow().setNavigationBarColor(android.graphics.Color.rgb(5, 10, 20));
 
-        // Keep the website below the Android status bar and above the navigation bar.
-        // Android 15 enforces edge-to-edge for apps targeting SDK 35.
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(android.graphics.Color.rgb(5, 10, 20));
         root.setOnApplyWindowInsetsListener((view, insets) -> {
@@ -49,6 +49,10 @@ public class MainActivity extends Activity {
             return insets;
         });
 
+        swipeRefresh = new SwipeRefreshLayout(this);
+        swipeRefresh.setColorSchemeColors(android.graphics.Color.rgb(38, 160, 255));
+        swipeRefresh.setProgressBackgroundColorSchemeColor(android.graphics.Color.rgb(12, 25, 42));
+
         webView = new WebView(this);
         webView.setBackgroundColor(android.graphics.Color.rgb(5, 10, 20));
         WebSettings settings = webView.getSettings();
@@ -72,14 +76,30 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public void onPageFinished(WebView view, String url) {
+                if (swipeRefresh != null) swipeRefresh.setRefreshing(false);
+            }
+
+            @Override
             public void onReceivedError(WebView view, WebResourceRequest request, android.webkit.WebResourceError error) {
                 if (request.isForMainFrame()) {
+                    if (swipeRefresh != null) swipeRefresh.setRefreshing(false);
                     Toast.makeText(MainActivity.this, "Connection problem. Please check your internet and retry.", Toast.LENGTH_SHORT).show();
                 }
             }
         });
 
-        root.addView(webView, new FrameLayout.LayoutParams(
+        swipeRefresh.addView(webView, new SwipeRefreshLayout.LayoutParams(
+            SwipeRefreshLayout.LayoutParams.MATCH_PARENT,
+            SwipeRefreshLayout.LayoutParams.MATCH_PARENT
+        ));
+        swipeRefresh.setOnChildScrollUpCallback((parent, child) -> webView != null && webView.canScrollVertically(-1));
+        swipeRefresh.setOnRefreshListener(() -> {
+            if (webView != null) webView.reload();
+            else swipeRefresh.setRefreshing(false);
+        });
+
+        root.addView(swipeRefresh, new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.MATCH_PARENT
         ));
