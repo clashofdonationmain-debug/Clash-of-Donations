@@ -8,8 +8,11 @@
 
 # Cache versioned static assets in the browser. HTML remains revalidated so
 # updated asset query strings are picked up immediately after a deployment.
+/ 
+  Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=60
+
 /index.html
-  Cache-Control: no-cache, must-revalidate
+  Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=60
 
 /styles.css
   Cache-Control: public, max-age=86400
