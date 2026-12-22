@@ -2047,3 +2047,21 @@ html{scroll-padding-top:76px}
  body{padding-top:50px!important}
  .site-header .logo .cod-wordmark{font-size:44px!important}
 }
+
+/* Unified visible brand: use the same COD-only typographic wordmark in every site section. */
+.cod-about-wordmark{
+ display:block;width:100%;text-align:center;margin:8px auto 20px;
+ font-family:Georgia,'Times New Roman',serif!important;
+ font-size:clamp(84px,16vw,148px)!important;font-weight:1000!important;
+ letter-spacing:-.095em!important;line-height:.95!important;
+ background:linear-gradient(180deg,#fff 0%,#c9f2ff 18%,#258fd0 43%,#f5fcff 58%,#0874bf 80%,#dff9ff 100%)!important;
+ -webkit-background-clip:text!important;background-clip:text!important;
+ color:transparent!important;-webkit-text-fill-color:transparent!important;
+ -webkit-text-stroke:2px #078bd5!important;
+ text-shadow:0 2px 0 #fff,0 4px 0 #168ac1,0 7px 0 #07548e,0 10px 0 #063d70,0 13px 18px #087fc866,0 0 20px #19baff99!important;
+}
+:root[data-theme="dark"] .cod-about-wordmark{
+ background:linear-gradient(180deg,#fff 0%,#c9f2ff 18%,#258fd0 43%,#f5fcff 58%,#0874bf 80%,#dff9ff 100%)!important;
+ -webkit-background-clip:text!important;background-clip:text!important;
+ color:transparent!important;-webkit-text-fill-color:transparent!important;
+}
