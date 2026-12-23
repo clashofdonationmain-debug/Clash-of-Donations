@@ -61,3 +61,19 @@ self.addEventListener('fetch',event=>{
   return (await cache.match(event.request))||new Response('',{status:404});
  })());
 });
+
+self.addEventListener('message',event=>{
+ const data=event.data||{};
+ if(data.type!=='CACHE_LEAGUE_BADGE'||!/^\\d{1,12}$/.test(String(data.id||''))||typeof data.url!=='string'||!/^https:\/\/api-assets\\.clashofclans\\.com\//.test(data.url))return;
+ const reply=event.ports&&event.ports[0];
+ event.waitUntil((async()=>{
+  try{
+   const cache=await caches.open(CACHE);
+   const key=new Request(new URL(ROOT+data.id+'.png',self.location.origin));
+   const response=await fetch(data.url,{mode:'no-cors',cache:'force-cache'});
+   if(response&&(response.ok||response.type==='opaque'))await cache.put(key,response);
+   const ok=Boolean(await cache.match(key));
+   reply&&reply.postMessage({ok});
+  }catch(_){reply&&reply.postMessage({ok:false});}
+ })());
+});
