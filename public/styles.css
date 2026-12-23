@@ -2439,3 +2439,44 @@ body :where(.rank-chip,.townhall-chip,.xp-level-badge){font-weight:850!important
  background:linear-gradient(135deg,#087fbd,#075b91)!important;
  border-color:#0875ae!important;
 }
+
+
+/* Eye Comfort: explicit foregrounds for the remaining white-on-light COD detail labels. */
+:root[data-theme="light"] #page-clan-details .player-profile-link,
+:root[data-theme="light"] #page-players .player-profile-link,
+:root[data-theme="light"] #page-levels .player-profile-link{
+ color:#075f83!important;-webkit-text-fill-color:#075f83!important;
+ text-shadow:none!important;opacity:1!important;
+}
+:root[data-theme="light"] #page-clan-details .detail-player-table th,
+:root[data-theme="light"] #page-clans .table-scroll th,
+:root[data-theme="light"] #page-players .table-scroll th,
+:root[data-theme="light"] #page-levels .table-scroll th{
+ color:#344d40!important;-webkit-text-fill-color:#344d40!important;
+ text-shadow:none!important;opacity:1!important;
+}
+:root[data-theme="light"] #page-clan-details .detail-player-table td,
+:root[data-theme="light"] #page-clan-details .detail-player-table td *,
+:root[data-theme="light"] #page-clans .table-scroll tbody td,
+:root[data-theme="light"] #page-clans .table-scroll tbody td *,
+:root[data-theme="light"] #page-levels .table-scroll tbody td,
+:root[data-theme="light"] #page-levels .table-scroll tbody td *{
+ text-shadow:none!important;
+}
+:root[data-theme="light"] #page-clan-details .detail-player-table td .donor-player small,
+:root[data-theme="light"] #page-clan-details .detail-player-table td .level-clan,
+:root[data-theme="light"] #page-clan-details .detail-player-table td .level-clan b{
+ color:#52665c!important;-webkit-text-fill-color:#52665c!important;
+}
+:root[data-theme="light"] #page-clans .table-scroll tbody td:nth-child(3),
+:root[data-theme="light"] #page-clans .table-scroll tbody td:nth-child(3) *,
+:root[data-theme="light"] #page-clans .table-scroll tbody td:nth-child(6),
+:root[data-theme="light"] #page-clans .table-scroll tbody td:nth-child(6) *{
+ color:#075f83!important;-webkit-text-fill-color:#075f83!important;
+}
+:root[data-theme="light"] #page-clan-details .clan-profile-head h2,
+:root[data-theme="light"] #page-clan-details .clan-description,
+:root[data-theme="light"] #page-clan-details .clan-profile-meta b,
+:root[data-theme="light"] #page-clan-details .detail-stat b{
+ color:#263a36!important;-webkit-text-fill-color:#263a36!important;
+}
