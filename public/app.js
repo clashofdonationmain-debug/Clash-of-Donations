@@ -1,16 +1,22 @@
-/* COD theme preference: Dark Mode is the default for first-time visitors; saved choice is restored before UI setup. */
+/* COD theme preference: dark by default; persist the selected theme only when the existing Remember Settings option is enabled. */
 (function(){
-  const KEY='cod:theme:v1';
-  let theme='dark';
-  try{const saved=localStorage.getItem(KEY);if(saved==='light'||saved==='dark')theme=saved;}catch{}
-  document.documentElement.dataset.theme=theme;
-  document.documentElement.style.colorScheme=theme==='light'?'light':'dark';
+ const KEY='cod:theme:v1';
+ const remember=document.getElementById('rememberClanSettings');
+ let theme='dark';
+ try{
+  const saved=localStorage.getItem(KEY);
+  if(remember?.checked && (saved==='light'||saved==='dark'))theme=saved;
+  else localStorage.removeItem(KEY);
+ }catch{}
+ document.documentElement.dataset.theme=theme;
+ document.documentElement.style.colorScheme=theme==='light'?'light':'dark';
 })();
 
 /* Theme switch */
 (function(){
  const KEY='cod:theme:v1';
  const button=document.getElementById('themeToggle');
+ const remember=document.getElementById('rememberClanSettings');
  const apply=(theme)=>{
   const light=theme==='light';
   document.documentElement.dataset.theme=light?'light':'dark';
@@ -28,7 +34,16 @@
  button?.addEventListener('click',()=>{
   current=current==='light'?'dark':'light';
   apply(current);
-  try{localStorage.setItem(KEY,current)}catch{}
+  try{
+   if(remember?.checked)localStorage.setItem(KEY,current);
+   else localStorage.removeItem(KEY);
+  }catch{}
+ });
+ remember?.addEventListener('change',()=>{
+  try{
+   if(remember.checked)localStorage.setItem(KEY,current);
+   else localStorage.removeItem(KEY);
+  }catch{}
  });
 })();
 
