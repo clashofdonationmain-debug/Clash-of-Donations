@@ -183,7 +183,7 @@ function renderPlayerProfile(p){
  const fallbackBadge='<span class="league-badge-fallback" aria-hidden="true"><small>LEAGUE</small><b>'+esc(leagueMark)+'</b></span>';
  avatar.innerHTML=leagueIcon?'<img src="'+esc(leagueIcon)+'" alt="'+esc(leagueName)+' league badge" loading="eager" referrerpolicy="no-referrer">'+fallbackBadge:fallbackBadge;
  const leagueBadgeImage=avatar.querySelector('img');
- if(leagueBadgeImage){leagueBadgeImage.addEventListener('error',()=>{avatar.innerHTML=fallbackBadge;avatar.title=leagueName+' badge';avatar.setAttribute('aria-label',avatar.title);},{once:true});}
+ if(leagueBadgeImage){leagueBadgeImage.addEventListener('error',()=>{avatar.classList.remove('has-league-image');avatar.innerHTML=fallbackBadge;avatar.title=leagueName+' badge';avatar.setAttribute('aria-label',avatar.title);},{once:true});leagueBadgeImage.addEventListener('load',()=>{avatar.classList.add('has-league-image');},{once:true});}
  avatar.classList.toggle('has-league-image',Boolean(leagueIcon));
  document.getElementById('profileName').textContent=p.name||'Player';
  document.getElementById('profileTag').textContent=p.tag||'—';
