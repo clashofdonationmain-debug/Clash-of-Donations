@@ -39,10 +39,8 @@ async function cacheOne(id,url){
  }catch(_){}
 }
 self.addEventListener('install',event=>{
- event.waitUntil((async()=>{
-  await Promise.allSettled(Object.entries(OFFICIAL).map(([id,url])=>cacheOne(id,url)));
-  await self.skipWaiting();
- })());
+ // Install immediately. Do not block activation on downloading every league image.
+ event.waitUntil(self.skipWaiting());
 });
 self.addEventListener('activate',event=>{
  event.waitUntil((async()=>{await self.clients.claim();})());
