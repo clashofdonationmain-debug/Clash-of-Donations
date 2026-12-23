@@ -180,11 +180,14 @@ function renderPlayerProfile(p){
  avatar.setAttribute('aria-label',avatar.title);
  const leagueShort=leagueName.replace(/\s*League\s*/i,' ').trim().replace(/\s+/g,' ');
  const leagueMark=(leagueShort.split(' ').map(x=>x[0]).join('').slice(0,3)||'—').toUpperCase();
- const fallbackBadge='<span class="league-badge-fallback" aria-hidden="true"><small>LEAGUE</small><b>'+esc(leagueMark)+'</b></span>';
- avatar.innerHTML=leagueIcon?'<img src="'+esc(leagueIcon)+'" alt="'+esc(leagueName)+' league badge" loading="eager" referrerpolicy="no-referrer">'+fallbackBadge:fallbackBadge;
- const leagueBadgeImage=avatar.querySelector('img');
- if(leagueBadgeImage){leagueBadgeImage.addEventListener('error',()=>{avatar.classList.remove('has-league-image');avatar.innerHTML=fallbackBadge;avatar.title=leagueName+' badge';avatar.setAttribute('aria-label',avatar.title);},{once:true});leagueBadgeImage.addEventListener('load',()=>{avatar.classList.add('has-league-image');},{once:true});}
+ avatar.innerHTML=leagueIcon?'<img src="'+esc(leagueIcon)+'" alt="'+esc(leagueName)+' league badge" loading="eager" referrerpolicy="no-referrer">':'';
  avatar.classList.toggle('has-league-image',Boolean(leagueIcon));
+ avatar.classList.toggle('league-image-unavailable',!leagueIcon);
+ const leagueBadgeImage=avatar.querySelector('img');
+ if(leagueBadgeImage){
+  leagueBadgeImage.addEventListener('error',()=>{avatar.classList.remove('has-league-image');avatar.classList.add('league-image-unavailable');avatar.innerHTML='';},{once:true});
+  leagueBadgeImage.addEventListener('load',()=>{avatar.classList.add('has-league-image');avatar.classList.remove('league-image-unavailable');},{once:true});
+ }
  document.getElementById('profileName').textContent=p.name||'Player';
  document.getElementById('profileTag').textContent=p.tag||'—';
  document.getElementById('profileChips').innerHTML=['XP '+profileNum(p.expLevel),'Town Hall '+profileNum(p.townHallLevel),'Builder Hall '+profileNum(p.builderHallLevel)].map(x=>'<span class="profile-chip">'+esc(x)+'</span>').join('');
