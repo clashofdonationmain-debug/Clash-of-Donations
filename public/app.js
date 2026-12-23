@@ -189,17 +189,38 @@ function renderPlayerProfile(p){
   'Champion League III':29000016,'Champion League II':29000017,'Champion League I':29000018,
   'Titan League III':29000019,'Titan League II':29000020,'Titan League I':29000021,'Legend League':29000022
  };
- const leagueId=Number(displayLeague?.id)||leagueAssetIds[leagueName]||0;
- const leagueIcon=leagueId?'/league-assets/'+leagueId+'.png':'';
- avatar.title=leagueIcon?'Official '+leagueName+' league badge':'Official league badge unavailable';
+ const leagueId=String(displayLeague?.id||leagueAssetIds[leagueName]||'');
+ const officialUrl=displayLeague?.iconUrls?.medium||displayLeague?.iconUrls?.small||displayLeague?.iconUrls?.tiny||'';
+ avatar.title='Official '+leagueName+' league badge';
  avatar.setAttribute('aria-label',avatar.title);
- avatar.innerHTML=leagueIcon?'<img src="'+esc(leagueIcon)+'" alt="'+esc(leagueName)+' league badge" loading="eager">':'';
- avatar.classList.toggle('has-league-image',Boolean(leagueIcon));
- avatar.classList.toggle('league-image-unavailable',!leagueIcon);
- const leagueBadgeImage=avatar.querySelector('img');
- if(leagueBadgeImage){
-  leagueBadgeImage.addEventListener('error',()=>{avatar.classList.remove('has-league-image');avatar.classList.add('league-image-unavailable');avatar.innerHTML='';},{once:true});
-  leagueBadgeImage.addEventListener('load',()=>{avatar.classList.add('has-league-image');avatar.classList.remove('league-image-unavailable');},{once:true});
+ avatar.classList.remove('has-league-image','league-image-unavailable');
+ avatar.innerHTML='';
+ if(leagueId&&officialUrl&&'serviceWorker' in navigator){
+  const showCachedBadge=async()=>{
+   try{
+    const registration=await navigator.serviceWorker.ready;
+    const worker=registration.active||navigator.serviceWorker.controller;
+    if(!worker)return;
+    const channel=new MessageChannel();
+    const cached=await new Promise(resolve=>{
+     const timer=setTimeout(()=>resolve(false),12000);
+     channel.port1.onmessage=e=>{clearTimeout(timer);resolve(Boolean(e.data?.ok));};
+     worker.postMessage({type:'CACHE_LEAGUE_BADGE',id:leagueId,url:officialUrl},[channel.port2]);
+    });
+    if(!cached||activeProfileData!==p)return;
+    const image=document.createElement('img');
+    image.alt=leagueName+' official league badge';
+    image.decoding='async';
+    image.src='/league-assets/'+encodeURIComponent(leagueId)+'.png';
+    image.addEventListener('load',()=>avatar.classList.add('has-league-image'),{once:true});
+    image.addEventListener('error',()=>{avatar.innerHTML='';avatar.classList.remove('has-league-image');},{once:true});
+    avatar.innerHTML='';
+    avatar.appendChild(image);
+   }catch(_){avatar.innerHTML='';}
+  };
+  showCachedBadge();
+ }else{
+  avatar.innerHTML='';
  }
  document.getElementById('profileName').textContent=p.name||'Player';
  document.getElementById('profileTag').textContent=p.tag||'—';
