@@ -92,7 +92,7 @@
 .clan-data-age{font-size:10px;color:#8fb6ce;white-space:nowrap}
 @media(max-width:600px){.intro{align-items:flex-start}.intro-heading{width:100%;gap:9px}.intro h1{font-size:24px!important}.season-clock-compact{padding:6px 7px!important;gap:6px}.season-clock-compact-label{min-width:58px}.season-clock-compact-label b{font-size:7px}.season-clock-compact-label span{font-size:9px}.season-clock-compact .season-clock-unit{min-width:25px;padding:4px 2px}.season-clock-compact .season-clock-unit b{font-size:12px}.clan-data-age{font-size:9px}}
 .season-clock-compact{display:flex!important}
-</style></head>
+</style><style>.player-profile-avatar.league-image-unavailable{display:none!important}.player-profile-avatar.has-league-image{display:grid!important}</style></head>
 <body>
 <header class="site-header"><a class="logo" href="#clans" aria-label="Clash of Donations home"><img class="cod-wordmark-image" src="/cod-logo.svg?v=20261222-cod-mark-v1" alt="COD — Clash of Donations"></a><button class="hamburger" id="navToggle" aria-label="Toggle navigation">☰</button><nav class="main-nav" id="mainNav"><button class="nav-link active" data-page="clans">Clans</button><button class="nav-link" data-page="players">Players</button><button class="nav-link" data-page="levels">Level</button><button class="nav-link" data-page="player-details">Player Details</button><button class="nav-link" data-page="seasons">Seasons</button><button class="nav-link" data-page="tools">Tools</button><button class="nav-link" type="button" id="aboutUsOpen">About Us</button><a class="nav-link nav-download-link" href="/download">Download COD App ↓</a><button class="nav-grid" id="quickMenu" aria-label="Quick menu">▦</button><button class="nav-grid theme-toggle" id="themeToggle" type="button" aria-label="Switch to normal mode" title="Switch to normal mode">☀</button></nav><div class="quick-pop" id="quickPop"><button data-page="clans">Clan rankings</button><button data-page="players">Top donation players</button><button data-page="levels">Highest levels</button><button data-page="player-details">Player Details</button><button data-page="seasons">Old seasons</button><button data-page="tools">XP calculator</button><a class="quick-menu-download" href="/download">Download COD App ↓</a></div></header>
 <main class="wrap">
@@ -197,7 +197,7 @@
 })();
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(()=>{}));}</script>
-<script src="/app.js?v=20261223-player-league-badge-fallback-v3" defer></script>
+<script src="/app.js?v=20261223-official-league-image-only-v4" defer></script>
 <style id="profile-max-level-final">
 /* Keep the max-level state above all general profile card styles. */
 .profile-item.is-maxed,
