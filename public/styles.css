@@ -2400,3 +2400,33 @@ body :where(.rank-chip,.townhall-chip,.xp-level-badge){font-weight:850!important
 :root[data-theme="light"] .season-clock-unit{background:#edf2e8!important;border-color:#c5d4c5!important;box-shadow:none!important}
 :root[data-theme="light"] .primary-btn{background:linear-gradient(120deg,#087fbd,#075b91)!important;border-color:#0875ae!important;color:#fff!important}
 :root[data-theme="light"] .nav-link,:root[data-theme="light"] .nav-grid,:root[data-theme="light"] .hamburger{color:#304c40!important}
+
+
+/* Final light-theme text visibility safety net: no pale/white text on sage surfaces. */
+:root[data-theme="light"] body :where(h1,h2,h3,h4,h5,p,span,strong,b,small,label,a,th,td,li,dt,dd,summary,em,i,caption){
+  color:#263a36!important;
+  text-shadow:none!important;
+}
+:root[data-theme="light"] body :where(a,.nav-link,.nav-grid,.hamburger,.eyebrow,.count-pill,.cod-detail-value,.cod-leader-metric,.selected-player-metric,.season-clock-unit b,.season-clock-unit small){
+  color:#075f83!important;
+}
+:root[data-theme="light"] body :where(button,.primary-btn,.search-btn,.add-clan-btn,.request-tab.active,.player-rank-tab.active,.cod-metric.active){
+  color:#ffffff!important;
+}
+:root[data-theme="light"] body :where(input,select,textarea){
+  color:#263a36!important;
+}
+:root[data-theme="light"] body :where(input,textarea)::placeholder{
+  color:#718176!important;opacity:1!important;
+}
+:root[data-theme="light"] .season-clock-compact-label>b,
+:root[data-theme="light"] #seasonClockTitle,
+:root[data-theme="light"] .season-clock-note,
+:root[data-theme="light"] .season-clock-unit small{color:#344d40!important}
+:root[data-theme="light"] .season-clock-unit b{color:#075f83!important}
+:root[data-theme="light"] .api-state,
+:root[data-theme="light"] .table-bottom,
+:root[data-theme="light"] footer,
+:root[data-theme="light"] .muted,
+:root[data-theme="light"] .hint,
+:root[data-theme="light"] .helper-text{color:#52665c!important}
