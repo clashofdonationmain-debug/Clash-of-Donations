@@ -181,8 +181,8 @@ function renderPlayerProfile(p){
  const displayLeague=rankedLeague||p.league||null;
  const leagueName=displayLeague?.name||'Unranked';
  // Official Supercell badge library: 23 verified images, keyed by CoC league IDs.
+ const normalizedLeagueName=leagueName.replace(/\\s+/g,' ').trim();
  const leagueIdsByName={
-  'Unranked':'29000000',
   'Bronze League III':'29000001','Bronze League II':'29000002','Bronze League I':'29000003',
   'Silver League III':'29000004','Silver League II':'29000005','Silver League I':'29000006',
   'Gold League III':'29000007','Gold League II':'29000008','Gold League I':'29000009',
@@ -190,13 +190,13 @@ function renderPlayerProfile(p){
   'Master League III':'29000013','Master League II':'29000014','Master League I':'29000015',
   'Champion League III':'29000016','Champion League II':'29000017','Champion League I':'29000018',
   'Titan League III':'29000019','Titan League II':'29000020','Titan League I':'29000021',
-  'Legend League':'29000022'
+  'Legend League':'29000022','Legend League I':'29000022','Legend League II':'29000022','Legend League III':'29000022'
  };
  const rawLeagueId=String(displayLeague?.id||'');
- const leagueId=/^290000(?:0[0-9]|1[0-9]|2[0-2])$/.test(rawLeagueId)?rawLeagueId:(leagueIdsByName[leagueName]||'');
- // The player API supplies the exact badge URL for leagues outside the standard trophy ladder too
- // (for example special league names such as Golem League 20). Prefer that official asset.
- const iconUrls=displayLeague?.iconUrls||p.league?.iconUrls||p.leagueTier?.iconUrls||{};
+ const leagueId=/^290000(?:0[1-9]|1[0-9]|2[0-2])$/.test(rawLeagueId)?rawLeagueId:(leagueIdsByName[normalizedLeagueName]||'');
+ // Prefer the exact official icon URL supplied by the player API, including special leagues.
+ const leagueObjects=[p.leagueTier,p.league].filter(Boolean);
+ const iconUrls=leagueObjects.map(x=>x.iconUrls||{}).find(x=>x.medium||x.large||x.small)||{};
  const apiBadgeUrl=[iconUrls.medium,iconUrls.large,iconUrls.small].find(url=>typeof url==='string'&&/^https:\/\/api-assets\.clashofclans\.com\/leagues\/(?:72|144|288|576)\/[A-Za-z0-9_-]+\.png$/.test(url));
  avatar.title='Official Clash of Clans '+leagueName+' badge';
  avatar.setAttribute('aria-label',avatar.title);
@@ -209,7 +209,7 @@ function renderPlayerProfile(p){
  image.style.cssText='display:block;width:100%;height:100%;object-fit:contain;border-radius:0;background:transparent;';
  image.addEventListener('load',()=>avatar.classList.add('has-league-image'),{once:true});
  image.addEventListener('error',()=>{avatar.classList.remove('has-league-image');avatar.classList.add('league-image-unavailable');image.remove();},{once:true});
- image.src=apiBadgeUrl||('/api/league-badge?id='+encodeURIComponent(leagueId||'29000000'));
+ image.src=apiBadgeUrl||(leagueId?('/api/league-badge?id='+encodeURIComponent(leagueId)):'');
  avatar.appendChild(image);
  document.getElementById('profileName').textContent=p.name||'Player';
  document.getElementById('profileTag').textContent=p.tag||'—';
