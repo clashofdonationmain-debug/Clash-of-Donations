@@ -71,6 +71,8 @@ function restoreClanSettings(){
  }catch{if(clanRemember)clanRemember.checked=false;try{localStorage.removeItem(CLAN_SETTINGS_KEY)}catch{}}
 }
 restoreClanSettings();
+// Always open the Clan Leaderboard on Total Donation for every visitor, including returning browsers.
+document.getElementById('clanSort').value='donated';
 [document.getElementById('clanSearch'),document.getElementById('tagFilter')].forEach(el=>el.addEventListener('input',saveClanSettings));
 document.getElementById('clanSort').addEventListener('change',()=>{saveClanSettings();loadClans();});
 clanRemember?.addEventListener('change',()=>{if(clanRemember.checked)saveClanSettings();else{try{localStorage.removeItem(CLAN_SETTINGS_KEY)}catch{}}});
@@ -533,7 +535,7 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
  if(!switcher)return;
  const head=document.querySelector('#page-clans thead tr');
  const originalHead=head.innerHTML;
- let metric='daily_donated';
+ let metric='donated';
  let minusRenderToken=0;
  const clanTable=document.querySelector('#page-clans .table-card');
  const labels={daily_donated:'Daily Donation',donated:'Total Donation',daily_received:'Daily Received',received:'Total Received'};
