@@ -1,6 +1,6 @@
 /* Register the local official-league image cache. */
 if('serviceWorker' in navigator){
- window.addEventListener('load',()=>navigator.serviceWorker.register('/league-badges-sw.js').catch(()=>{}),{once:true});
+ window.addEventListener('load',()=>navigator.serviceWorker.register('/league-badges-sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}),{once:true});
 }
 
 /* COD theme preference: dark by default; persist the selected theme only when the existing Remember Settings option is enabled. */
@@ -211,6 +211,7 @@ function renderPlayerProfile(p){
     const image=document.createElement('img');
     image.alt=leagueName+' official league badge';
     image.decoding='async';
+    image.style.cssText='display:block;width:100%;height:100%;object-fit:contain;border-radius:0;background:transparent;';
     image.src='/league-assets/'+encodeURIComponent(leagueId)+'.png';
     image.addEventListener('load',()=>avatar.classList.add('has-league-image'),{once:true});
     image.addEventListener('error',()=>{avatar.innerHTML='';avatar.classList.remove('has-league-image');},{once:true});
