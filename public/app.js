@@ -71,8 +71,8 @@ function restoreClanSettings(){
  }catch{if(clanRemember)clanRemember.checked=false;try{localStorage.removeItem(CLAN_SETTINGS_KEY)}catch{}}
 }
 restoreClanSettings();
-// Always open the Clan Leaderboard on Total Donation for every visitor, including returning browsers.
-document.getElementById('clanSort').value='donated';
+// First-time visitors start on Total Donation; returning visitors keep their saved ranking when Remember Settings is enabled.
+if(!clanRemember?.checked)document.getElementById('clanSort').value='donated';
 [document.getElementById('clanSearch'),document.getElementById('tagFilter')].forEach(el=>el.addEventListener('input',saveClanSettings));
 document.getElementById('clanSort').addEventListener('change',()=>{saveClanSettings();loadClans();});
 clanRemember?.addEventListener('change',()=>{if(clanRemember.checked)saveClanSettings();else{try{localStorage.removeItem(CLAN_SETTINGS_KEY)}catch{}}});
