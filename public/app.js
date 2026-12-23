@@ -176,46 +176,40 @@ document.getElementById('profileCollectionBack')?.addEventListener('click',close
 function renderPlayerProfile(p){
  activeProfileData=p;
  const avatar=document.getElementById('profileAvatar');
- // Prefer the current Ranked League tier. The legacy trophy league is a separate system.
+ // Current Ranked League is leagueTier. Never substitute the legacy trophy league (p.league).
  const rankedLeague=p.leagueTier||null;
- const displayLeague=rankedLeague||p.league||null;
- const leagueName=displayLeague?.name||'Unranked';
- // Official Supercell badge library: 23 verified images, keyed by CoC league IDs.
- const normalizedLeagueName=leagueName.replace(/\\s+/g,' ').trim();
- const leagueIdsByName={
-  'Bronze League III':'29000001','Bronze League II':'29000002','Bronze League I':'29000003',
-  'Silver League III':'29000004','Silver League II':'29000005','Silver League I':'29000006',
-  'Gold League III':'29000007','Gold League II':'29000008','Gold League I':'29000009',
-  'Crystal League III':'29000010','Crystal League II':'29000011','Crystal League I':'29000012',
-  'Master League III':'29000013','Master League II':'29000014','Master League I':'29000015',
-  'Champion League III':'29000016','Champion League II':'29000017','Champion League I':'29000018',
-  'Titan League III':'29000019','Titan League II':'29000020','Titan League I':'29000021',
-  'Legend League':'29000022','Legend League I':'29000022','Legend League II':'29000022','Legend League III':'29000022'
- };
- const rawLeagueId=String(displayLeague?.id||'');
- const leagueId=/^290000(?:0[1-9]|1[0-9]|2[0-2])$/.test(rawLeagueId)?rawLeagueId:(leagueIdsByName[normalizedLeagueName]||'');
- // Prefer the exact official icon URL supplied by the player API, including special leagues.
- const leagueObjects=[p.leagueTier,p.league].filter(Boolean);
- const iconUrls=leagueObjects.map(x=>x.iconUrls||{}).find(x=>x.medium||x.large||x.small)||{};
- const apiBadgeUrl=[iconUrls.medium,iconUrls.large,iconUrls.small].find(url=>typeof url==='string'&&/^https:\/\/api-assets\.clashofclans\.com\/leagues\/(?:72|144|288|576)\/[A-Za-z0-9_-]+\.png$/.test(url));
- avatar.title='Official Clash of Clans '+leagueName+' badge';
+ const leagueName=rankedLeague?.name||'Ranked League unavailable';
+ const leagueId=String(rankedLeague?.id||'');
+ const iconUrls=rankedLeague?.iconUrls||{};
+ const validAsset=url=>typeof url==='string'&&/^https:\/\/api-assets\.clashofclans\.com\/(?:leagues|leaguetiers)\/(?:36|72|144|288|576)\/[A-Za-z0-9_-]+\.png$/.test(url);
+ const apiBadgeUrl=[iconUrls.large,iconUrls.medium,iconUrls.small,iconUrls.tiny].find(validAsset)||'';
+ avatar.title='Current Ranked League: '+leagueName;
  avatar.setAttribute('aria-label',avatar.title);
  avatar.classList.remove('has-league-image','league-image-unavailable');
  avatar.replaceChildren();
  const image=document.createElement('img');
- image.alt=leagueName+' official Clash of Clans league badge';
+ image.alt=leagueName+' official Clash of Clans Ranked League badge';
  image.decoding='async';
  image.loading='eager';
  image.style.cssText='display:block;width:100%;height:100%;object-fit:contain;border-radius:0;background:transparent;';
  image.addEventListener('load',()=>avatar.classList.add('has-league-image'),{once:true});
  image.addEventListener('error',()=>{avatar.classList.remove('has-league-image');avatar.classList.add('league-image-unavailable');image.remove();},{once:true});
- image.src=apiBadgeUrl||(leagueId?('/api/league-badge?id='+encodeURIComponent(leagueId)):'');
- avatar.appendChild(image);
+ if(apiBadgeUrl){image.src=apiBadgeUrl;avatar.appendChild(image);}
+ else if(/^\\d{8,10}$/.test(leagueId)){
+  avatar.appendChild(image);
+  fetch('/api/league-tier?id='+encodeURIComponent(leagueId),{headers:{Accept:'application/json'},cache:'default',signal:AbortSignal.timeout(10000)})
+   .then(r=>r.ok?r.json():Promise.reject(new Error('Ranked League badge unavailable')))
+   .then(data=>{
+    const urls=data?.iconUrls||{};
+    const url=[urls.large,urls.medium,urls.small,urls.tiny].find(validAsset);
+    if(url&&image.isConnected)image.src=url;
+    else if(image.isConnected){image.remove();avatar.classList.add('league-image-unavailable');}
+   }).catch(()=>{if(image.isConnected){image.remove();avatar.classList.add('league-image-unavailable');}});
+ }else avatar.classList.add('league-image-unavailable');
  document.getElementById('profileName').textContent=p.name||'Player';
  document.getElementById('profileTag').textContent=p.tag||'—';
  document.getElementById('profileChips').innerHTML=['XP '+profileNum(p.expLevel),'Town Hall '+profileNum(p.townHallLevel),'Builder Hall '+profileNum(p.builderHallLevel)].map(x=>'<span class="profile-chip">'+esc(x)+'</span>').join('');
- const league=displayLeague?.name||'Unranked';
- document.getElementById('profileLeague').textContent='League · '+league;
+ document.getElementById('profileLeague').textContent='Ranked League · '+leagueName;
  document.getElementById('profileClan').textContent='Clan · '+(p.clan?.name||'No clan');
  document.getElementById('profileStats').innerHTML=[
  ['TROPHIES',p.trophies],['BEST TROPHIES',p.bestTrophies],['BUILDER TROPHIES',p.builderBaseTrophies],['WAR STARS',p.warStars],['ATTACK WINS',p.attackWins],['DEFENSE WINS',p.defenseWins],['DONATED',p.donations],['RECEIVED',p.donationsReceived],['CAPITAL CONTRIBUTIONS',p.clanCapitalContributions]
@@ -223,11 +217,9 @@ function renderPlayerProfile(p){
  const grid=document.getElementById('profileCategoryGrid');
  grid.innerHTML=profileSections.map(x=>'<button type="button" class="profile-category-card" data-profile-section="'+x.id+'" data-kind="'+x.id+'"><span class="profile-category-icon" aria-hidden="true">'+x.icon+'</span><b>'+esc(x.title)+'</b></button>').join('');
  grid.hidden=false;document.getElementById('profileSubpage').hidden=true;
- 
  document.getElementById('playerProfileResult').hidden=false;
  document.getElementById('profileEmptyState').hidden=true;
 }
-
 document.getElementById('profileCategoryGrid').addEventListener('click',e=>{const btn=e.target.closest('[data-profile-section]');if(btn)openProfileSection(btn.dataset.profileSection);});
 
 async function loadPlayerProfile(rawTag){
