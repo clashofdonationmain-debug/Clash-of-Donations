@@ -192,7 +192,7 @@ function renderPlayerProfile(p){
  image.style.cssText='display:block;width:100%;height:100%;object-fit:contain;border-radius:0;background:transparent;';
  image.addEventListener('load',()=>avatar.classList.add('has-league-image'),{once:true});
  image.addEventListener('error',()=>{avatar.classList.remove('has-league-image');avatar.classList.add('league-image-unavailable');image.remove();},{once:true});
- if(/^\\d{1,12}$/.test(leagueId)){image.src='/api/league-tier-badge?id='+encodeURIComponent(leagueId);avatar.appendChild(image);}
+ if(/^\d{1,12}$/.test(leagueId)){image.src='/api/league-tier-badge?id='+encodeURIComponent(leagueId);avatar.appendChild(image);}
  else avatar.classList.add('league-image-unavailable');
  document.getElementById('profileName').textContent=p.name||'Player';
  document.getElementById('profileTag').textContent=p.tag||'—';
