@@ -181,7 +181,8 @@ function renderPlayerProfile(p){
  const leagueName=rankedLeague?.name||'Ranked League unavailable';
  const leagueId=String(rankedLeague?.id||'');
  const iconUrls=rankedLeague?.iconUrls||{};
- const validAsset=url=>typeof url==='string'&&/^https:\/\/api-assets\.clashofclans\.com\/leagues\/[0-9]+\/[A-Za-z0-9_-]+\.png(?:\?.*)?$/.test(url);
+ // Use the exact image URL returned by the Clash of Clans API. Do not map league names to old badge files.
+ const validAsset=url=>{try{const parsed=new URL(url);return parsed.protocol==='https:'&&parsed.hostname==='api-assets.clashofclans.com'&&/\\.png$/i.test(parsed.pathname);}catch{return false;}};
  const apiBadgeUrl=[iconUrls.large,iconUrls.medium,iconUrls.small,iconUrls.tiny].find(validAsset)||'';
  avatar.title='Current Ranked League: '+leagueName;
  avatar.setAttribute('aria-label',avatar.title);
