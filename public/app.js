@@ -180,10 +180,7 @@ function renderPlayerProfile(p){
  const rankedLeague=p.leagueTier||null;
  const leagueName=rankedLeague?.name||'Ranked League unavailable';
  const leagueId=String(rankedLeague?.id||'');
- const iconUrls=rankedLeague?.iconUrls||{};
- // Use the exact image URL returned by the Clash of Clans API. Do not map league names to old badge files.
- const validAsset=url=>{try{const parsed=new URL(url);return parsed.protocol==='https:'&&parsed.hostname==='api-assets.clashofclans.com'&&/\\.png$/i.test(parsed.pathname);}catch{return false;}};
- const apiBadgeUrl=[iconUrls.large,iconUrls.medium,iconUrls.small,iconUrls.tiny].find(validAsset)||'';
+ // Resolve the current Ranked League image server-side from the official CoC API.
  avatar.title='Current Ranked League: '+leagueName;
  avatar.setAttribute('aria-label',avatar.title);
  avatar.classList.remove('has-league-image','league-image-unavailable');
@@ -195,18 +192,8 @@ function renderPlayerProfile(p){
  image.style.cssText='display:block;width:100%;height:100%;object-fit:contain;border-radius:0;background:transparent;';
  image.addEventListener('load',()=>avatar.classList.add('has-league-image'),{once:true});
  image.addEventListener('error',()=>{avatar.classList.remove('has-league-image');avatar.classList.add('league-image-unavailable');image.remove();},{once:true});
- if(apiBadgeUrl){image.src=apiBadgeUrl;avatar.appendChild(image);}
- else if(/^\\d{8,10}$/.test(leagueId)){
-  avatar.appendChild(image);
-  fetch('/api/league-tier?id='+encodeURIComponent(leagueId),{headers:{Accept:'application/json'},cache:'default',signal:AbortSignal.timeout(10000)})
-   .then(r=>r.ok?r.json():Promise.reject(new Error('Ranked League badge unavailable')))
-   .then(data=>{
-    const urls=data?.iconUrls||{};
-    const url=[urls.large,urls.medium,urls.small,urls.tiny].find(validAsset);
-    if(url&&image.isConnected)image.src=url;
-    else if(image.isConnected){image.remove();avatar.classList.add('league-image-unavailable');}
-   }).catch(()=>{if(image.isConnected){image.remove();avatar.classList.add('league-image-unavailable');}});
- }else avatar.classList.add('league-image-unavailable');
+ if(/^\\d{1,12}$/.test(leagueId)){image.src='/api/league-tier-badge?id='+encodeURIComponent(leagueId);avatar.appendChild(image);}
+ else avatar.classList.add('league-image-unavailable');
  document.getElementById('profileName').textContent=p.name||'Player';
  document.getElementById('profileTag').textContent=p.tag||'—';
  document.getElementById('profileChips').innerHTML=['XP '+profileNum(p.expLevel),'Town Hall '+profileNum(p.townHallLevel),'Builder Hall '+profileNum(p.builderHallLevel)].map(x=>'<span class="profile-chip">'+esc(x)+'</span>').join('');
