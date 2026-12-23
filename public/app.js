@@ -193,7 +193,11 @@ function renderPlayerProfile(p){
   'Legend League':'29000022'
  };
  const rawLeagueId=String(displayLeague?.id||'');
- const leagueId=/^290000(?:0[0-9]|1[0-9]|2[0-2])$/.test(rawLeagueId)?rawLeagueId:(leagueIdsByName[leagueName]||'29000000');
+ const leagueId=/^290000(?:0[0-9]|1[0-9]|2[0-2])$/.test(rawLeagueId)?rawLeagueId:(leagueIdsByName[leagueName]||'');
+ // The player API supplies the exact badge URL for leagues outside the standard trophy ladder too
+ // (for example special league names such as Golem League 20). Prefer that official asset.
+ const iconUrls=displayLeague?.iconUrls||p.league?.iconUrls||p.leagueTier?.iconUrls||{};
+ const apiBadgeUrl=[iconUrls.medium,iconUrls.large,iconUrls.small].find(url=>typeof url==='string'&&/^https:\/\/api-assets\.clashofclans\.com\/leagues\/(?:72|144|288|576)\/[A-Za-z0-9_-]+\.png$/.test(url));
  avatar.title='Official Clash of Clans '+leagueName+' badge';
  avatar.setAttribute('aria-label',avatar.title);
  avatar.classList.remove('has-league-image','league-image-unavailable');
@@ -205,7 +209,7 @@ function renderPlayerProfile(p){
  image.style.cssText='display:block;width:100%;height:100%;object-fit:contain;border-radius:0;background:transparent;';
  image.addEventListener('load',()=>avatar.classList.add('has-league-image'),{once:true});
  image.addEventListener('error',()=>{avatar.classList.remove('has-league-image');avatar.classList.add('league-image-unavailable');image.remove();},{once:true});
- image.src='/api/league-badge?id='+encodeURIComponent(leagueId);
+ image.src=apiBadgeUrl||('/api/league-badge?id='+encodeURIComponent(leagueId||'29000000'));
  avatar.appendChild(image);
  document.getElementById('profileName').textContent=p.name||'Player';
  document.getElementById('profileTag').textContent=p.tag||'—';
