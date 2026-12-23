@@ -2665,3 +2665,53 @@ body :where(.rank-chip,.townhall-chip,.xp-level-badge){font-weight:850!important
  box-shadow:0 1px 4px #e1ffff99!important;
  pointer-events:none!important;
 }
+
+
+/* Mobile clan-details XP badge spacing: reserve a full column so the starburst
+   never sits underneath the player name or tag. */
+@media(max-width:760px){
+ #page-clan-details .detail-player-table{
+  width:100%!important;
+  min-width:0!important;
+  table-layout:fixed!important;
+ }
+ #page-clan-details .detail-player-table th:nth-child(1),
+ #page-clan-details .detail-player-table td:nth-child(1){
+  width:42px!important;
+  min-width:42px!important;
+  padding-left:2px!important;
+  padding-right:2px!important;
+ }
+ #page-clan-details .detail-player-table th:nth-child(2),
+ #page-clan-details .detail-player-table td:nth-child(2){
+  width:58px!important;
+  min-width:58px!important;
+  padding-left:4px!important;
+  padding-right:4px!important;
+  text-align:center!important;
+ }
+ #page-clan-details .detail-player-table td:nth-child(2) .xp-level-badge{
+  width:44px!important;
+  height:44px!important;
+  min-width:44px!important;
+  margin:0 auto!important;
+  font-size:11px!important;
+ }
+ #page-clan-details .detail-player-table th:nth-child(3),
+ #page-clan-details .detail-player-table td:nth-child(3){
+  width:auto!important;
+  min-width:0!important;
+  padding-left:7px!important;
+ }
+ #page-clan-details .detail-player-table td:nth-child(3) b,
+ #page-clan-details .detail-player-table td:nth-child(3) small{
+  max-width:100%!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+ }
+ #page-clan-details .detail-player-table th:nth-child(n+4),
+ #page-clan-details .detail-player-table td:nth-child(n+4){
+  width:76px!important;
+  min-width:76px!important;
+ }
+}
