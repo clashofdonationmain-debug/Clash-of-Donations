@@ -64,7 +64,7 @@ self.addEventListener('fetch',event=>{
 
 self.addEventListener('message',event=>{
  const data=event.data||{};
- if(data.type!=='CACHE_LEAGUE_BADGE'||!/^\\d{1,12}$/.test(String(data.id||''))||typeof data.url!=='string'||!/^https:\/\/api-assets\\.clashofclans\\.com\//.test(data.url))return;
+ if(data.type!=='CACHE_LEAGUE_BADGE'||!/^\d{1,12}$/.test(String(data.id||''))||typeof data.url!=='string'||!/^https:\/\/api-assets\.clashofclans\.com\//.test(data.url))return;
  const reply=event.ports&&event.ports[0];
  event.waitUntil((async()=>{
   try{
