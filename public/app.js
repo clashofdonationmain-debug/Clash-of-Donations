@@ -181,7 +181,7 @@ function renderPlayerProfile(p){
  const leagueName=rankedLeague?.name||'Ranked League unavailable';
  const leagueId=String(rankedLeague?.id||'');
  const iconUrls=rankedLeague?.iconUrls||{};
- const validAsset=url=>typeof url==='string'&&/^https:\/\/api-assets\.clashofclans\.com\/(?:leagues|leaguetiers)\/(?:36|72|144|288|576)\/[A-Za-z0-9_-]+\.png$/.test(url);
+ const validAsset=url=>typeof url==='string'&&/^https:\/\/api-assets\.clashofclans\.com\/leagues\/[0-9]+\/[A-Za-z0-9_-]+\.png(?:\?.*)?$/.test(url);
  const apiBadgeUrl=[iconUrls.large,iconUrls.medium,iconUrls.small,iconUrls.tiny].find(validAsset)||'';
  avatar.title='Current Ranked League: '+leagueName;
  avatar.setAttribute('aria-label',avatar.title);
@@ -231,7 +231,7 @@ async function loadPlayerProfile(rawTag){
  input.value=tag;empty.hidden=false;empty.innerHTML='<div class="empty">Loading official player profile…</div>';result.hidden=true;
  try{
   let p=profileCache.get(tag);
-  if(!p){const r=await fetch('/api/player-details?tag='+encodeURIComponent(tag),{headers:{Accept:'application/json'},cache:'default',signal:AbortSignal.timeout(12000)});const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||'Player profile unavailable');p=d.player;profileCache.set(tag,p);}
+  if(!p){const r=await fetch('/api/player-details?tag='+encodeURIComponent(tag)+'&profileVersion=ranked-v2',{headers:{Accept:'application/json'},cache:'no-store',signal:AbortSignal.timeout(12000)});const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||'Player profile unavailable');p=d.player;profileCache.set(tag,p);}
   renderPlayerProfile(p);return p;
  }catch(err){empty.hidden=false;empty.innerHTML='<div class="empty">'+esc(err.message||'Could not load player profile. Please try again.')+'</div>';return null;}
 }
