@@ -2613,3 +2613,55 @@ body :where(.rank-chip,.townhall-chip,.xp-level-badge){font-weight:850!important
   box-shadow:0 1px 3px #8edfff88!important;
   pointer-events:none!important;
 }
+
+
+/* XP level: CoC Level Up starburst reference, number only */
+.xp-level-badge{
+ display:inline-flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ position:relative!important;
+ isolation:isolate!important;
+ width:46px!important;
+ height:46px!important;
+ min-width:46px!important;
+ padding:0!important;
+ clip-path:polygon(50% 0%,61% 13%,76% 4%,79% 22%,96% 20%,91% 39%,100% 50%,91% 62%,96% 80%,78% 78%,76% 96%,61% 87%,50% 100%,39% 87%,24% 96%,22% 78%,4% 80%,9% 62%,0 50%,9% 39%,4% 20%,22% 22%,24% 4%,39% 13%)!important;
+ border:0!important;
+ outline:0!important;
+ border-radius:0!important;
+ background:
+  radial-gradient(ellipse at 35% 18%,#b9fbff 0%,#56e5f6 22%,transparent 45%),
+  linear-gradient(145deg,#28c8ed 0%,#0785c8 48%,#07517f 100%)!important;
+ color:#f7fdff!important;
+ -webkit-text-fill-color:#f7fdff!important;
+ font-size:12px!important;
+ font-weight:950!important;
+ line-height:1!important;
+ font-variant-numeric:tabular-nums!important;
+ letter-spacing:-.04em!important;
+ text-shadow:0 2px 0 #06456b,0 3px 4px #001b32!important;
+ filter:drop-shadow(0 2px 0 #062d49) drop-shadow(0 0 2px #8cf5ff)!important;
+ box-shadow:none!important;
+}
+.xp-level-badge::before{
+ content:""!important;
+ position:absolute!important;
+ inset:3px!important;
+ z-index:-1!important;
+ clip-path:polygon(50% 0%,61% 13%,76% 4%,79% 22%,96% 20%,91% 39%,100% 50%,91% 62%,96% 80%,78% 78%,76% 96%,61% 87%,50% 100%,39% 87%,24% 96%,22% 78%,4% 80%,9% 62%,0 50%,9% 39%,4% 20%,22% 22%,24% 4%,39% 13%)!important;
+ background:linear-gradient(145deg,#49eaff,#0789c9 55%,#06466f)!important;
+ pointer-events:none!important;
+}
+.xp-level-badge::after{
+ content:""!important;
+ position:absolute!important;
+ top:8px!important;
+ left:18%!important;
+ width:64%!important;
+ height:2px!important;
+ border-radius:50%!important;
+ background:#c6fbffcc!important;
+ box-shadow:0 1px 4px #e1ffff99!important;
+ pointer-events:none!important;
+}
