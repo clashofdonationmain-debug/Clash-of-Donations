@@ -180,26 +180,33 @@ function renderPlayerProfile(p){
  const rankedLeague=p.leagueTier||null;
  const displayLeague=rankedLeague||p.league||null;
  const leagueName=displayLeague?.name||'Unranked';
- // CoC API leagueTier may not contain iconUrls; the base league object does.
- const officialUrl=p.league?.iconUrls?.medium||p.league?.iconUrls?.small||p.league?.iconUrls?.tiny||
-  p.leagueTier?.iconUrls?.medium||p.leagueTier?.iconUrls?.small||p.leagueTier?.iconUrls?.tiny||'';
- avatar.title='Official '+leagueName+' league badge';
+ // Official Supercell badge library: 23 verified images, keyed by CoC league IDs.
+ const leagueIdsByName={
+  'Unranked':'29000000',
+  'Bronze League III':'29000001','Bronze League II':'29000002','Bronze League I':'29000003',
+  'Silver League III':'29000004','Silver League II':'29000005','Silver League I':'29000006',
+  'Gold League III':'29000007','Gold League II':'29000008','Gold League I':'29000009',
+  'Crystal League III':'29000010','Crystal League II':'29000011','Crystal League I':'29000012',
+  'Master League III':'29000013','Master League II':'29000014','Master League I':'29000015',
+  'Champion League III':'29000016','Champion League II':'29000017','Champion League I':'29000018',
+  'Titan League III':'29000019','Titan League II':'29000020','Titan League I':'29000021',
+  'Legend League':'29000022'
+ };
+ const rawLeagueId=String(displayLeague?.id||'');
+ const leagueId=/^290000(?:0[0-9]|1[0-9]|2[0-2])$/.test(rawLeagueId)?rawLeagueId:(leagueIdsByName[leagueName]||'29000000');
+ avatar.title='Official Clash of Clans '+leagueName+' badge';
  avatar.setAttribute('aria-label',avatar.title);
  avatar.classList.remove('has-league-image','league-image-unavailable');
  avatar.replaceChildren();
- if(officialUrl){
-  const image=document.createElement('img');
-  image.alt=leagueName+' official Clash of Clans league badge';
-  image.decoding='async';
-  image.loading='eager';
-  image.style.cssText='display:block;width:100%;height:100%;object-fit:contain;border-radius:0;background:transparent;';
-  image.addEventListener('load',()=>avatar.classList.add('has-league-image'),{once:true});
-  image.addEventListener('error',()=>{avatar.classList.remove('has-league-image');avatar.classList.add('league-image-unavailable');image.remove();},{once:true});
-  image.src='/api/league-badge?url='+encodeURIComponent(officialUrl);
-  avatar.appendChild(image);
- }else{
-  avatar.classList.add('league-image-unavailable');
- }
+ const image=document.createElement('img');
+ image.alt=leagueName+' official Clash of Clans league badge';
+ image.decoding='async';
+ image.loading='eager';
+ image.style.cssText='display:block;width:100%;height:100%;object-fit:contain;border-radius:0;background:transparent;';
+ image.addEventListener('load',()=>avatar.classList.add('has-league-image'),{once:true});
+ image.addEventListener('error',()=>{avatar.classList.remove('has-league-image');avatar.classList.add('league-image-unavailable');image.remove();},{once:true});
+ image.src='/api/league-badge?id='+encodeURIComponent(leagueId);
+ avatar.appendChild(image);
  document.getElementById('profileName').textContent=p.name||'Player';
  document.getElementById('profileTag').textContent=p.tag||'—';
  document.getElementById('profileChips').innerHTML=['XP '+profileNum(p.expLevel),'Town Hall '+profileNum(p.townHallLevel),'Builder Hall '+profileNum(p.builderHallLevel)].map(x=>'<span class="profile-chip">'+esc(x)+'</span>').join('');
