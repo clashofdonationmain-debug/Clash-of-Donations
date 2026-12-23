@@ -2749,3 +2749,88 @@ body :where(.rank-chip,.townhall-chip,.xp-level-badge){font-weight:850!important
   overflow-wrap:anywhere!important;
  }
 }
+
+
+/* Final mobile clan-player table: fit all active columns in the viewport.
+   Do not force a wide table or leave the horizontal scroll offset persisted. */
+@media(max-width:760px){
+ #page-clan-details .table-card:has(.detail-player-table) .table-scroll{
+  overflow-x:hidden!important;
+  overflow-y:visible!important;
+  width:100%!important;
+ }
+ #page-clan-details .detail-player-table{
+  display:table!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  table-layout:fixed!important;
+  border-collapse:separate!important;
+  border-spacing:0 3px!important;
+ }
+ #page-clan-details .detail-player-table th,
+ #page-clan-details .detail-player-table td{
+  box-sizing:border-box!important;
+  min-width:0!important;
+  padding:7px 2px!important;
+  overflow:hidden!important;
+ }
+ #page-clan-details .detail-player-table th:nth-child(1),
+ #page-clan-details .detail-player-table td:nth-child(1){
+  width:31px!important;
+  text-align:center!important;
+ }
+ #page-clan-details .detail-player-table th:nth-child(2),
+ #page-clan-details .detail-player-table td:nth-child(2){
+  width:43px!important;
+  text-align:center!important;
+ }
+ #page-clan-details .detail-player-table th:nth-child(3),
+ #page-clan-details .detail-player-table td:nth-child(3){
+  width:auto!important;
+  min-width:76px!important;
+  text-align:left!important;
+  padding-left:4px!important;
+ }
+ #page-clan-details .detail-player-table th:nth-child(n+4),
+ #page-clan-details .detail-player-table td:nth-child(n+4){
+  width:68px!important;
+  text-align:right!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+ }
+ #page-clan-details .detail-player-table td:nth-child(2) .xp-level-badge{
+  width:34px!important;
+  height:34px!important;
+  min-width:34px!important;
+  font-size:9px!important;
+ }
+ #page-clan-details .detail-player-table td:nth-child(3) b{
+  display:block!important;
+  max-width:100%!important;
+  font-size:9px!important;
+  line-height:1.15!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+ }
+ #page-clan-details .detail-player-table td:nth-child(3) small{
+  display:block!important;
+  max-width:100%!important;
+  margin-top:3px!important;
+  font-size:6.5px!important;
+  line-height:1.1!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+ }
+ #page-clan-details .detail-player-table th:nth-child(n+4){
+  font-size:5.5px!important;
+  letter-spacing:-.02em!important;
+  line-height:1.1!important;
+ }
+ #page-clan-details .detail-player-table td:nth-child(n+4){
+  font-size:8px!important;
+  line-height:1.15!important;
+  padding:8px 3px!important;
+ }
+}
