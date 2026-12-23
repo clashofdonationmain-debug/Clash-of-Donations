@@ -1,3 +1,8 @@
+/* Register the local official-league image cache. */
+if('serviceWorker' in navigator){
+ window.addEventListener('load',()=>navigator.serviceWorker.register('/league-badges-sw.js').catch(()=>{}),{once:true});
+}
+
 /* COD theme preference: dark by default; persist the selected theme only when the existing Remember Settings option is enabled. */
 (function(){
  const KEY='cod:theme:v1';
@@ -175,12 +180,20 @@ function renderPlayerProfile(p){
  const rankedLeague=p.leagueTier||null;
  const displayLeague=rankedLeague||p.league||null;
  const leagueName=displayLeague?.name||'Unranked';
- const leagueIcon=displayLeague?.iconUrls?.medium||displayLeague?.iconUrls?.small||displayLeague?.iconUrls?.tiny||'';
- avatar.title=leagueIcon?'Official '+leagueName+' league badge':'League badge unavailable';
+ const leagueAssetIds={
+  'Unranked':29000000,'Bronze League III':29000001,'Bronze League II':29000002,'Bronze League I':29000003,
+  'Silver League III':29000004,'Silver League II':29000005,'Silver League I':29000006,
+  'Gold League III':29000007,'Gold League II':29000008,'Gold League I':29000009,
+  'Crystal League III':29000010,'Crystal League II':29000011,'Crystal League I':29000012,
+  'Master League III':29000013,'Master League II':29000014,'Master League I':29000015,
+  'Champion League III':29000016,'Champion League II':29000017,'Champion League I':29000018,
+  'Titan League III':29000019,'Titan League II':29000020,'Titan League I':29000021,'Legend League':29000022
+ };
+ const leagueId=Number(displayLeague?.id)||leagueAssetIds[leagueName]||0;
+ const leagueIcon=leagueId?'/league-assets/'+leagueId+'.png':'';
+ avatar.title=leagueIcon?'Official '+leagueName+' league badge':'Official league badge unavailable';
  avatar.setAttribute('aria-label',avatar.title);
- const leagueShort=leagueName.replace(/\s*League\s*/i,' ').trim().replace(/\s+/g,' ');
- const leagueMark=(leagueShort.split(' ').map(x=>x[0]).join('').slice(0,3)||'—').toUpperCase();
- avatar.innerHTML=leagueIcon?'<img src="'+esc(leagueIcon)+'" alt="'+esc(leagueName)+' league badge" loading="eager" referrerpolicy="no-referrer">':'';
+ avatar.innerHTML=leagueIcon?'<img src="'+esc(leagueIcon)+'" alt="'+esc(leagueName)+' league badge" loading="eager">':'';
  avatar.classList.toggle('has-league-image',Boolean(leagueIcon));
  avatar.classList.toggle('league-image-unavailable',!leagueIcon);
  const leagueBadgeImage=avatar.querySelector('img');
