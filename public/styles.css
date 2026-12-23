@@ -2834,3 +2834,8 @@ body :where(.rank-chip,.townhall-chip,.xp-level-badge){font-weight:850!important
   padding:8px 3px!important;
  }
 }
+
+
+/* Official player league badge image: keep the real Supercell artwork visible. */
+#profileAvatar{overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important}
+#profileAvatar>img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;opacity:1!important;visibility:visible!important}
