@@ -2287,3 +2287,95 @@ body :where(.rank-chip,.townhall-chip,.xp-level-badge){font-weight:850!important
 /* Download link inside the mobile hamburger navigation */
 .main-nav .nav-download-link{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;color:#eaf8ff!important;border:1px solid #238fc7;background:linear-gradient(135deg,#0b5f91,#123c5d);font-weight:850}
 .main-nav .nav-download-link:hover{background:linear-gradient(135deg,#1289c8,#15527b);color:#fff!important}
+
+
+/* COD Eye Comfort Normal Mode: muted sage-grey surfaces, never pure-white panels. */
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#e8ede7;
+  --panel:#f5f6f0;
+  --panel2:#edf1e9;
+  --line:#d1d9cf;
+  --blue:#087fbd;
+  --cyan:#087fbd;
+  --text:#263a36;
+  --muted:#66766d;
+  --green:#27836a;
+}
+:root[data-theme="light"] body{background:#e8ede7!important;color:#263a36!important}
+:root[data-theme="light"] .site-header{background:#eef2ec!important;border-bottom-color:#d1d9cf!important}
+:root[data-theme="light"] .quick-pop,
+:root[data-theme="light"] .filter-panel,
+:root[data-theme="light"] .control-row,
+:root[data-theme="light"] .table-card,
+:root[data-theme="light"] .season-bar,
+:root[data-theme="light"] .tool-card,
+:root[data-theme="light"] .clan-profile-card,
+:root[data-theme="light"] .detail-stat,
+:root[data-theme="light"] .clan-profile-meta>div,
+:root[data-theme="light"] .cod-minus-dialog{
+  background:#f5f6f0!important;
+  border-color:#d1d9cf!important;
+}
+:root[data-theme="light"] .field select,
+:root[data-theme="light"] .field input,
+:root[data-theme="light"] .control-right select,
+:root[data-theme="light"] .tag-input,
+:root[data-theme="light"] .season-select-row input,
+:root[data-theme="light"] .season-select-row select,
+:root[data-theme="light"] .season-bar select,
+:root[data-theme="light"] input,
+:root[data-theme="light"] select,
+:root[data-theme="light"] textarea{
+  background:#edf1e9!important;
+  color:#263a36!important;
+  border-color:#cbd5ca!important;
+}
+:root[data-theme="light"] thead,
+:root[data-theme="light"] #page-clan-details .detail-player-table th{
+  background:#e1e9df!important;
+}
+:root[data-theme="light"] tbody tr:nth-child(even),
+:root[data-theme="light"] #page-clan-details .detail-player-table tbody tr,
+:root[data-theme="light"] #page-clan-details .detail-player-table tbody tr:nth-child(odd),
+:root[data-theme="light"] #page-clan-details .detail-player-table tbody tr:nth-child(even),
+:root[data-theme="light"] #page-seasons .table-scroll tr.season-card,
+:root[data-theme="light"] #page-players .table-scroll tr.donor-card,
+:root[data-theme="light"] #page-levels .table-scroll tr.level-card{
+  background:#f5f6f0!important;
+}
+:root[data-theme="light"] tbody tr:hover{background:#e7eee5!important}
+:root[data-theme="light"] .outline-btn,
+:root[data-theme="light"] .icon-btn,
+:root[data-theme="light"] .pagination button,
+:root[data-theme="light"] .player-rank-tab,
+:root[data-theme="light"] .cod-metric,
+:root[data-theme="light"] .add-clan-panel,
+:root[data-theme="light"] .request-tabs,
+:root[data-theme="light"] .season-player-panel,
+:root[data-theme="light"] .season-player-details>td,
+:root[data-theme="light"] .season-player-panel li,
+:root[data-theme="light"] .xp-answer{
+  background:#edf1e9!important;
+  border-color:#d1d9cf!important;
+}
+:root[data-theme="light"] .detail-player-table td:nth-child(n+4),
+:root[data-theme="light"] #page-clan-details .detail-player-table td:nth-child(n+4){
+  background:#edf1e9!important;
+  border-color:#d1d9cf!important;
+}
+:root[data-theme="light"] .season-clock{
+  background:linear-gradient(120deg,#f1f0df,#e8f0e9)!important;
+  border-color:#cbd5c3!important;
+}
+:root[data-theme="light"] .season-clock-unit{
+  background:linear-gradient(180deg,#f6f4e8,#eaf0e9)!important;
+  border-color:#cbd5c3!important;
+}
+:root[data-theme="light"] .nav-link:hover,
+:root[data-theme="light"] .nav-link.active,
+:root[data-theme="light"] .quick-pop button:hover{
+  background:#e1ebe2!important;
+  color:#075f78!important;
+}
+:root[data-theme="light"] .cod-minus-overlay{background:#263a3670!important}
