@@ -2402,31 +2402,40 @@ body :where(.rank-chip,.townhall-chip,.xp-level-badge){font-weight:850!important
 :root[data-theme="light"] .nav-link,:root[data-theme="light"] .nav-grid,:root[data-theme="light"] .hamburger{color:#304c40!important}
 
 
-/* Final light-theme text visibility safety net: no pale/white text on sage surfaces. */
-:root[data-theme="light"] body :where(h1,h2,h3,h4,h5,p,span,strong,b,small,label,a,th,td,li,dt,dd,summary,em,i,caption){
-  color:#263a36!important;
-  text-shadow:none!important;
+/* Targeted fixes for components whose original dark-theme text colours clash with Eye Comfort mode. */
+:root[data-theme="light"] #page-levels .player-profile-link{
+ color:#075f83!important;
+ background:transparent!important;
+ -webkit-text-fill-color:#075f83!important;
+ text-shadow:none!important;
 }
-:root[data-theme="light"] body :where(a,.nav-link,.nav-grid,.hamburger,.eyebrow,.count-pill,.cod-detail-value,.cod-leader-metric,.selected-player-metric,.season-clock-unit b,.season-clock-unit small){
-  color:#075f83!important;
+:root[data-theme="light"] #page-levels .donor-player small,
+:root[data-theme="light"] #page-levels .level-clan b{
+ color:#344d40!important;
 }
-:root[data-theme="light"] body :where(button,.primary-btn,.search-btn,.add-clan-btn,.request-tab.active,.player-rank-tab.active,.cod-metric.active){
-  color:#ffffff!important;
+:root[data-theme="light"] #page-clans .table-scroll tbody td:nth-child(3),
+:root[data-theme="light"] #page-clans .table-scroll tbody td:nth-child(3) b,
+:root[data-theme="light"] #page-clans .table-scroll tbody td:nth-child(6),
+:root[data-theme="light"] #page-clans .table-scroll tbody td:nth-child(6) b{
+ color:#075f83!important;
+ -webkit-text-fill-color:#075f83!important;
+ text-shadow:none!important;
 }
-:root[data-theme="light"] body :where(input,select,textarea){
-  color:#263a36!important;
+:root[data-theme="light"] #page-clans .table-scroll thead th{
+ color:#344d40!important;
 }
-:root[data-theme="light"] body :where(input,textarea)::placeholder{
-  color:#718176!important;opacity:1!important;
+:root[data-theme="light"] .cod-app-download{
+ background:linear-gradient(135deg,#e2ebe3,#dce8e4)!important;
+ border-color:#b8ccc0!important;
+ box-shadow:0 8px 24px #344d4012!important;
 }
-:root[data-theme="light"] .season-clock-compact-label>b,
-:root[data-theme="light"] #seasonClockTitle,
-:root[data-theme="light"] .season-clock-note,
-:root[data-theme="light"] .season-clock-unit small{color:#344d40!important}
-:root[data-theme="light"] .season-clock-unit b{color:#075f83!important}
-:root[data-theme="light"] .api-state,
-:root[data-theme="light"] .table-bottom,
-:root[data-theme="light"] footer,
-:root[data-theme="light"] .muted,
-:root[data-theme="light"] .hint,
-:root[data-theme="light"] .helper-text{color:#52665c!important}
+:root[data-theme="light"] .cod-app-download-kicker{color:#075f83!important}
+:root[data-theme="light"] .cod-app-download h2{color:#20352f!important}
+:root[data-theme="light"] .cod-app-download p,
+:root[data-theme="light"] .cod-app-download>small{color:#52665c!important}
+:root[data-theme="light"] .cod-app-download-btn{
+ color:#fff!important;
+ -webkit-text-fill-color:#fff!important;
+ background:linear-gradient(135deg,#087fbd,#075b91)!important;
+ border-color:#0875ae!important;
+}
