@@ -1,7 +1,7 @@
-/* COD theme preference: Normal Mode is the default for every new visitor; saved choice is restored before UI setup. */
+/* COD theme preference: Dark Mode is the default for first-time visitors; saved choice is restored before UI setup. */
 (function(){
   const KEY='cod:theme:v1';
-  let theme='light';
+  let theme='dark';
   try{const saved=localStorage.getItem(KEY);if(saved==='light'||saved==='dark')theme=saved;}catch{}
   document.documentElement.dataset.theme=theme;
   document.documentElement.style.colorScheme=theme==='light'?'light':'dark';
