@@ -2839,3 +2839,47 @@ body :where(.rank-chip,.townhall-chip,.xp-level-badge){font-weight:850!important
 /* Official player league badge image: keep the real Supercell artwork visible. */
 #profileAvatar{overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important}
 #profileAvatar>img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;opacity:1!important;visibility:visible!important}
+
+
+/* Player profile official league badge: explicit layout and image dimensions.
+   The avatar must have a real box size; 100% image height alone is not enough. */
+#playerProfileResult .player-profile-identity{
+ display:flex!important;
+ align-items:center!important;
+ gap:16px!important;
+ min-width:0!important;
+}
+#playerProfileResult #profileAvatar.player-profile-avatar{
+ display:flex!important;
+ flex:0 0 104px!important;
+ width:104px!important;
+ min-width:104px!important;
+ height:104px!important;
+ min-height:104px!important;
+ align-items:center!important;
+ justify-content:center!important;
+ overflow:hidden!important;
+ padding:0!important;
+ font-size:0!important;
+ line-height:0!important;
+}
+#playerProfileResult #profileAvatar.player-profile-avatar>img{
+ display:block!important;
+ flex:0 0 100%!important;
+ width:100%!important;
+ height:100%!important;
+ min-width:100%!important;
+ min-height:100%!important;
+ max-width:100%!important;
+ max-height:100%!important;
+ object-fit:contain!important;
+ opacity:1!important;
+ visibility:visible!important;
+}
+@media(max-width:600px){
+ #playerProfileResult .player-profile-identity{gap:12px!important}
+ #playerProfileResult #profileAvatar.player-profile-avatar{
+  flex-basis:88px!important;width:88px!important;min-width:88px!important;
+  height:88px!important;min-height:88px!important;
+ }
+}
