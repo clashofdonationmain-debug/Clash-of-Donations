@@ -1,5 +1,5 @@
 // Verified clan detail endpoint. Donation deltas use stored cumulative player snapshots only.
-const json=(body,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"public, max-age=90, stale-while-revalidate=30","Content-Type":"application/json"}});
+const json=(body,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"no-store, no-cache, must-revalidate, max-age=0","Content-Type":"application/json"}});
 const clean=v=>String(v||"").trim().toUpperCase();
 const parts=d=>{const out={};for(const p of new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(d))if(p.type!=="literal")out[p.type]=Number(p.value);return out;};
 const localTime=(p,h,m)=>new Date(Date.UTC(p.year,p.month-1,p.day,h,m)-330*60000);
@@ -12,7 +12,7 @@ export async function onRequest({request,env}){
  const tag=clean(new URL(request.url).searchParams.get("tag"));
  if(!/^#[0289PYLQGRJCUV]{3,15}$/.test(tag))return json({ok:false,error:"Valid clan tag is required"},400);
  const cacheKey=new Request(new URL(request.url).toString(),{method:"GET"});
- try{const cached=await caches.default.match(cacheKey);if(cached)return cached;}catch{}
+ // Donation periods are time-sensitive; never serve a stale edge-cached player snapshot.
  const base=env.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1",key=env.SUPABASE_SERVICE_ROLE_KEY,headers={apikey:key,Authorization:"Bearer "+key,Accept:"application/json"};
  const now=new Date(),enc=d=>encodeURIComponent(d.toISOString()),requestSignal=()=>AbortSignal.timeout(12000),get=path=>fetch(base+path,{headers,signal:requestSignal(),cache:"no-store"});
  try{
