@@ -1,26 +1,13 @@
-// Cloudflare Pages Function: read approved COD clans and their latest stored snapshot.
-// Reuse the departed-player aggregate input briefly; live clan snapshots remain uncached.
+// Cloudflare Pages Function: always read the latest stored COD snapshot from Supabase.
 let departedCache = { expiresAt: 0, tagsKey: "", rows: [] };
-// Short per-isolate response cache: visitor refreshes should not repeat identical Supabase reads.
-let clansApiCache = { expiresAt: 0, payload: null };
 // Supabase service-role credentials remain server-side in Cloudflare Pages secrets.
 export async function onRequest({ request, env }) {
-  const headers = { "Cache-Control": "public, max-age=90", "Content-Type": "application/json" };
-  // Cache only this public leaderboard response at Cloudflare's edge for 60 seconds.
-  // This is separate from Supabase and does not cache sync writes or private endpoints.
-  const cacheKey = new Request(new URL(request.url).toString(), { method: "GET" });
-  try {
-    const edgeHit = await caches.default.match(cacheKey);
-    if (edgeHit) return edgeHit;
-  } catch {}
+  const headers = { "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0", "Content-Type": "application/json" };
   if (request.method !== "GET") {
     return Response.json({ clans: [], configured: false, error: "Method not allowed" }, { status: 405, headers });
   }
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
     return Response.json({ clans: [], configured: false, message: "Supabase secrets are not configured." }, { headers });
-  }
-  if (clansApiCache.payload && clansApiCache.expiresAt > Date.now()) {
-    return Response.json(clansApiCache.payload, { headers });
   }
   const base = env.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1";
   const url = base + "/clans?select=tag,name,leader_name,description,category,badge_url,approved,removed_at,tracking_started_at,clan_snapshots(donated,received,captured_at)&clan_snapshots.order=captured_at.desc&clan_snapshots.limit=1&order=name.asc";
@@ -124,7 +111,7 @@ export async function onRequest({ request, env }) {
       const totals=[];
       const pending=work.filter(item=>{
         const age=item.cached?.calculated_at?Date.now()-new Date(item.cached.calculated_at).getTime():Infinity;
-        if(item.cached&&age>=0&&age<=75000&&Number.isFinite(Number(item.cached.daily_donated))&&Number.isFinite(Number(item.cached.daily_received))){
+        if(item.cached&&age>=0&&age<=15000&&Number.isFinite(Number(item.cached.daily_donated))&&Number.isFinite(Number(item.cached.daily_received))){
           totals.push({tag:item.clan.tag,donated:Number(item.cached.daily_donated),received:Number(item.cached.daily_received),complete:true,stale:false});
           return false;
         }
@@ -158,7 +145,7 @@ export async function onRequest({ request, env }) {
           }else{
             const cached=item.cached;
             const age=cached?.calculated_at?Date.now()-new Date(cached.calculated_at).getTime():Infinity;
-            if(cached&&age>=0&&age<=90000&&Number.isFinite(Number(cached.daily_donated))&&Number.isFinite(Number(cached.daily_received))){
+            if(cached&&age>=0&&age<=30000&&Number.isFinite(Number(cached.daily_donated))&&Number.isFinite(Number(cached.daily_received))){
               totals.push({tag:item.clan.tag,donated:Number(cached.daily_donated),received:Number(cached.daily_received),complete:true,stale:true});
             }else totals.push({tag:item.clan.tag,complete:false});
           }
@@ -182,10 +169,7 @@ export async function onRequest({ request, env }) {
       }
     }
     const payload = { clans, banned, configured: true };
-    clansApiCache = { payload, expiresAt: Date.now() + 90000 };
-    const response = Response.json(payload, { headers });
-    try { await caches.default.put(cacheKey, response.clone()); } catch {}
-    return response;
+    return Response.json(payload, { headers });
   } catch {
     return Response.json({ clans: [], configured: true, error: "Could not reach Supabase." }, { status: 502, headers });
   }
