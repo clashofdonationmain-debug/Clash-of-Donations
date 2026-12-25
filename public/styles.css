@@ -4166,3 +4166,21 @@ body:not(.page-clans-active) .site-header>.header-main>.main-nav{display:none!im
  #page-clans .table-scroll th:nth-child(4),#page-clans .table-scroll td:nth-child(4),
  #page-clans .table-scroll th:nth-child(5),#page-clans .table-scroll td:nth-child(5){width:121px!important;min-width:121px!important}
 }
+
+
+/* v47 definitive override: mobile legacy rules hid the two metric columns. */
+@media(max-width:760px){
+ #page-clans .table-scroll table{width:560px!important;min-width:560px!important;max-width:none!important;table-layout:fixed!important}
+ #page-clans .table-scroll{overflow-x:auto!important;overflow-y:visible!important}
+ #page-clans .table-scroll thead th:nth-child(4),
+ #page-clans .table-scroll tbody td:nth-child(4),
+ #page-clans .table-scroll thead th:nth-child(5),
+ #page-clans .table-scroll tbody td:nth-child(5){
+  display:table-cell!important;visibility:visible!important;opacity:1!important;
+ }
+ #page-clans .table-scroll thead th:nth-child(1),#page-clans .table-scroll tbody td:nth-child(1){width:38px!important}
+ #page-clans .table-scroll thead th:nth-child(2),#page-clans .table-scroll tbody td:nth-child(2){width:145px!important}
+ #page-clans .table-scroll thead th:nth-child(3),#page-clans .table-scroll tbody td:nth-child(3){width:110px!important}
+ #page-clans .table-scroll thead th:nth-child(4),#page-clans .table-scroll tbody td:nth-child(4),
+ #page-clans .table-scroll thead th:nth-child(5),#page-clans .table-scroll tbody td:nth-child(5){width:133px!important;min-width:133px!important}
+}
