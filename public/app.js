@@ -601,9 +601,10 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
   daily_donated:'Daily Donation',
   donated:'Total Donation',
   daily_received:'Daily Received',
-  received:'Total Received'
+  received:'Total Received',
+  minus_donated:'Minus Donation'
  };
- let metric=['daily_donated','donated','daily_received','received'].includes(switcher.value)?switcher.value:'donated';
+ let metric=['daily_donated','donated','daily_received','received','minus_donated'].includes(switcher.value)?switcher.value:'donated';
  const tabs=document.querySelector('#page-clans .cod-metric-tabs');
  if(!tabs)return;
  function applyMetric(next,refresh=true){
