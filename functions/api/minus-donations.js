@@ -1,4 +1,4 @@
-// Minus Donation history: only departed players with recorded donations are counted.
+// Minus Donation history: only verified donations earned during each clan membership are counted.
 const json=(body,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"public, max-age=30, stale-while-revalidate=15","Content-Type":"application/json"}});
 const clean=v=>String(v||"").trim().toUpperCase();
 export async function onRequest({request,env}){
@@ -15,20 +15,26 @@ export async function onRequest({request,env}){
     if(!clanRes.ok)return json({ok:false,error:"Could not verify clan"},502);
     const clan=(await clanRes.json())[0];
     if(!clan||!clan.approved||clan.removed_at)return json({ok:false,error:"Clan is not currently approved"},404);
-    const res=await fetch(base+"/cod_departed_members?select=player_tag,player_name,exp_level,donations_at_leave,received_at_leave,left_at&clan_tag=eq."+encodeURIComponent(tag)+"&order=left_at.desc&limit=10000",{headers});
+    const res=await fetch(base+"/cod_departed_members?select=player_tag,player_name,exp_level,donations_at_leave,donations_at_join,left_at&clan_tag=eq."+encodeURIComponent(tag)+"&order=left_at.desc&limit=10000",{headers});
     if(!res.ok)return json({ok:false,error:"Could not load Minus Donation history"},502);
     const rows=await res.json();
-    // Sum distinct leave sessions for each player. Rejoining starts a fresh active session.
+    // Count only donations earned after the player joined this clan. Each rejoin is a new session.
+    // Older ledger rows have no join baseline, so they are intentionally not guessed.
     const byPlayer=new Map();
     for(const p of rows){
       const playerTag=clean(p.player_tag);
-      if(!playerTag||!(Number(p.donations_at_leave)>0))continue;
+      const leaveDonations=Math.max(0,Number(p.donations_at_leave)||0);
+      const joinDonations=p.donations_at_join===null||p.donations_at_join===undefined
+        ? leaveDonations
+        : Math.max(0,Number(p.donations_at_join)||0);
+      const sessionMinus=Math.max(0,leaveDonations-joinDonations);
+      if(!playerTag||sessionMinus<=0)continue;
       const current=byPlayer.get(playerTag)||{player_tag:p.player_tag,player_name:p.player_name,exp_level:Number(p.exp_level)||0,minus_donated:0,left_at:p.left_at};
-      current.minus_donated+=Math.max(0,Number(p.donations_at_leave)||0);
-      if(new Date(p.left_at)>new Date(current.left_at)){current.left_at=p.left_at;current.player_name=p.player_name;current.exp_level=Number(p.exp_level)||current.exp_level;}
+      current.minus_donated+=sessionMinus;
+      if(!current.left_at||new Date(p.left_at)>new Date(current.left_at)){current.left_at=p.left_at;current.player_name=p.player_name;current.exp_level=Number(p.exp_level)||current.exp_level;}
       byPlayer.set(playerTag,current);
     }
-    const players=[...byPlayer.values()];
+    const players=[...byPlayer.values()].sort((a,b)=>b.minus_donated-a.minus_donated);
     const response=json({
       ok:true,
       clan:{tag:clan.tag,name:clan.name},
