@@ -1,6 +1,7 @@
 const STATIC_URLS = [
   "https://clashofdonations.com/",
   "https://clashofdonations.com/about",
+  "https://clashofdonations.com/clans",
   "https://clashofdonations.com/clash-of-clans-donation-leaderboard"
 ];
 
