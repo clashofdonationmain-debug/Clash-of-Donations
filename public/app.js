@@ -581,112 +581,47 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
 [startLevelInput,endLevelInput].forEach(input=>input.addEventListener('keydown',e=>{if(e.key==='Enter')calculateLevelRange()}));
 
 
-/* COD metric switcher: one selector, metric-aware leaderboard, and verified Minus totals. */
+/* COD paired-metric leaderboard: four ranking choices, always show the matching donated + received pair. */
 (()=>{
  const switcher=document.getElementById('clanSort');
  if(!switcher)return;
  const head=document.querySelector('#page-clans thead tr');
- const originalHead=head.innerHTML;
- let metric='donated';
- let minusRenderToken=0;
- const clanTable=document.querySelector('#page-clans .table-card');
- const labels={daily_donated:'Daily Donation',donated:'Total Donation',daily_received:'Daily Received',received:'Total Received'};
  const currentMetric=document.getElementById('codMetricCurrent');
- function updateMetricHeading(){
-  if(currentMetric)currentMetric.textContent=(labels[metric]||'Minus Donation')+' · selected ranking';
-  metricTabs?.querySelectorAll('button').forEach(btn=>{const active=btn.dataset.metric===metric;btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',String(active))});
- }
- const metricTabs=document.createElement('div');
- metricTabs.className='cod-metric-tabs';
- metricTabs.setAttribute('role','group');
- metricTabs.setAttribute('aria-label','Clan leaderboard ranking');
- const metricOptions=[['daily_donated','Daily Donation'],['donated','Total Donation'],['daily_received','Daily Received'],['received','Total Received'],['minus','Minus Donation']];
- metricTabs.innerHTML=metricOptions.map(([value,label])=>'<button type="button" class="cod-metric-tab" data-metric="'+value+'" aria-pressed="false">'+label+'</button>').join('');
- currentMetric?.insertAdjacentElement('afterend',metricTabs);
- metricTabs.addEventListener('click',e=>{const btn=e.target.closest('button[data-metric]');if(btn)select(btn.dataset.metric)});
- function setMetricLayout(value){clanTable?.setAttribute('data-leaderboard-metric',value)}
- setMetricLayout(metric);updateMetricHeading();
- const minusCache=new Map();
- const overlay=document.getElementById('codMinusOverlay');
- const close=document.getElementById('codMinusClose');
- const summary=document.getElementById('codMinusSummary');
- const body=document.getElementById('codMinusPlayers');
- const safeNum=v=>v===null||v===undefined||v===''?'—':Number(v).toLocaleString('en-IN');
- async function getMinus(tag){
-  const key=String(tag||'').toUpperCase(),old=minusCache.get(key);
-  if(old&&Date.now()-old.at<60000)return old.data;
-  const response=await fetch('/api/minus-donations?tag='+encodeURIComponent(key),{headers:{Accept:'application/json'},cache:'default'});
-  const data=await response.json();
-  if(!response.ok||!data.ok)throw new Error(data.error||'Minus Donation data unavailable');
-  minusCache.set(key,{at:Date.now(),data});return data;
- }
- async function renderMinus(){
-  const token=++minusRenderToken,source=[...clans];
-  head.innerHTML='<th>RANK</th><th>CLAN</th><th>LEADER</th><th>TOTAL MINUS DONATION</th>';
-  clanRows.innerHTML=source.length?source.map(c=>'<tr class="cod-minus-row" data-minus-clan="'+esc(c.tag)+'" tabindex="0" role="button" aria-label="Open Minus Details for '+esc(c.name)+'"><td>—</td><td>'+clanBadgeImg(c.badge_url,c.tag,'clan-badge',c.name+' clan badge')+'<b>'+esc(c.name)+'</b><br><small>'+esc(c.tag)+'</small></td><td>'+esc(c.leader||'—')+'</td><td class="cod-minus-value">Loading…</td></tr>').join(''):'<tr><td colspan="4" class="empty">No verified clan data available.</td></tr>';
-  document.getElementById('clanStatus').textContent=source.length?'Loading verified Minus Donation totals for '+source.length+' clans':'No verified clan data connected';
-  const totals=await Promise.all(source.map(async c=>{try{const d=await getMinus(c.tag);return {clan:c,total:Number(d.minus_donated)||0,ok:true}}catch{return {clan:c,total:null,ok:false}}}));
-  if(token!==minusRenderToken||metric!=='minus')return;
-  totals.sort((a,b)=>{if(a.total===null)return b.total===null?0:1;if(b.total===null)return -1;return b.total-a.total});
-  head.innerHTML='<th>RANK</th><th>CLAN DETAILS</th><th>LEADER NAME</th><th>DETAILS · MINUS DONATION</th>';
-  clanRows.innerHTML=totals.map((item,i)=>'<tr class="cod-minus-row" data-minus-clan="'+esc(item.clan.tag)+'" tabindex="0" role="button" aria-label="Open Minus Details for '+esc(item.clan.name)+'"><td><b>'+(i+1)+'</b></td><td>'+clanBadgeImg(item.clan.badge_url,item.clan.tag,'clan-badge',item.clan.name+' clan badge')+'<b>'+esc(item.clan.name)+'</b><br><small>'+esc(item.clan.tag)+'</small></td><td>'+esc(item.clan.leader||'—')+'</td><td class="cod-selected-detail"><small class="cod-detail-label">Minus Donation</small><b class="cod-detail-value">'+(item.ok?'− '+safeNum(item.total):'—')+'</b></td></tr>').join('');
-  document.getElementById('clanStatus').textContent='Minus Donation mode · ranked by verified total minus donated · '+source.length+' clans';
- }
- function decorateMetric(){
-  if(metric==='minus'){
-   head.innerHTML='<th>RANK</th><th>CLAN DETAILS</th><th>LEADER NAME</th><th>DETAILS · MINUS DONATION</th>';
-   return;
-  }
-  const label=labels[metric]||'Selected Metric';
-  const valueIndex={daily_donated:3,daily_received:4,donated:5,received:6}[metric];
-  head.innerHTML='<th>RANK</th><th>CLAN DETAILS</th><th>LEADER NAME</th><th>DETAILS · '+label.toUpperCase()+'</th>';
-  clanRows.querySelectorAll('tr[data-clan-tag]').forEach(row=>{
-   const cells=[...row.children];if(cells.length<7)return;
-   const value=cells[valueIndex]?.textContent?.trim()||'—';
-   row.innerHTML='';
-   row.append(cells[0],cells[1],cells[2]);
-   const detail=document.createElement('td');detail.className='cod-selected-detail';
-   const caption=document.createElement('small');caption.className='cod-detail-label';caption.textContent=label;
-   const amount=document.createElement('b');amount.className='cod-detail-value';amount.textContent=value;
-   detail.append(caption,amount);row.append(detail);
-  });
- }
- function select(next){
-  if(!['daily_donated','donated','daily_received','received','minus'].includes(next))return;
-  metric=next;setMetricLayout(metric);updateMetricHeading();
+ const table=document.querySelector('#page-clans .table-card');
+ const labels={
+  daily_donated:'Daily Donation',
+  donated:'Total Donation',
+  daily_received:'Daily Received',
+  received:'Total Received'
+ };
+ let metric=['daily_donated','donated','daily_received','received'].includes(switcher.value)?switcher.value:'donated';
+ const tabs=document.createElement('div');
+ tabs.className='cod-metric-tabs';
+ tabs.setAttribute('role','group');
+ tabs.setAttribute('aria-label','Clan leaderboard ranking');
+ tabs.innerHTML=Object.entries(labels).map(([value,label])=>'<button type="button" class="cod-metric-tab" data-metric="'+value+'" aria-pressed="'+String(value===metric)+'">'+label+'</button>').join('');
+ currentMetric?.insertAdjacentElement('afterend',tabs);
+ function applyMetric(next,refresh=true){
+  if(!Object.prototype.hasOwnProperty.call(labels,next))next='donated';
+  metric=next;
   switcher.value=metric;
-  if(metric==='minus'){renderMinus();return}
-  head.innerHTML=originalHead;
-  const sort=document.getElementById('clanSort');sort.value=metric;
-  saveClanSettings();
-  // Metric switcher must refresh the API data as well as changing the display.
-  loadClans();
+  const daily=metric.startsWith('daily_');
+  const donatedHead=document.getElementById('clanMetricDonated');
+  const receivedHead=document.getElementById('clanMetricReceived');
+  if(donatedHead)donatedHead.textContent=daily?'DAILY DONATED':'TOTAL DONATED';
+  if(receivedHead)receivedHead.textContent=daily?'DAILY RECEIVED':'TOTAL RECEIVED';
+  if(head)head.innerHTML='<th>RANK</th><th>CLAN DETAILS</th><th>LEADER NAME</th><th id="clanMetricDonated">'+(daily?'DAILY DONATED':'TOTAL DONATED')+'</th><th id="clanMetricReceived">'+(daily?'DAILY RECEIVED':'TOTAL RECEIVED')+'</th>';
+  if(currentMetric)currentMetric.textContent=labels[metric]+' · showing both '+(daily?'daily':'total')+' donated and received';
+  tabs.querySelectorAll('button').forEach(btn=>{const active=btn.dataset.metric===metric;btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',String(active))});
+  table?.setAttribute('data-leaderboard-metric',metric);
+  if(refresh){saveClanSettings();renderClans();}
  }
- switcher.addEventListener('change',()=>select(switcher.value));
- async function openDetails(tag){
-  const clan=clans.find(c=>String(c.tag||'').toUpperCase()===String(tag||'').toUpperCase());
-  document.getElementById('codMinusTitle').textContent='Minus Details · '+(clan?.name||tag)+' ('+tag+')';
-  summary.textContent='Loading verified departed-player records…';
-  body.innerHTML='<tr><td colspan="3" class="empty">Loading…</td></tr>';
-  overlay.hidden=false;overlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
-  try{
-   const data=await getMinus(tag),players=Array.isArray(data.players)?data.players:[];
-   body.innerHTML=players.length?players.map(p=>'<tr><td>'+esc(p.player_tag||'—')+'</td><td>'+esc(p.player_name||'—')+'</td><td class="cod-minus-value">'+safeNum(p.minus_donated)+'</td></tr>').join(''):'<tr><td colspan="3" class="empty">No departed players with recorded donations for this clan.</td></tr>';
-   summary.textContent=(data.player_count??players.length)+' players · Total donated before leaving: '+safeNum(data.minus_donated);
-  }catch(err){summary.textContent='Could not load Minus Donation data';body.innerHTML='<tr><td colspan="3" class="empty">'+esc(err.message||'Please retry later')+'</td></tr>'}
- }
- function closeDetails(){overlay.hidden=true;overlay.setAttribute('aria-hidden','true');document.body.style.overflow=''}
- close.addEventListener('click',closeDetails);
- overlay.addEventListener('click',e=>{if(e.target===overlay)closeDetails()});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)closeDetails()});
- clanRows.addEventListener('click',e=>{if(metric!=='minus')return;const row=e.target.closest('tr[data-minus-clan]');if(row){e.preventDefault();e.stopImmediatePropagation();openDetails(row.dataset.minusClan)}},true);
- clanRows.addEventListener('keydown',e=>{if(metric!=='minus'||!['Enter',' '].includes(e.key))return;const row=e.target.closest('tr[data-minus-clan]');if(row){e.preventDefault();openDetails(row.dataset.minusClan)}},true);
- const originalRender=renderClans;
- renderClans=function(){if(metric==='minus'){renderMinus();return}originalRender();decorateMetric()};
- select(switcher.value||metric);
+ tabs.addEventListener('click',e=>{const btn=e.target.closest('button[data-metric]');if(btn)applyMetric(btn.dataset.metric)});
+ switcher.addEventListener('change',()=>applyMetric(switcher.value));
+ applyMetric(metric,false);
+ const oldRender=renderClans;
+ renderClans=function(){oldRender();const daily=metric.startsWith('daily_');const d=document.getElementById('clanMetricDonated'),r=document.getElementById('clanMetricReceived');if(d)d.textContent=daily?'DAILY DONATED':'TOTAL DONATED';if(r)r.textContent=daily?'DAILY RECEIVED':'TOTAL RECEIVED';};
 })();
-
-
 /* COD season countdown: use the configured backend season boundary (28th, 10:30 AM IST). */
 (function initCodSeasonClock(){
  const title=document.getElementById('seasonClockTitle');
