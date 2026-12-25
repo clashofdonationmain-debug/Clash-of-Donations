@@ -3823,3 +3823,94 @@ body :where(.rank-chip,.townhall-chip,.xp-level-badge){font-weight:850!important
  .site-header>.header-main>.hamburger{position:static!important;flex:0 0 34px!important;width:34px!important;min-width:34px!important;height:34px!important;margin:0!important}
  .site-header>.quick-pop{position:absolute!important;top:calc(100% + 5px)!important;right:7px!important}
 }
+
+
+/* Final intended header proportions: preserve the full COD wordmark;
+   make only the four navigation labels compact beside it. */
+.site-header>.header-main>.logo{
+ display:flex!important;
+ flex:0 0 138px!important;
+ width:138px!important;
+ min-width:138px!important;
+ height:58px!important;
+ overflow:visible!important;
+}
+.site-header>.header-main>.logo img{
+ display:block!important;
+ flex:0 0 138px!important;
+ width:138px!important;
+ min-width:138px!important;
+ height:54px!important;
+ max-width:none!important;
+ object-fit:contain!important;
+ object-position:left center!important;
+}
+.site-header>.header-main>.main-nav{
+ flex:1 1 auto!important;
+ justify-content:flex-start!important;
+ gap:3px!important;
+}
+.site-header>.header-main>.main-nav .nav-link{
+ flex:0 1 auto!important;
+ width:auto!important;
+ min-width:0!important;
+ padding:5px 9px!important;
+ font-size:11px!important;
+ font-weight:800!important;
+ white-space:nowrap!important;
+}
+@media(max-width:760px){
+ .site-header,.site-header>.header-main{
+  height:68px!important;
+  min-height:68px!important;
+  max-height:68px!important;
+ }
+ .site-header>.header-main{padding:4px 8px!important;gap:4px!important}
+ .site-header>.header-main>.logo{
+  flex:0 0 118px!important;
+  width:118px!important;
+  min-width:118px!important;
+  height:58px!important;
+ }
+ .site-header>.header-main>.logo img{
+  flex:0 0 118px!important;
+  width:118px!important;
+  min-width:118px!important;
+  height:54px!important;
+ }
+ .site-header>.header-main>.main-nav{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  justify-content:space-evenly!important;
+  gap:0!important;
+  height:38px!important;
+  overflow:visible!important;
+ }
+ .site-header>.header-main>.main-nav .nav-link{
+  flex:0 1 auto!important;
+  width:auto!important;
+  min-width:0!important;
+  min-height:30px!important;
+  height:30px!important;
+  padding:4px 4px!important;
+  font-size:clamp(8px,2.35vw,10px)!important;
+  line-height:1!important;
+ }
+ .site-header>.header-main>.hamburger{
+  flex:0 0 34px!important;
+  width:34px!important;
+  min-width:34px!important;
+  height:34px!important;
+ }
+}
+@media(max-width:380px){
+ .site-header>.header-main>.logo{
+  flex-basis:105px!important;width:105px!important;min-width:105px!important
+ }
+ .site-header>.header-main>.logo img{
+  flex-basis:105px!important;width:105px!important;min-width:105px!important
+ }
+ .site-header>.header-main>.main-nav .nav-link{
+  padding-left:2px!important;padding-right:2px!important;font-size:8px!important
+ }
+}
