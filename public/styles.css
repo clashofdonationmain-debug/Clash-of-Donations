@@ -3283,3 +3283,74 @@ body :where(.rank-chip,.townhall-chip,.xp-level-badge){font-weight:850!important
   grid-template-columns:minmax(0,1fr) 42px!important;
  }
 }
+
+
+/* COD x Top Req Clans inspired leaderboard refresh — retain COD electric-blue identity */
+.site-header{background:#050910;border-bottom:1px solid #18334b}
+.logo img{width:48px;height:48px}
+.main-nav .nav-link{font-weight:800;letter-spacing:.02em}
+.intro{align-items:center}
+.intro h1{font-size:clamp(26px,4vw,36px);font-weight:950}
+.intro h1 em{color:#45caff;text-shadow:0 0 16px #149fe955}
+#page-clans .table-card{border-radius:13px;border-color:#233e56;background:linear-gradient(145deg,#101d2c,#0b1521)}
+#page-clans .table-title{padding:18px 20px 14px}
+#page-clans .table-title h2{font-size:22px;font-weight:900}
+#page-clans .cod-current-metric{display:none!important}
+#page-clans .cod-metric-tabs{margin:0 0 12px!important;padding:10px 12px!important;border:1px solid #1e3b54!important;border-radius:12px!important;background:#0b1725!important}
+#page-clans .cod-metric-tab{font-size:12px!important;min-height:40px!important;letter-spacing:.01em}
+#page-clans .filter-panel,#page-clans .control-row{border-radius:12px;border-color:#203b53;background:linear-gradient(145deg,#111f30,#0b1725)}
+#page-clans .table-scroll{overflow-x:auto}
+#page-clans .table-scroll table{border-collapse:separate;border-spacing:0 7px}
+#page-clans .table-scroll thead th{background:#1a2b40;color:#9eb7c9;padding:14px 12px;font-size:11px;letter-spacing:.09em}
+#page-clans .table-scroll thead th:first-child{border-radius:8px 0 0 8px}
+#page-clans .table-scroll thead th:last-child{border-radius:0 8px 8px 0}
+#page-clans .table-scroll tbody tr.clan-row{background:linear-gradient(110deg,#17263a,#101c2b);box-shadow:0 3px 12px #0002}
+#page-clans .table-scroll tbody tr.clan-row:hover{background:linear-gradient(110deg,#1b3550,#12273a)}
+#page-clans .table-scroll tbody tr.clan-row td{padding:15px 12px;border-bottom:1px solid #22394f;font-size:13px}
+#page-clans .table-scroll tbody tr.clan-row td:nth-child(2){font-weight:800}
+#page-clans .table-scroll tbody tr.clan-row .clan-badge{width:42px;height:42px;object-fit:contain;margin-right:10px}
+#page-clans .cod-selected-detail{min-width:145px}
+#page-clans .cod-detail-label{display:block;color:#61cfff;font-size:10px;font-weight:800;margin-bottom:5px}
+#page-clans .cod-detail-value{display:block;color:#e7f5ff;font-size:16px;font-weight:900;font-variant-numeric:tabular-nums}
+@media(max-width:1000px){
+ .site-header{height:auto;min-height:68px;flex-wrap:wrap;padding:8px 16px 0;gap:0}
+ .site-header>.logo{height:56px}
+ .site-header>.hamburger{display:block!important;margin-left:auto;margin-bottom:8px}
+ .site-header>.main-nav{display:flex!important;order:3;width:calc(100% + 32px);margin:0 -16px;gap:3px;padding:5px 10px 8px;overflow-x:auto;white-space:nowrap;border-top:1px solid #172b40;scrollbar-width:none}
+ .site-header>.main-nav::-webkit-scrollbar{display:none}
+ .site-header>.main-nav .nav-link{display:inline-flex!important;flex:0 0 auto;align-items:center;padding:8px 11px;font-size:11px;border-radius:7px}
+ .site-header>.main-nav .nav-grid{flex:0 0 auto;padding:5px 8px}
+ .quick-pop{top:62px;z-index:50}
+ .wrap{padding:16px 16px 0}
+ .intro{margin:8px 0 12px}
+ #page-clans .table-scroll{overflow:visible}
+ #page-clans .table-scroll table{width:100%;min-width:0;table-layout:fixed}
+ #page-clans .table-scroll thead{display:none}
+ #page-clans .table-scroll tbody{display:grid;gap:8px;padding:8px}
+ #page-clans .table-scroll tbody tr.clan-row{
+  display:grid!important;
+  grid-template-columns:34px minmax(0,1.15fr) minmax(0,.9fr) minmax(104px,.85fr)!important;
+  align-items:center;gap:7px!important;
+  padding:11px 9px!important;border:1px solid #29435c!important;border-radius:10px!important;
+ }
+ #page-clans .table-scroll tbody tr.clan-row td{
+  display:block!important;min-width:0!important;padding:7px 3px!important;
+  border:0!important;background:none!important;text-align:left!important;
+  font-size:12px!important;line-height:1.35!important;overflow-wrap:anywhere;
+ }
+ #page-clans .table-scroll tbody tr.clan-row td:nth-child(1){font-size:17px!important;font-weight:950;color:#56cfff;text-align:center!important}
+ #page-clans .table-scroll tbody tr.clan-row td:nth-child(2){font-size:12px!important;font-weight:850;line-height:1.35}
+ #page-clans .table-scroll tbody tr.clan-row td:nth-child(2) .clan-badge{display:block;width:38px;height:38px;margin:0 0 5px}
+ #page-clans .table-scroll tbody tr.clan-row td:nth-child(2) small{display:block;margin-top:3px;font-size:9px;color:#91a9bd}
+ #page-clans .table-scroll tbody tr.clan-row td:nth-child(3){font-size:11px!important;font-weight:750;color:#d5e6f4}
+ #page-clans .table-scroll tbody tr.clan-row td:nth-child(4){text-align:right!important;min-width:0}
+ #page-clans .cod-selected-detail{min-width:0!important}
+ #page-clans .cod-detail-label{font-size:9px!important;line-height:1.25}
+ #page-clans .cod-detail-value{font-size:13px!important;white-space:nowrap;letter-spacing:-.02em}
+ #page-clans .table-bottom{padding:10px 12px}
+}
+@media(max-width:390px){
+ #page-clans .table-scroll tbody tr.clan-row{grid-template-columns:28px minmax(0,1fr) minmax(0,.8fr) minmax(92px,.8fr)!important;gap:5px!important;padding:9px 6px!important}
+ #page-clans .table-scroll tbody tr.clan-row td{font-size:11px!important}
+ #page-clans .cod-detail-value{font-size:12px!important}
+}
