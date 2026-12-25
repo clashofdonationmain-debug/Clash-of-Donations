@@ -1,41 +1,62 @@
-// Minus Donation panel: sum each departed player's donations earned during this clan membership, across all leave sessions.
-const json=(body,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"no-store","Content-Type":"application/json"}});
+// Minus Donation: one row per Leave event; only rows with a recorded join baseline count toward the verified total.
+const json=(body,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"no-store, no-cache, must-revalidate, max-age=0","Content-Type":"application/json"}});
 const clean=v=>String(v||"").trim().toUpperCase();
 export async function onRequest({request,env}){
-  if(request.method!=="GET")return json({ok:false,error:"Method not allowed"},405);
-  if(!env.SUPABASE_URL||!env.SUPABASE_SERVICE_ROLE_KEY)return json({ok:false,error:"Database service is not configured"},503);
-  const tag=clean(new URL(request.url).searchParams.get("tag"));
-  if(!/^#[0289PYLQGRJCUV]{3,15}$/.test(tag))return json({ok:false,error:"Valid clan tag is required"},400);
-  const base=env.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1",key=env.SUPABASE_SERVICE_ROLE_KEY;
-  const headers={apikey:key,Authorization:"Bearer "+key,Accept:"application/json"};
-  try{
-    const clanRes=await fetch(base+"/clans?select=tag,name,approved,removed_at&tag=eq."+encodeURIComponent(tag)+"&limit=1",{headers});
-    if(!clanRes.ok)return json({ok:false,error:"Could not verify clan"},502);
-    const clan=(await clanRes.json())[0];
-    if(!clan||!clan.approved||clan.removed_at)return json({ok:false,error:"Clan is not currently approved"},404);
-    const res=await fetch(base+"/cod_departed_members?select=player_tag,player_name,exp_level,donations_at_leave,donations_at_join,left_at&clan_tag=eq."+encodeURIComponent(tag)+"&order=left_at.desc&limit=10000",{headers});
-    if(!res.ok)return json({ok:false,error:"Could not load Minus Donation history"},502);
-    const rows=await res.json();
-    // Keep each Leave event as its own row. Rejoining never merges or erases a prior Leave.
-    const players=rows.map(p=>{
-      const leaveDonations=Math.max(0,Number(p.donations_at_leave)||0);
-      const joinDonations=Math.max(0,Number(p.donations_at_join)||0);
-      return {
-        player_tag:p.player_tag,
-        player_name:p.player_name,
-        exp_level:Number(p.exp_level)||0,
-        minus_donated:Math.max(0,leaveDonations-joinDonations),
-        left_at:p.left_at
-      };
-    }).filter(p=>p.player_tag&&p.minus_donated>0)
-      .sort((a,b)=>new Date(b.left_at||0).getTime()-new Date(a.left_at||0).getTime());
-    const response=json({
-      ok:true,
-      clan:{tag:clan.tag,name:clan.name},
-      players,
-      minus_donated:players.reduce((n,p)=>n+p.minus_donated,0),
-      player_count:players.length
-    });
-    return response;
-  }catch{return json({ok:false,error:"Minus Donation service could not reach database"},502);}
+ if(request.method!=="GET")return json({ok:false,error:"Method not allowed"},405);
+ if(!env.SUPABASE_URL||!env.SUPABASE_SERVICE_ROLE_KEY)return json({ok:false,error:"Database service is not configured"},503);
+ const tag=clean(new URL(request.url).searchParams.get("tag"));
+ if(!/^#[0289PYLQGRJCUV]{3,15}$/.test(tag))return json({ok:false,error:"Valid clan tag is required"},400);
+ const base=env.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1",key=env.SUPABASE_SERVICE_ROLE_KEY;
+ const headers={apikey:key,Authorization:"Bearer "+key,Accept:"application/json"};
+ try{
+  const clanRes=await fetch(base+"/clans?select=tag,name,approved,removed_at&tag=eq."+encodeURIComponent(tag)+"&limit=1",{headers,signal:AbortSignal.timeout(10000)});
+  if(!clanRes.ok)return json({ok:false,error:"Could not verify clan"},502);
+  const clan=(await clanRes.json())[0];
+  if(!clan||!clan.approved||clan.removed_at)return json({ok:false,error:"Clan is not currently approved"},404);
+
+  // Ask the same Postgres aggregate used by the Clan Leaderboard.
+  const totalRes=await fetch(base+"/rpc/cod_departed_totals",{
+   method:"POST",headers:{...headers,"Content-Type":"application/json"},
+   body:JSON.stringify({p_clan_tags:[tag]}),signal:AbortSignal.timeout(10000)
+  });
+  if(!totalRes.ok)return json({ok:false,error:"Could not load verified Minus Donation total"},502);
+  const totals=await totalRes.json();
+  const aggregate=Array.isArray(totals)?totals.find(x=>clean(x.clan_tag)===tag):null;
+
+  // PostgREST can cap a response at 1,000 rows. Page through every Leave event.
+  const players=[];const pageSize=1000;let start=0;
+  for(let pageNo=0;pageNo<100;pageNo++){
+   const end=start+pageSize-1;
+   const pageRes=await fetch(base+"/cod_departed_members?select=player_tag,player_name,exp_level,donations_at_leave,donations_at_join,left_at&clan_tag=eq."+encodeURIComponent(tag)+"&order=left_at.desc,player_tag.asc&limit="+pageSize,{
+    headers:{...headers,"Range-Unit":"items","Range":start+"-"+end,"Prefer":"count=exact"},
+    signal:AbortSignal.timeout(10000)
+   });
+   if(!pageRes.ok)return json({ok:false,error:"Could not load complete Leave history"},502);
+   const batch=await pageRes.json();
+   if(!Array.isArray(batch))return json({ok:false,error:"Invalid Leave history response"},502);
+   players.push(...batch);
+   if(batch.length<pageSize)break;
+   start+=pageSize;
+  }
+  const leaveEvents=players.map(p=>{
+   const hasBaseline=p.donations_at_join!==null&&p.donations_at_join!==undefined;
+   const leave=Number(p.donations_at_leave);
+   const joined=Number(p.donations_at_join);
+   return {
+    player_tag:p.player_tag,player_name:p.player_name,exp_level:Number(p.exp_level)||0,
+    minus_donated:hasBaseline?Math.max(0,(Number.isFinite(leave)?leave:0)-(Number.isFinite(joined)?joined:0)):null,
+    left_at:p.left_at,baseline_verified:hasBaseline
+   };
+  }).filter(p=>p.player_tag)
+   .sort((a,b)=>(Date.parse(b.left_at||"")||0)-(Date.parse(a.left_at||"")||0));
+  const unverifiedCount=leaveEvents.filter(p=>!p.baseline_verified).length;
+  return json({
+   ok:true,clan:{tag:clan.tag,name:clan.name},
+   players:leaveEvents,
+   minus_donated:Number(aggregate?.donated)||0,
+   player_count:Number(aggregate?.player_count)||0,
+   leave_event_count:leaveEvents.length,
+   unverified_count:unverifiedCount
+  });
+ }catch{return json({ok:false,error:"Minus Donation service could not reach database"},502);}
 }
