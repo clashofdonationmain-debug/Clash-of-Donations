@@ -94,22 +94,20 @@ export async function onRequest({request,env}){
    if(activeClans.length>=30)throw new Error("COD has reached its 30-clan tracking limit. Remove a clan before approving another request.");
    const result=await rpc(env,"cod_approve_clan_request",{p_request_id:id,p_admin_id:admin,p_clan_name:clan.name||req.tag,p_leader_name:leader.name||"",p_description:clan.description||"",p_category:category});
    await audit(env,user,action,"clan-request",String(id));
-   await audit(env,user,action,"clan-removal-request",String(id));
    return json({ok:true,result});
   }
   if(action==="reject"){
-   await audit(env,user,action,"clan-request",String(b.request_id||""));
    const id=Number(b.request_id);if(!Number.isSafeInteger(id)||id<1)throw new Error("Invalid request ID.");
    const rows=await rest(env,"clan_requests?id=eq."+id+"&status=eq.pending&select=id");
    if(!rows.length)throw new Error("Pending request not found or already reviewed.");
    await rest(env,"clan_requests?id=eq."+id+"&status=eq.pending",{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status:"rejected",reviewed_at:new Date().toISOString(),reviewed_by:admin})});
    await audit(env,user,action,"clan-request",String(id));
-   await audit(env,user,action,"clan",tag,{category});
    return json({ok:true});
   }
   if(action==="remove-approve"||action==="remove-reject"){
    const id=Number(b.request_id);if(!Number.isSafeInteger(id)||id<1)throw new Error("Invalid removal request ID.");
    const result=await rpc(env,"cod_review_clan_removal",{p_request_id:id,p_decision:action==="remove-approve"?"approve":"reject",p_admin_id:admin});
+   await audit(env,user,action,"clan-removal-request",String(id));
    return json({ok:true,result});
   }
   if(action==="category"){
@@ -118,6 +116,7 @@ export async function onRequest({request,env}){
    const rows=await rest(env,"clans?tag=eq."+encodeURIComponent(tag)+"&select=tag");
    if(!rows.length)throw new Error("Clan not found.");
    await rest(env,"clans?tag=eq."+encodeURIComponent(tag),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({category})});
+   await audit(env,user,action,"clan",tag,{category});
    return json({ok:true});
   }
   if(action==="re-add-clan"){
@@ -145,7 +144,6 @@ export async function onRequest({request,env}){
    return json({ok:true,message:"Clan re-added with a completely fresh baseline. Old donation and season history was cleared; live tracking starts on the next scheduled sync."});
   }
   if(action==="hide"||action==="remove"||action==="restore"||action==="permanent-remove"){
-   await audit(env,user,action,"clan",String(b.tag||"").toUpperCase());
    const tag=String(b.tag||"").toUpperCase();if(!/^#[0289PYLQGRJCUV]{3,15}$/.test(tag))throw new Error("Invalid clan tag.");
    const rows=await rest(env,"clans?tag=eq."+encodeURIComponent(tag)+"&select=tag,removed_at");if(!rows.length)throw new Error("Clan not found.");
    if(action==="restore"&&rows[0].removed_at)throw new Error("This clan was permanently removed and cannot be restored.");
