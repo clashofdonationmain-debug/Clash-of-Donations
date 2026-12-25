@@ -4374,3 +4374,33 @@ body:not(.page-clans-active) .site-header>.header-main>.main-nav{display:none!im
     font-size:clamp(7px,1.9vw,9px)!important;
   }
 }
+
+
+/* Minus Donation is a four-column view: never leave the hidden received column visible. */
+#page-clans .table-card.minus-mode .table-scroll{overflow-x:hidden!important}
+#page-clans .table-card.minus-mode .table-scroll table{width:100%!important;min-width:0!important;table-layout:fixed!important}
+#page-clans .table-card.minus-mode .table-scroll thead th:nth-child(5),
+#page-clans .table-card.minus-mode .table-scroll tbody td:nth-child(5){display:none!important}
+#page-clans .table-card.minus-mode .table-scroll th:nth-child(1),
+#page-clans .table-card.minus-mode .table-scroll td:nth-child(1){width:8%!important}
+#page-clans .table-card.minus-mode .table-scroll th:nth-child(2),
+#page-clans .table-card.minus-mode .table-scroll td:nth-child(2){width:32%!important}
+#page-clans .table-card.minus-mode .table-scroll th:nth-child(3),
+#page-clans .table-card.minus-mode .table-scroll td:nth-child(3){width:25%!important}
+#page-clans .table-card.minus-mode .table-scroll th:nth-child(4),
+#page-clans .table-card.minus-mode .table-scroll td:nth-child(4){width:35%!important}
+#page-clans .table-card.minus-mode .table-scroll td[data-label="CLAN"]{overflow-wrap:anywhere}
+#page-clans .table-card.minus-mode .table-scroll td[data-label="CLAN"] .clan-badge{width:30px;height:30px;object-fit:contain}
+#page-clans .table-card.minus-mode .table-scroll td[data-label="MINUS DONATION"]{font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:760px){
+ #page-clans .table-card.minus-mode .table-scroll{overflow-x:hidden!important}
+ #page-clans .table-card.minus-mode .table-scroll thead th{padding:10px 3px!important;font-size:8px!important;line-height:1.25;white-space:normal!important;overflow-wrap:anywhere!important}
+ #page-clans .table-card.minus-mode .table-scroll tbody td{padding:12px 4px!important;font-size:9px!important;line-height:1.35!important;white-space:normal!important;overflow-wrap:anywhere!important}
+ #page-clans .table-card.minus-mode .table-scroll td[data-label="RANK"]{font-weight:900}
+ #page-clans .table-card.minus-mode .table-scroll td[data-label="CLAN"]{text-align:left!important}
+ #page-clans .table-card.minus-mode .table-scroll td[data-label="CLAN"] .clan-badge{width:28px;height:28px;margin:0 3px 3px 0}
+ #page-clans .table-card.minus-mode .table-scroll td[data-label="CLAN"] b{display:inline!important;font-size:9px!important;white-space:normal!important;overflow-wrap:anywhere}
+ #page-clans .table-card.minus-mode .table-scroll td[data-label="CLAN"] small{display:block;font-size:8px!important}
+ #page-clans .table-card.minus-mode .table-scroll td[data-label="LEADER"]{font-size:9px!important}
+ #page-clans .table-card.minus-mode .table-scroll td[data-label="MINUS DONATION"]{font-size:10px!important;white-space:nowrap!important}
+}
