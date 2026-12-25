@@ -26,7 +26,6 @@ export async function onRequest({request,env}){
   const secondaryAllowed=new Set(["add-clan","add-player","approve","reject","remove-approve","remove-reject","category","re-add-clan","hide","remove","restore","permanent-remove"]);
   if(adminRole==="secondary"&&!secondaryAllowed.has(action))return json({ok:false,error:"This action is reserved for the Main Admin."},403);
   if(action==="add-clan"){
-   await audit(env,user,action,"clan",String(b.tag||"").toUpperCase());
    const tag=String(b.tag||"").trim().toUpperCase(),category=String(b.category||"fair");
    if(!/^#[0289PYLQGRJCUV]{3,15}$/.test(tag)||!["ac","fair","private"].includes(category))throw new Error("Enter a valid Clan Tag and category.");
    if(!env.COC_API_TOKEN)throw new Error("Official Clash of Clans API token is not configured.");
@@ -39,6 +38,7 @@ export async function onRequest({request,env}){
    const clan=await cr.json(),leader=(clan.memberList||[]).find(m=>m.role==="leader");
    const badge=clan.badgeUrls?.medium||clan.badgeUrls?.large||clan.badgeUrls?.small||null;
    await rest(env,"clans",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({tag:clan.tag||tag,name:clan.name||tag,leader_name:leader?.name||"",description:clan.description||"",category,approved:true,tracking_started_at:new Date().toISOString(),badge_url:badge})});
+   await audit(env,user,action,"clan",tag);
    return json({ok:true,message:"Clan added using official Clash of Clans data.",clan:{tag:clan.tag||tag,name:clan.name||tag}});
   }
   if(action==="add-player"){
@@ -60,7 +60,6 @@ export async function onRequest({request,env}){
    return json({ok:true,message:"Player added using verified official clan roster data. Donation tracking starts from this baseline.",player:{tag:playerTag,name:member.name||""}});
   }
   if(action==="season-time"){
-   await audit(env,user,action,"settings","season");
    const raw=String(b.season_end_at||"").trim();
    const end=new Date(raw);
    if(!raw||!Number.isFinite(end.getTime())||end.getTime()<=Date.now())throw new Error("Choose a future season end date and time.");
@@ -71,17 +70,17 @@ export async function onRequest({request,env}){
    const start=isNew?(oldEnd&&Number.isFinite(oldEnd.getTime())?oldEnd.toISOString():new Date().toISOString()):(old.season_start_at||new Date().toISOString());
    const key=isNew?"COD-"+start.replace(/[-:.TZ]/g,"").slice(0,14):old.season_key;
    await rest(env,"cod_site_settings?id=eq.1",{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({season_start_at:start,season_end_at:end.toISOString(),season_key:key,updated_at:new Date().toISOString()})});
+   await audit(env,user,action,"settings","season");
    return json({ok:true,message:"Season end time saved. The live countdown is now active.",season_start_at:start,season_end_at:end.toISOString(),season_key:key});
   }
   if(action==="social-links"){
-   await audit(env,user,action,"settings","social-links");
    const clean=(v)=>{const value=String(v||"").trim();if(!value)return "";let u;try{u=new URL(value)}catch{throw new Error("Enter valid social media URLs.");}if(u.protocol!=="https:")throw new Error("Social links must use HTTPS.");return u.toString();};
    const instagram_url=clean(b.instagram_url),telegram_url=clean(b.telegram_url),facebook_url=clean(b.facebook_url);
    await rest(env,"cod_site_settings?id=eq.1",{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({instagram_url,telegram_url,facebook_url,updated_at:new Date().toISOString()})});
+   await audit(env,user,action,"settings","social-links");
    return json({ok:true,message:"Social links saved."});
   }
   if(action==="approve"){
-   await audit(env,user,action,"clan-request",String(b.request_id||""));
    const id=Number(b.request_id),category=String(b.category||"");
    if(!Number.isSafeInteger(id)||id<1||!["ac","fair","private"].includes(category))throw new Error("Invalid request or clan category.");
    const pending=await rest(env,"clan_requests?id=eq."+id+"&status=eq.pending&select=tag,leader_player_tag");
@@ -94,33 +93,33 @@ export async function onRequest({request,env}){
    const activeClans=await rest(env,"clans?approved=eq.true&tracking_started_at=not.is.null&removed_at=is.null&select=tag");
    if(activeClans.length>=30)throw new Error("COD has reached its 30-clan tracking limit. Remove a clan before approving another request.");
    const result=await rpc(env,"cod_approve_clan_request",{p_request_id:id,p_admin_id:admin,p_clan_name:clan.name||req.tag,p_leader_name:leader.name||"",p_description:clan.description||"",p_category:category});
+   await audit(env,user,action,"clan-request",String(id));
    return json({ok:true,result});
   }
   if(action==="reject"){
-   await audit(env,user,action,"clan-request",String(b.request_id||""));
    const id=Number(b.request_id);if(!Number.isSafeInteger(id)||id<1)throw new Error("Invalid request ID.");
    const rows=await rest(env,"clan_requests?id=eq."+id+"&status=eq.pending&select=id");
    if(!rows.length)throw new Error("Pending request not found or already reviewed.");
    await rest(env,"clan_requests?id=eq."+id+"&status=eq.pending",{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status:"rejected",reviewed_at:new Date().toISOString(),reviewed_by:admin})});
+   await audit(env,user,action,"clan-request",String(id));
    return json({ok:true});
   }
   if(action==="remove-approve"||action==="remove-reject"){
-   await audit(env,user,action,"clan-removal-request",String(b.request_id||""));
    const id=Number(b.request_id);if(!Number.isSafeInteger(id)||id<1)throw new Error("Invalid removal request ID.");
    const result=await rpc(env,"cod_review_clan_removal",{p_request_id:id,p_decision:action==="remove-approve"?"approve":"reject",p_admin_id:admin});
+   await audit(env,user,action,"clan-removal-request",String(id));
    return json({ok:true,result});
   }
   if(action==="category"){
-   await audit(env,user,action,"clan",String(b.tag||"").toUpperCase(),{category:b.category});
    const tag=String(b.tag||"").toUpperCase(),category=String(b.category||"");
    if(!/^#[0289PYLQGRJCUV]{3,15}$/.test(tag)||!["ac","fair","private"].includes(category))throw new Error("Invalid clan tag or category.");
    const rows=await rest(env,"clans?tag=eq."+encodeURIComponent(tag)+"&select=tag");
    if(!rows.length)throw new Error("Clan not found.");
    await rest(env,"clans?tag=eq."+encodeURIComponent(tag),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({category})});
+   await audit(env,user,action,"clan",tag,{category});
    return json({ok:true});
   }
   if(action==="re-add-clan"){
-   await audit(env,user,action,"clan",String(b.tag||"").toUpperCase());
    const tag=String(b.tag||"").trim().toUpperCase();
    if(!/^#[0289PYLQGRJCUV]{3,15}$/.test(tag))throw new Error("Invalid clan tag.");
    if(!env.COC_API_TOKEN)throw new Error("Official Clash of Clans API token is not configured.");
@@ -141,22 +140,23 @@ export async function onRequest({request,env}){
     await rest(env,table+"?clan_tag=eq."+q,del);
    }
    await rest(env,"clans?tag=eq."+q,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({approved:true,removed_at:null,tracking_started_at:startedAt,name:clan.name||tag,leader_name:leader?.name||"",leader_player_tag:leader?.tag||null,description:clan.description||"",badge_url:clan.badgeUrls?.medium||clan.badgeUrls?.small||null})});
+   await audit(env,user,action,"clan",tag,{fresh_baseline:true});
    return json({ok:true,message:"Clan re-added with a completely fresh baseline. Old donation and season history was cleared; live tracking starts on the next scheduled sync."});
   }
   if(action==="hide"||action==="remove"||action==="restore"||action==="permanent-remove"){
-   await audit(env,user,action,"clan",String(b.tag||"").toUpperCase());
    const tag=String(b.tag||"").toUpperCase();if(!/^#[0289PYLQGRJCUV]{3,15}$/.test(tag))throw new Error("Invalid clan tag.");
    const rows=await rest(env,"clans?tag=eq."+encodeURIComponent(tag)+"&select=tag,removed_at");if(!rows.length)throw new Error("Clan not found.");
    if(action==="restore"&&rows[0].removed_at)throw new Error("This clan was permanently removed and cannot be restored.");
    const patch=action==="restore"?{approved:true}:action==="permanent-remove"?{approved:false,tracking_started_at:null,removed_at:new Date().toISOString()}:{approved:false};
    await rest(env,"clans?tag=eq."+encodeURIComponent(tag),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(patch)});
+   await audit(env,user,action,"clan",tag);
    return json({ok:true,message:action==="permanent-remove"?"Clan permanently removed from live tracking. Saved history was preserved.":undefined});
   }
   if(action==="site-lock"){
-   await audit(env,user,action,"settings","site-lock",{locked:b.locked===true});
    const locked=b.locked===true;
    const message=String(b.message||"We are performing a scheduled update. Please check back soon.").trim().slice(0,240);
    await rest(env,"cod_site_settings?id=eq.1",{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({maintenance_mode:locked,maintenance_message:message,updated_at:new Date().toISOString()})});
+   await audit(env,user,action,"settings","site-lock",{locked});
    return json({ok:true,maintenance_mode:locked,message:locked?"Site locked. Only admins can access COD.":"Site opened for everyone."});
   }
   throw new Error("Unknown admin action.");
