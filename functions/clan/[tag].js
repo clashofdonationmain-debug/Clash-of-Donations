@@ -21,7 +21,8 @@ export async function onRequest({ params, env, request }) {
   }
 
   try {
-    const endpoint = new URL(env.SUPABASE_URL.replace(/\\/$/, "") + "/rest/v1/clans");
+    const supabaseBase = env.SUPABASE_URL.endsWith("/") ? env.SUPABASE_URL.slice(0, -1) : env.SUPABASE_URL;
+    const endpoint = new URL(supabaseBase + "/rest/v1/clans");
     endpoint.search = new URLSearchParams({
       select: "tag,name,leader_name,description,badge_url,approved,removed_at,clan_snapshots(donated,received,captured_at)",
       tag: "eq." + tag,
