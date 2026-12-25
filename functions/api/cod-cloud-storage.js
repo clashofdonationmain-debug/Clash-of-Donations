@@ -27,7 +27,8 @@ export async function onRequest({request,env}){
  const host=new URL(request.url).hostname.toLowerCase();
  if(host!=="clashofdonations.com"&&host!=="www.clashofdonations.com"&&env.CF_PAGES_BRANCH&&env.CF_PAGES_BRANCH!=="main"){if(!env.COD_PREVIEW_ADMIN_USERNAME||!env.COD_PREVIEW_ADMIN_PASSWORD||!env.COD_PREVIEW_SESSION_SECRET)return json({ok:false,error:"Preview-only admin secrets are not configured."},503);}else if(!env.SUPABASE_URL||!env.SUPABASE_SERVICE_ROLE_KEY||!env.ADMIN_SESSION_SECRET)return json({ok:false,error:"Storage admin service is not configured."},503);
  try{
-  await verifyAdminToken(request,env);
+  const admin=await verifyAdminToken(request,env);
+  if(admin.adminRole!=="owner")return json({ok:false,error:"COD Cloud Storage is available to the Main Admin only."},403);
   if(host!=="clashofdonations.com"&&host!=="www.clashofdonations.com"&&env.CF_PAGES_BRANCH&&env.CF_PAGES_BRANCH!=="main")return json({ok:false,error:"COD Cloud storage operations are disabled in Preview sandbox."},403);
   const config=await settings(env);
   if(request.method==="GET"){
