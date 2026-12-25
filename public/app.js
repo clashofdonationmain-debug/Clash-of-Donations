@@ -568,9 +568,9 @@ document.querySelectorAll('.clan-type').forEach(btn=>btn.addEventListener('click
   clanStatus.textContent='No '+btn.textContent+' have been assigned yet.';
 }));
 
-async function checkAdminSearch(){const value=document.getElementById('clanSearch').value.trim();if(!value)return;try{const r=await fetch('/api/admin-gate',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({value}),cache:'no-store'});if(!r.ok)return;const d=await r.json();if(d.ok&&d.redirect)window.location.assign(d.redirect);}catch{}}
+async function checkAdminSearch(){const value=document.getElementById('tagFilter').value.trim();if(!value)return;try{const r=await fetch('/api/admin-gate',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({value}),cache:'no-store'});if(!r.ok)return;const d=await r.json();if(d.ok&&d.redirect)window.location.assign(d.redirect);}catch{}}
 document.getElementById('clanSearchBtn').addEventListener('click',checkAdminSearch);
-document.getElementById('clanSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('clanSearchBtn').click();}});
+document.getElementById('tagFilter').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();renderClans();checkAdminSearch();}});
  // Refresh rankings from database snapshots; this does not poll Supercell.
  let playerRefreshBusy=false,historyRefreshBusy=false;
  let clanRefreshBusy=false;setInterval(async()=>{if(document.hidden)return;if(!clanRefreshBusy){clanRefreshBusy=true;try{await loadClans()}finally{clanRefreshBusy=false}}const playersVisible=document.getElementById('page-players').classList.contains('active')||document.getElementById('page-levels').classList.contains('active');const historyVisible=document.getElementById('page-seasons').classList.contains('active');if(playersVisible&&!playerRefreshBusy){playerRefreshBusy=true;try{await loadPlayerRankings()}finally{playerRefreshBusy=false}}if(historyVisible&&!historyRefreshBusy&&!document.querySelector('#historyRows .season-player-details')){historyRefreshBusy=true;try{await loadSeasonHistory()}finally{historyRefreshBusy=false}}if(document.getElementById('page-clan-details').classList.contains('active')&&activeDetailTag&&!detailBusy){await loadClanDetails(activeDetailTag)}},60000);
