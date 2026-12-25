@@ -616,7 +616,17 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
  switcher.addEventListener('change',()=>applyMetric(switcher.value));
  applyMetric(metric,false);
  const oldRender=renderClans;
- renderClans=function(){oldRender();const daily=metric.startsWith('daily_');const d=document.getElementById('clanMetricDonated'),r=document.getElementById('clanMetricReceived');if(d)d.textContent=daily?'DAILY DONATED':'TOTAL DONATED';if(r)r.textContent=daily?'DAILY RECEIVED':'TOTAL RECEIVED';};
+ renderClans=function(){
+  oldRender();
+  const daily=metric.startsWith('daily_');
+  const header=document.querySelector('#page-clans thead tr');
+  if(header)header.innerHTML='<th>RANK</th><th>CLAN DETAILS</th><th>LEADER NAME</th><th id="clanMetricDonated">'+(daily?'DAILY DONATED':'TOTAL DONATED')+'</th><th id="clanMetricReceived">'+(daily?'DAILY RECEIVED':'TOTAL RECEIVED')+'</th>';
+  tabs.querySelectorAll('button[data-metric]').forEach(btn=>{
+   const active=btn.dataset.metric===metric;
+   btn.classList.toggle('active',active);
+   btn.setAttribute('aria-pressed',String(active));
+  });
+ };
 })();
 /* COD season countdown: use the configured backend season boundary (28th, 10:30 AM IST). */
 (function initCodSeasonClock(){
