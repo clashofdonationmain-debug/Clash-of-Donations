@@ -4866,3 +4866,36 @@ body:not(.page-clans-active) .site-header>.header-main>.main-nav{display:none!im
 #page-clans #bannedFilterBtn.active::before{
   color:#fff!important;
 }
+
+/* v72: one icon per control. Older light/dark theme pseudo-icons duplicated the inline SVGs. */
+:root[data-theme="light"] #page-clans #bannedFilterBtn::before,
+:root[data-theme="light"] #page-clans #bannedFilterBtn::after,
+:root[data-theme="dark"] #page-clans #bannedFilterBtn::before,
+:root[data-theme="dark"] #page-clans #bannedFilterBtn::after,
+:root[data-theme="light"] #page-clans .control-left .add-clan-btn::before,
+:root[data-theme="light"] #page-clans .control-left .add-clan-btn::after,
+:root[data-theme="dark"] #page-clans .control-left .add-clan-btn::before,
+:root[data-theme="dark"] #page-clans .control-left .add-clan-btn::after{
+  content:none!important;
+  display:none!important;
+}
+/* Metric tabs already contain their SVG icons; remove legacy Unicode pseudo-icons. */
+#page-clans .cod-metric-tabs > .cod-metric-tab::before,
+#page-clans .cod-metric-tabs > .cod-metric-tab::after{
+  content:none!important;
+  display:none!important;
+}
+/* Keep the single inline SVG and its label aligned consistently in web and WebView. */
+#page-clans #bannedFilterBtn,
+#page-clans .control-left .add-clan-btn{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:8px!important;
+}
+#page-clans .cod-metric-tabs > .cod-metric-tab .cod-ui-icon{
+  display:block!important;
+  width:21px!important;
+  height:21px!important;
+  flex:0 0 auto!important;
+}
