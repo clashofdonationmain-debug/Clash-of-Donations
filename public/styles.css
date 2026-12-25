@@ -3914,3 +3914,42 @@ body :where(.rank-chip,.townhall-chip,.xp-level-badge){font-weight:850!important
   padding-left:2px!important;padding-right:2px!important;font-size:8px!important
  }
 }
+
+
+/* Header behavior: sticky while scrolling; secondary nav only on clan landing page */
+.site-header{
+ position:sticky!important;
+ position:-webkit-sticky!important;
+ top:0!important;
+ z-index:9999!important;
+ width:100%!important;
+ height:64px!important;
+ min-height:64px!important;
+ max-height:64px!important;
+}
+.site-header>.header-main{
+ height:64px!important;
+ min-height:64px!important;
+ max-height:64px!important;
+}
+body:not(.page-clans-active) .site-header>.header-main>.main-nav{
+ display:none!important;
+}
+body:not(.page-clans-active) .site-header>.header-main>.logo{
+ margin-right:auto!important;
+}
+@media(max-width:760px){
+ .site-header,.site-header>.header-main{
+  height:64px!important;
+  min-height:64px!important;
+  max-height:64px!important;
+ }
+ .site-header>.header-main{padding-top:3px!important;padding-bottom:3px!important}
+ .site-header>.header-main>.logo,
+ .site-header>.header-main>.logo img{
+  height:54px!important;
+ }
+ body.page-clans-active .site-header>.header-main>.main-nav{
+  display:flex!important;
+ }
+}
