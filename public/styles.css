@@ -4462,3 +4462,195 @@ body:not(.page-clans-active) .site-header>.header-main>.main-nav{display:none!im
  #page-minus-panel .minus-player-table td.empty::before{content:none}
  #page-minus-panel .minus-panel-total b{font-size:18px}
 }
+
+
+/* COD Normal Mode full reference match v65 — light theme only */
+:root[data-theme="light"]{
+ --bg:#f2f8ff!important;--panel:#fff!important;--panel2:#edf5ff!important;
+ --line:#c8def5!important;--blue:#087be8!important;--cyan:#087be8!important;
+ --text:#102d5b!important;--muted:#607b9b!important;
+}
+:root[data-theme="light"] body{background:linear-gradient(180deg,#e8f4ff 0%,#f7fbff 52%,#eef6ff 100%)!important;color:#102d5b!important}
+:root[data-theme="light"] .site-header{background:#fff!important;border-bottom:1px solid #d7e8fb!important;box-shadow:0 5px 20px #1c57901a!important}
+:root[data-theme="light"] .site-header .header-main{max-width:1500px!important;min-height:78px!important;padding:6px 20px!important;gap:18px!important}
+:root[data-theme="light"] .site-header .header-main>.logo{flex:0 0 170px!important;width:170px!important;height:70px!important}
+:root[data-theme="light"] .site-header .header-main>.logo img{width:170px!important;height:70px!important;object-fit:contain!important}
+:root[data-theme="light"] .site-header .header-main>.main-nav{display:flex!important;flex:1 1 auto!important;justify-content:space-around!important;align-items:center!important;gap:5px!important;padding:5px!important;border:1px solid #d6e6f8!important;border-radius:24px!important;background:linear-gradient(180deg,#fff,#f3f8ff)!important;box-shadow:0 3px 10px #1b5a9610!important}
+:root[data-theme="light"] .site-header .header-main>.main-nav .nav-link{display:flex!important;flex:1 1 0!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:2px!important;min-height:56px!important;padding:5px 7px!important;border-radius:15px!important;color:#193b69!important;font-size:12px!important;font-weight:850!important}
+:root[data-theme="light"] .site-header .header-main>.main-nav .nav-link .nav-icon{display:block!important;font-size:23px!important;line-height:1!important;font-weight:900!important;color:#173a68!important}
+:root[data-theme="light"] .site-header .header-main>.main-nav .nav-link.active{background:linear-gradient(135deg,#159bff,#075ecb)!important;color:#fff!important;box-shadow:0 5px 12px #087be83b!important}
+:root[data-theme="light"] .site-header .header-main>.main-nav .nav-link.active .nav-icon{color:#fff!important}
+:root[data-theme="light"] .site-header .header-main>.hamburger{display:grid!important;place-items:center!important;flex:0 0 54px!important;width:54px!important;height:54px!important;border:1px solid #cfe2f7!important;border-radius:17px!important;background:#fff!important;color:#153d70!important;font-size:24px!important;box-shadow:0 4px 12px #1d579018!important}
+:root[data-theme="light"] .site-header .quick-pop{background:#fff!important;border-color:#cfe2f7!important;box-shadow:0 14px 35px #123c6628!important}
+:root[data-theme="light"] .site-header .quick-pop button,:root[data-theme="light"] .site-header .quick-pop a{color:#183d6a!important}
+:root[data-theme="light"] .wrap{max-width:1500px!important;padding:22px 24px 0!important}
+:root[data-theme="light"] .wrap:has(#page-clans.active)>.intro{position:relative!important;display:flex!important;align-items:flex-end!important;min-height:175px!important;margin:0 0 13px!important;padding:28px 34px!important;overflow:hidden!important;border:1px solid #c6def7!important;border-radius:25px!important;background:#eaf5ff url('/cod-clan-hero-art.svg?v=20261225-v65') right center/auto 100% no-repeat!important;box-shadow:0 8px 25px #1d609b18!important}
+:root[data-theme="light"] .wrap:has(#page-clans.active)>.intro:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#fff 0%,#fffffffa 35%,#ffffffc7 58%,#ffffff00 100%);pointer-events:none}
+:root[data-theme="light"] .wrap:has(#page-clans.active)>.intro .intro-heading{position:relative!important;z-index:1!important;width:100%!important}
+:root[data-theme="light"] .wrap:has(#page-clans.active)>.intro #pageTitle{margin:0!important;color:#112e5b!important;font-size:clamp(30px,4vw,44px)!important;font-weight:950!important;letter-spacing:-.045em!important;line-height:1.12!important}
+:root[data-theme="light"] .wrap:has(#page-clans.active)>.intro #pageTitle em{color:#087be8!important}
+:root[data-theme="light"] .wrap:has(#page-clans.active)>.intro #pageTitle:before{content:"";display:block;width:7px;height:72px;float:left;margin:0 18px 0 0;border-radius:8px;background:linear-gradient(180deg,#159aff,#0765d2)}
+:root[data-theme="light"] .wrap:has(#page-clans.active)>.intro #pageTitle:after{content:"Track Clan Donations, Activity & Rankings";display:block;margin-top:8px;color:#294b75;font-size:clamp(13px,1.7vw,17px);font-style:normal;font-weight:650;letter-spacing:0}
+:root[data-theme="light"] .wrap:has(#page-clans.active)>.cod-season-hero{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:18px!important;min-height:112px!important;margin:0!important;padding:16px 22px!important;border:1px solid #b9d7f5!important;border-left:5px solid #1689ed!important;border-radius:22px!important;background:linear-gradient(105deg,#fff 0%,#f3f9ff 100%)!important;box-shadow:0 6px 19px #1d609b17!important}
+:root[data-theme="light"] .wrap:has(#page-clans.active)>.cod-season-hero .season-clock-compact-label{display:flex!important;flex-direction:column!important;gap:8px!important;min-width:175px!important;max-width:230px!important;flex:1 1 175px!important}
+:root[data-theme="light"] .wrap:has(#page-clans.active)>.cod-season-hero .season-clock-compact-label>b{color:#176dbb!important;font-size:10px!important;letter-spacing:.17em!important}
+:root[data-theme="light"] .wrap:has(#page-clans.active)>.cod-season-hero #seasonClockTitle{color:#173c69!important;font-size:17px!important;font-weight:900!important}
+:root[data-theme="light"] .wrap:has(#page-clans.active)>.cod-season-hero .season-clock-count{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important;flex:2 1 480px!important}
+:root[data-theme="light"] .wrap:has(#page-clans.active)>.cod-season-hero .season-clock-unit{display:grid!important;place-items:center!important;min-width:0!important;padding:8px 5px!important;border:1px solid #c7def6!important;border-radius:16px!important;background:linear-gradient(180deg,#fff,#f0f7ff)!important;box-shadow:0 4px 10px #1c579012!important}
+:root[data-theme="light"] .wrap:has(#page-clans.active)>.cod-season-hero .season-clock-unit b{color:#0874d7!important;font-size:clamp(23px,3vw,32px)!important;font-weight:950!important;line-height:1.1!important}
+:root[data-theme="light"] .wrap:has(#page-clans.active)>.cod-season-hero .season-clock-unit small{color:#2f527a!important;font-size:9px!important;font-weight:850!important;letter-spacing:.08em!important}
+:root[data-theme="light"] .wrap:has(#page-clans.active)>.cod-season-hero .season-clock-note{display:none!important}
+:root[data-theme="light"] .wrap:has(#page-clans.active)>.cod-refresh-line{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin:6px 8px 13px!important;color:#5d7898!important;font-size:11px!important}
+:root[data-theme="light"] .wrap:has(#page-clans.active)>.cod-refresh-line .clan-data-age:before{content:"";display:inline-block;width:9px;height:9px;margin-right:8px;border-radius:50%;background:#28b86c;box-shadow:0 0 8px #28b86c66;vertical-align:middle}
+:root[data-theme="light"] .wrap:has(#page-clans.active)>.cod-refresh-line .cod-auto-refresh{color:#086acb!important;font-weight:850!important;font-size:12px!important}
+:root[data-theme="light"] #page-clans .filter-panel{display:grid!important;grid-template-columns:minmax(0,1fr) 165px!important;align-items:end!important;gap:12px!important;padding:16px!important;margin-bottom:13px!important;border:1px solid #cbdff5!important;border-radius:22px!important;background:#fff!important;box-shadow:0 6px 19px #1d609b13!important}
+:root[data-theme="light"] #page-clans .filter-panel .search-field{grid-column:1!important}
+:root[data-theme="light"] #page-clans .filter-panel .field span{color:#557493!important;font-size:10px!important;font-weight:800!important;letter-spacing:.03em!important}
+:root[data-theme="light"] #page-clans .filter-panel input,:root[data-theme="light"] #page-clans .tag-input,:root[data-theme="light"] #page-clans .control-right select{height:48px!important;border:1px solid #cbdff4!important;border-radius:14px!important;background:#f5faff!important;color:#193c68!important;font-size:13px!important}
+:root[data-theme="light"] #page-clans .filter-panel>.primary-btn{grid-column:2!important;grid-row:1!important;height:48px!important;border:1px solid #0874d9!important;border-radius:14px!important;background:linear-gradient(135deg,#159aff,#075bc9)!important;box-shadow:0 5px 13px #087be83c!important;font-size:14px!important;font-weight:900!important}
+:root[data-theme="light"] #page-clans .control-row{display:flex!important;flex-wrap:wrap!important;gap:12px!important;padding:15px!important;margin-bottom:16px!important;border:1px solid #cbdff5!important;border-radius:22px!important;background:#fff!important;box-shadow:0 6px 19px #1d609b13!important}
+:root[data-theme="light"] #page-clans .control-left{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:9px!important;flex:1 1 100%!important}
+:root[data-theme="light"] #page-clans .control-left .outline-btn{display:flex!important;align-items:center!important;justify-content:center!important;min-width:0!important;min-height:47px!important;padding:8px 5px!important;border:1px solid #c7ddf5!important;border-radius:15px!important;background:linear-gradient(180deg,#fff,#f0f7ff)!important;color:#163e70!important;font-size:12px!important;font-weight:850!important;box-shadow:0 3px 8px #1c579012!important}
+:root[data-theme="light"] #page-clans .control-left #bannedFilterBtn{color:#1268b4!important;border-color:#c7ddf5!important}
+:root[data-theme="light"] #page-clans .control-left .tag-input{grid-column:1/3!important;width:100%!important}
+:root[data-theme="light"] #page-clans .control-left .add-clan-btn{grid-column:3/5!important;width:100%!important;height:48px!important;border-radius:15px!important;background:linear-gradient(135deg,#159aff,#075bc9)!important;font-size:14px!important;font-weight:900!important;box-shadow:0 5px 13px #087be82e!important}
+:root[data-theme="light"] #page-clans .control-right{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;width:100%!important}
+:root[data-theme="light"] #page-clans .remember{color:#3e5d80!important;font-size:12px!important;font-weight:800!important}
+:root[data-theme="light"] #page-clans .icon-btn{width:48px!important;height:44px!important;border:1px solid #cbdff5!important;border-radius:14px!important;background:#f4f9ff!important;color:#1268b8!important;font-size:21px!important}
+:root[data-theme="light"] #page-clans .table-card{overflow:hidden!important;border:1px solid #c5dcf5!important;border-radius:24px!important;background:#fff!important;box-shadow:0 9px 26px #1d609b1a!important}
+:root[data-theme="light"] #page-clans .table-title{position:relative!important;min-height:102px!important;align-items:center!important;gap:10px!important;padding:18px 20px!important;background:#f4f9ff url('/cod-leaderboard-art.svg?v=20261225-v65') right center/auto 100% no-repeat!important}
+:root[data-theme="light"] #page-clans .table-title:before{content:"🏆";display:grid;place-items:center;flex:0 0 68px;width:68px;height:68px;border-radius:50%;background:linear-gradient(145deg,#fff,#e5f3ff);font-size:42px;filter:drop-shadow(0 4px 4px #8e9d9f55)}
+:root[data-theme="light"] #page-clans .table-title>div{position:relative;z-index:1;min-width:0}
+:root[data-theme="light"] #page-clans .table-title h2{color:#075fc1!important;font-size:clamp(23px,3vw,30px)!important;font-weight:950!important;letter-spacing:-.03em!important}
+:root[data-theme="light"] #page-clans .table-title .eyebrow{color:#375f88!important;font-size:10px!important}
+:root[data-theme="light"] #page-clans .count-pill{position:relative;z-index:1;color:#0969c4!important;border:2px solid #83c5fb!important;background:#fff!important;font-size:9px!important;font-weight:950!important;white-space:nowrap!important}
+:root[data-theme="light"] #page-clans .cod-metric-current{color:#587493!important}
+:root[data-theme="light"] #page-clans .cod-metric-tabs{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important;margin:12px 0 0!important}
+:root[data-theme="light"] #page-clans .cod-metric-tab{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;min-width:0!important;min-height:88px!important;padding:8px 4px!important;border:1px solid #bdd8f5!important;border-radius:15px!important;background:linear-gradient(180deg,#fff,#edf6ff)!important;color:#173f70!important;font-size:clamp(9px,1.5vw,13px)!important;font-weight:900!important;line-height:1.15!important;box-shadow:0 4px 10px #1c579012!important}
+:root[data-theme="light"] #page-clans .cod-metric-tab:before{display:block!important;font-size:25px!important;line-height:1!important;color:#0878d9!important}
+:root[data-theme="light"] #page-clans .cod-metric-tab[data-metric="donated"]:before{content:"▤"}
+:root[data-theme="light"] #page-clans .cod-metric-tab[data-metric="received"]:before{content:"↓"}
+:root[data-theme="light"] #page-clans .cod-metric-tab[data-metric="daily_donated"]:before{content:"▣"}
+:root[data-theme="light"] #page-clans .cod-metric-tab[data-metric="daily_received"]:before{content:"▣"}
+:root[data-theme="light"] #page-clans .cod-metric-tab[data-metric="minus_donated"]:before{content:"⊖"}
+:root[data-theme="light"] #page-clans .cod-metric-tab.active{color:#fff!important;border-color:#0877df!important;background:linear-gradient(145deg,#159aff,#075bc9)!important;box-shadow:0 6px 15px #087be844!important}
+:root[data-theme="light"] #page-clans .cod-metric-tab.active:before{color:#fff!important}
+:root[data-theme="light"] #page-clans .table-scroll thead{background:#dceeff!important}
+:root[data-theme="light"] #page-clans .table-scroll th{color:#153d70!important;background:#dceeff!important;border-bottom:1px solid #c4dcf5!important;font-size:11px!important;font-weight:950!important;letter-spacing:.04em!important}
+:root[data-theme="light"] #page-clans .table-scroll td{color:#18385e!important;border-bottom:1px solid #dce8f5!important}
+:root[data-theme="light"] #page-clans .table-scroll tbody tr,:root[data-theme="light"] #page-clans .table-scroll tbody tr:nth-child(even){background:#fff!important}
+:root[data-theme="light"] #page-clans .table-scroll tbody tr:hover{background:#f0f7ff!important}
+:root[data-theme="light"] #page-clans .table-scroll .clan-badge{width:58px!important;height:58px!important;object-fit:contain!important;border:0!important;border-radius:14px!important;background:transparent!important}
+:root[data-theme="light"] #page-clans .table-scroll td:nth-child(2){font-size:14px!important;font-weight:900!important}
+:root[data-theme="light"] #page-clans .table-scroll td:nth-child(2) small{display:inline-block!important;margin-top:5px!important;color:#6c819b!important;font-size:11px!important;font-weight:700!important}
+:root[data-theme="light"] #page-clans .table-scroll td:nth-child(3){font-size:14px!important;font-weight:850!important;color:#193f70!important}
+:root[data-theme="light"] #page-clans .table-bottom{color:#627b98!important}
+:root[data-theme="light"] #page-clans .pagination button{background:#f3f8ff!important;border-color:#c9def5!important;color:#24517f!important}
+:root[data-theme="light"] #page-clans .pagination .selected{background:#087be8!important;color:#fff!important;border-color:#087be8!important}
+:root[data-theme="light"] #page-clans .season-bar{background:#fff!important;border:1px solid #c9def5!important;border-radius:17px!important}
+:root[data-theme="light"] #page-clans .season-bar b{color:#17477c!important}
+:root[data-theme="light"] #page-clans .season-bar small{color:#607b99!important}
+:root[data-theme="light"] #page-clans .season-icon{background:#e7f3ff!important;color:#087be8!important}
+:root[data-theme="light"] #page-clans .primary-btn{background:linear-gradient(135deg,#159aff,#075bc9)!important;border-color:#0877df!important;color:#fff!important}
+@media(max-width:760px){
+ :root[data-theme="light"] .site-header .header-main{min-height:70px!important;padding:4px 8px!important;gap:5px!important}
+ :root[data-theme="light"] .site-header .header-main>.logo{flex:0 0 112px!important;width:112px!important;height:53px!important}
+ :root[data-theme="light"] .site-header .header-main>.logo img{width:112px!important;height:53px!important}
+ :root[data-theme="light"] .site-header .header-main>.main-nav{gap:2px!important;padding:3px!important;border-radius:19px!important}
+ :root[data-theme="light"] .site-header .header-main>.main-nav .nav-link{min-height:45px!important;padding:4px 2px!important;font-size:9px!important}
+ :root[data-theme="light"] .site-header .header-main>.main-nav .nav-link .nav-icon{font-size:17px!important}
+ :root[data-theme="light"] .site-header .header-main>.hamburger{flex:0 0 42px!important;width:42px!important;height:42px!important;font-size:19px!important;border-radius:13px!important}
+ :root[data-theme="light"] .wrap{padding:13px 10px 0!important}
+ :root[data-theme="light"] .wrap:has(#page-clans.active)>.intro{min-height:128px!important;margin-bottom:9px!important;padding:18px 13px!important;border-radius:18px!important;background-position:right center!important;background-size:auto 100%!important}
+ :root[data-theme="light"] .wrap:has(#page-clans.active)>.intro:before{background:linear-gradient(90deg,#fff 0%,#ffffffed 42%,#ffffff75 72%,#ffffff00 100%)}
+ :root[data-theme="light"] .wrap:has(#page-clans.active)>.intro #pageTitle{font-size:clamp(23px,6vw,29px)!important}
+ :root[data-theme="light"] .wrap:has(#page-clans.active)>.intro #pageTitle:before{width:5px;height:52px;margin-right:10px}
+ :root[data-theme="light"] .wrap:has(#page-clans.active)>.intro #pageTitle:after{max-width:78%;font-size:10px!important;margin-top:6px}
+ :root[data-theme="light"] .wrap:has(#page-clans.active)>.cod-season-hero{min-height:82px!important;gap:6px!important;padding:9px 8px!important;border-radius:15px!important}
+ :root[data-theme="light"] .wrap:has(#page-clans.active)>.cod-season-hero .season-clock-compact-label{min-width:83px!important;max-width:95px!important;flex:0 0 86px!important;gap:5px!important}
+ :root[data-theme="light"] .wrap:has(#page-clans.active)>.cod-season-hero .season-clock-compact-label>b{font-size:7px!important;letter-spacing:.08em!important}
+ :root[data-theme="light"] .wrap:has(#page-clans.active)>.cod-season-hero #seasonClockTitle{font-size:10px!important;overflow-wrap:anywhere!important}
+ :root[data-theme="light"] .wrap:has(#page-clans.active)>.cod-season-hero .season-clock-count{gap:4px!important;flex:1 1 auto!important}
+ :root[data-theme="light"] .wrap:has(#page-clans.active)>.cod-season-hero .season-clock-unit{padding:6px 2px!important;border-radius:10px!important}
+ :root[data-theme="light"] .wrap:has(#page-clans.active)>.cod-season-hero .season-clock-unit b{font-size:17px!important}
+ :root[data-theme="light"] .wrap:has(#page-clans.active)>.cod-season-hero .season-clock-unit small{font-size:6px!important}
+ :root[data-theme="light"] .wrap:has(#page-clans.active)>.cod-refresh-line{margin:5px 4px 10px!important;font-size:8px!important}
+ :root[data-theme="light"] .wrap:has(#page-clans.active)>.cod-refresh-line .cod-auto-refresh{font-size:9px!important}
+ :root[data-theme="light"] #page-clans .filter-panel{grid-template-columns:minmax(0,1fr) 91px!important;padding:10px!important;gap:7px!important;border-radius:16px!important}
+ :root[data-theme="light"] #page-clans .filter-panel .field span{font-size:8px!important}
+ :root[data-theme="light"] #page-clans .filter-panel input{height:42px!important;padding:0 9px!important;font-size:10px!important}
+ :root[data-theme="light"] #page-clans .filter-panel>.primary-btn{height:42px!important;padding:0 7px!important;font-size:10px!important}
+ :root[data-theme="light"] #page-clans .control-row{padding:9px!important;border-radius:16px!important;gap:8px!important}
+ :root[data-theme="light"] #page-clans .control-left{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important}
+ :root[data-theme="light"] #page-clans .control-left .outline-btn{min-height:39px!important;padding:5px 2px!important;font-size:8px!important;line-height:1.15!important;border-radius:11px!important}
+ :root[data-theme="light"] #page-clans .control-left .tag-input{height:41px!important;font-size:10px!important}
+ :root[data-theme="light"] #page-clans .control-left .add-clan-btn{height:41px!important;font-size:10px!important}
+ :root[data-theme="light"] #page-clans .control-right{gap:6px!important}
+ :root[data-theme="light"] #page-clans .remember{font-size:9px!important}
+ :root[data-theme="light"] #page-clans .icon-btn{width:39px!important;height:37px!important}
+ :root[data-theme="light"] #page-clans .table-card{border-radius:17px!important}
+ :root[data-theme="light"] #page-clans .table-title{min-height:77px!important;padding:10px 9px!important;background-size:auto 100%!important}
+ :root[data-theme="light"] #page-clans .table-title:before{flex-basis:43px!important;width:43px!important;height:43px!important;font-size:28px!important}
+ :root[data-theme="light"] #page-clans .table-title h2{font-size:19px!important}
+ :root[data-theme="light"] #page-clans .table-title .eyebrow{font-size:7px!important}
+ :root[data-theme="light"] #page-clans .count-pill{font-size:6px!important;padding:5px 6px!important}
+ :root[data-theme="light"] #page-clans .cod-metric-tabs{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important;margin-top:8px!important}
+ :root[data-theme="light"] #page-clans .cod-metric-tab{min-height:65px!important;padding:5px 2px!important;font-size:7px!important;border-radius:9px!important;overflow-wrap:anywhere!important}
+ :root[data-theme="light"] #page-clans .cod-metric-tab:before{font-size:19px!important}
+ :root[data-theme="light"] #page-clans .table-scroll{overflow-x:auto!important}
+ :root[data-theme="light"] #page-clans .table-scroll th{font-size:7px!important;padding:8px 2px!important}
+ :root[data-theme="light"] #page-clans .table-scroll td{font-size:8px!important;padding:8px 2px!important}
+ :root[data-theme="light"] #page-clans .table-scroll td:nth-child(2) .clan-badge{width:35px!important;height:35px!important}
+ :root[data-theme="light"] #page-clans .table-scroll td:nth-child(2) small{font-size:7px!important}
+ :root[data-theme="light"] #page-clans .table-scroll td:nth-child(3){font-size:9px!important}
+ :root[data-theme="light"] #page-clans .table-card.minus-mode .table-scroll table{display:table!important;width:100%!important;min-width:100%!important;table-layout:fixed!important}
+ :root[data-theme="light"] #page-clans .table-card.minus-mode .table-scroll th:nth-child(1),:root[data-theme="light"] #page-clans .table-card.minus-mode .table-scroll td:nth-child(1){width:9%!important}
+ :root[data-theme="light"] #page-clans .table-card.minus-mode .table-scroll th:nth-child(2),:root[data-theme="light"] #page-clans .table-card.minus-mode .table-scroll td:nth-child(2){width:36%!important;text-align:left!important}
+ :root[data-theme="light"] #page-clans .table-card.minus-mode .table-scroll th:nth-child(3),:root[data-theme="light"] #page-clans .table-card.minus-mode .table-scroll td:nth-child(3){width:25%!important}
+ :root[data-theme="light"] #page-clans .table-card.minus-mode .table-scroll th:nth-child(4),:root[data-theme="light"] #page-clans .table-card.minus-mode .table-scroll td:nth-child(4){width:30%!important}
+ :root[data-theme="light"] #page-clans .table-card.minus-mode .table-scroll td:nth-child(1) b{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:50%;background:linear-gradient(145deg,#fff7d8,#f3c65b);color:#8a5410;font-size:13px;font-weight:950}
+ :root[data-theme="light"] #page-clans .table-card.minus-mode .table-scroll td:nth-child(2){font-size:9px!important}
+ :root[data-theme="light"] #page-clans .table-card.minus-mode .table-scroll td:nth-child(2) .clan-badge{width:36px!important;height:36px!important;vertical-align:middle;margin-right:5px}
+ :root[data-theme="light"] #page-clans .table-card.minus-mode .table-scroll td:nth-child(2) small{font-size:7px!important}
+ :root[data-theme="light"] #page-clans .table-card.minus-mode .table-scroll td:nth-child(3){font-size:9px!important;overflow-wrap:anywhere}
+ :root[data-theme="light"] #page-clans .table-card.minus-mode .table-scroll td:nth-child(4){color:#b21e42!important;font-size:10px!important;font-weight:950!important;white-space:nowrap!important}
+ :root[data-theme="light"] #page-clans .table-card.minus-mode .table-scroll td:nth-child(4) .cod-minus-value{display:inline-block}
+ :root[data-theme="light"] #page-clans .table-card.minus-mode .table-scroll tbody tr{height:84px!important}
+}
+
+
+/* Final reference details: shield, control icons, crown and minus-value pills */
+:root[data-theme="light"] .wrap:has(#page-clans.active)>.cod-season-hero .season-clock-compact-label:before{content:"♛";display:grid;place-items:center;flex:0 0 62px;width:62px;height:62px;margin-right:8px;float:left;border:2px solid #dba943;border-radius:16px;background:linear-gradient(145deg,#fff8d9,#ffe39a);color:#a56a13;font-size:38px;box-shadow:0 3px 9px #b7862d25}
+:root[data-theme="light"] .wrap:has(#page-clans.active)>.cod-season-hero .season-clock-compact-label{display:block!important}
+:root[data-theme="light"] #page-clans .search-field{position:relative!important}
+:root[data-theme="light"] #page-clans .search-field:before{content:"⌕";position:absolute;left:12px;bottom:8px;color:#087be8;font-size:29px;font-weight:900;line-height:1;z-index:2}
+:root[data-theme="light"] #page-clans .search-field input{padding-left:43px!important}
+:root[data-theme="light"] #page-clans .control-left .outline-btn{gap:6px!important}
+:root[data-theme="light"] #page-clans #bannedFilterBtn:before{content:"⊘";font-size:18px;color:#087be8}
+:root[data-theme="light"] #page-clans .clan-type[data-clan-type="fair"]:before{content:"✓";display:grid;place-items:center;width:19px;height:19px;border-radius:6px;background:#087be8;color:#fff;font-size:14px;font-weight:950}
+:root[data-theme="light"] #page-clans .clan-type[data-clan-type="ac"]:before{content:"★";font-size:18px;color:#087be8}
+:root[data-theme="light"] #page-clans .clan-type[data-clan-type="private"]:before{content:"♙";font-size:17px;color:#087be8}
+:root[data-theme="light"] #page-clans .control-left .add-clan-btn:before{content:"＋";font-size:19px;margin-right:5px}
+:root[data-theme="light"] #page-clans .table-card.minus-mode .table-scroll td:nth-child(3):before{content:"♛";display:inline-block;margin-right:7px;color:#e6a51f;font-size:16px;vertical-align:middle}
+:root[data-theme="light"] #page-clans .table-card.minus-mode .table-scroll td:nth-child(4){text-align:center!important}
+:root[data-theme="light"] #page-clans .table-card.minus-mode .table-scroll td:nth-child(4){color:#b51d42!important}
+:root[data-theme="light"] #page-clans .table-card.minus-mode .table-scroll td:nth-child(4){font-weight:950!important}
+:root[data-theme="light"] #page-clans .table-card.minus-mode .table-scroll td:nth-child(4){text-shadow:none!important}
+:root[data-theme="light"] #page-clans .table-card.minus-mode .table-scroll td:nth-child(4){background:transparent!important}
+:root[data-theme="light"] #page-clans .table-card.minus-mode .table-scroll td:nth-child(4){border-radius:0!important}
+:root[data-theme="light"] #page-clans .table-card.minus-mode .table-scroll td:nth-child(4){white-space:nowrap!important}
+@media(max-width:760px){
+ :root[data-theme="light"] .wrap:has(#page-clans.active)>.cod-season-hero .season-clock-compact-label:before{width:36px;height:36px;flex-basis:36px;margin-right:5px;font-size:24px;border-radius:10px}
+ :root[data-theme="light"] .wrap:has(#page-clans.active)>.cod-season-hero .season-clock-compact-label{min-width:0!important;max-width:none!important;flex:0 0 112px!important}
+ :root[data-theme="light"] #page-clans .search-field:before{left:9px;bottom:9px;font-size:23px}
+ :root[data-theme="light"] #page-clans .search-field input{padding-left:33px!important}
+ :root[data-theme="light"] #page-clans .table-card.minus-mode .table-scroll td:nth-child(4){display:table-cell!important}
+ :root[data-theme="light"] #page-clans .table-card.minus-mode .table-scroll td:nth-child(4){padding:6px 2px!important}
+}
+
+
+:root[data-theme="light"] #page-clans .cod-minus-pill{display:inline-block!important;min-width:100px!important;padding:8px 10px!important;border-radius:999px!important;background:#ffebf0!important;color:#b51d42!important;font-size:clamp(10px,1.6vw,14px)!important;font-weight:950!important;line-height:1.15!important;white-space:nowrap!important}
+:root[data-theme="light"] #page-clans .table-card.minus-mode .table-scroll td:nth-child(4){background:transparent!important}
+@media(max-width:760px){
+ :root[data-theme="light"] #page-clans .cod-minus-pill{min-width:0!important;padding:6px 5px!important;font-size:8px!important}
+}
