@@ -4076,3 +4076,37 @@ body:not(.page-clans-active) .site-header>.header-main>.main-nav{display:none!im
 #page-clans .table-scroll th:nth-child(5),
 #page-clans .table-scroll td:nth-child(4),
 #page-clans .table-scroll td:nth-child(5){min-width:105px!important;white-space:nowrap!important}
+
+
+/* v44: identical 4-across metric selector on web and installed app */
+#page-clans .cod-metric-tabs{
+ display:grid!important;
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ flex-flow:initial!important;
+ gap:5px!important;
+ width:100%!important;
+ max-width:100%!important;
+ overflow:hidden!important;
+ padding:5px!important;
+}
+#page-clans .cod-metric-tab{
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ width:100%!important;
+ min-width:0!important;
+ max-width:100%!important;
+ min-height:34px!important;
+ height:34px!important;
+ padding:0 2px!important;
+ font-size:clamp(7px,2.1vw,10px)!important;
+ line-height:1!important;
+ letter-spacing:0!important;
+ white-space:nowrap!important;
+ overflow:hidden!important;
+ text-overflow:clip!important;
+}
+@media(max-width:380px){
+ #page-clans .cod-metric-tabs{gap:3px!important;padding:4px!important}
+ #page-clans .cod-metric-tab{font-size:7px!important;min-height:32px!important;height:32px!important}
+}
