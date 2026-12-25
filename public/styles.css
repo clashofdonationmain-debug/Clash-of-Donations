@@ -5073,3 +5073,105 @@ body:not(.page-clans-active) .site-header>.header-main>.main-nav{display:none!im
     padding-right:7px!important;
   }
 }
+
+
+/* v81 — Compact clan rows and consistent, readable numeric columns on mobile.
+   Use identical typography in Normal and Dark themes. */
+#page-clans .table-card[data-leaderboard-metric] .table-scroll tbody td:nth-child(4),
+#page-clans .table-card[data-leaderboard-metric] .table-scroll tbody td:nth-child(5){
+  font-size:13px!important;
+  line-height:1.25!important;
+  font-weight:900!important;
+  letter-spacing:0!important;
+  font-variant-numeric:tabular-nums lining-nums!important;
+  font-feature-settings:"tnum" 1,"lnum" 1!important;
+  white-space:nowrap!important;
+}
+@media(max-width:760px){
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll{
+    width:100%!important;max-width:100%!important;
+    overflow-x:auto!important;overflow-y:visible!important;
+    -webkit-overflow-scrolling:touch!important;
+  }
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll table{
+    display:table!important;width:100%!important;min-width:100%!important;
+    max-width:100%!important;table-layout:fixed!important;
+    border-collapse:collapse!important;border-spacing:0!important;
+  }
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll thead{display:table-header-group!important}
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll tbody{
+    display:table-row-group!important;padding:0!important;gap:0!important;
+  }
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll tbody tr.clan-row{
+    display:table-row!important;height:auto!important;min-height:0!important;
+    padding:0!important;border-radius:0!important;
+  }
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll th,
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll td{
+    display:table-cell!important;box-sizing:border-box!important;
+    min-width:0!important;height:auto!important;min-height:0!important;
+    vertical-align:middle!important;overflow-wrap:normal!important;
+    word-break:normal!important;
+  }
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll th{
+    padding:10px 3px!important;font-size:9px!important;
+    line-height:1.2!important;letter-spacing:0!important;
+    white-space:normal!important;text-align:center!important;
+  }
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll td{
+    padding:9px 4px!important;font-size:11.5px!important;
+    line-height:1.25!important;white-space:normal!important;
+  }
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll th:nth-child(1),
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(1){
+    width:6%!important;text-align:center!important;
+  }
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll th:nth-child(2),
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(2){
+    width:26%!important;text-align:left!important;padding-left:6px!important;
+  }
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll th:nth-child(3),
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(3){
+    width:22%!important;text-align:left!important;
+  }
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll th:nth-child(4),
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(4),
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll th:nth-child(5),
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(5){
+    width:23%!important;text-align:right!important;
+    white-space:nowrap!important;padding-left:2px!important;padding-right:6px!important;
+  }
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll tbody td:nth-child(2) .clan-badge{
+    display:block!important;width:44px!important;height:44px!important;
+    min-width:44px!important;max-width:44px!important;object-fit:contain!important;
+    margin:0 0 4px 0!important;border-radius:9px!important;
+  }
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll tbody td:nth-child(2) b{
+    display:block!important;font-size:12px!important;font-weight:850!important;
+    line-height:1.2!important;white-space:normal!important;
+  }
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll tbody td:nth-child(2) small{
+    display:block!important;margin-top:3px!important;font-size:9px!important;
+    line-height:1.2!important;white-space:nowrap!important;
+  }
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll tbody td:nth-child(3){
+    font-size:11.5px!important;line-height:1.25!important;
+    overflow-wrap:anywhere!important;
+  }
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll tbody td:nth-child(4),
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll tbody td:nth-child(5){
+    font-size:12.5px!important;font-weight:900!important;
+    line-height:1.2!important;letter-spacing:0!important;
+    font-variant-numeric:tabular-nums lining-nums!important;
+    font-feature-settings:"tnum" 1,"lnum" 1!important;
+  }
+  /* Minus mode has four columns; keep its own balanced layout. */
+  #page-clans .table-card.minus-mode[data-leaderboard-metric] .table-scroll th:nth-child(1),
+  #page-clans .table-card.minus-mode[data-leaderboard-metric] .table-scroll td:nth-child(1){width:7%!important}
+  #page-clans .table-card.minus-mode[data-leaderboard-metric] .table-scroll th:nth-child(2),
+  #page-clans .table-card.minus-mode[data-leaderboard-metric] .table-scroll td:nth-child(2){width:38%!important}
+  #page-clans .table-card.minus-mode[data-leaderboard-metric] .table-scroll th:nth-child(3),
+  #page-clans .table-card.minus-mode[data-leaderboard-metric] .table-scroll td:nth-child(3){width:25%!important}
+  #page-clans .table-card.minus-mode[data-leaderboard-metric] .table-scroll th:nth-child(4),
+  #page-clans .table-card.minus-mode[data-leaderboard-metric] .table-scroll td:nth-child(4){width:30%!important}
+}
