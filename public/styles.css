@@ -4813,3 +4813,22 @@ body:not(.page-clans-active) .site-header>.header-main>.main-nav{display:none!im
  :root[data-theme="dark"] #page-clans .cod-minus-pill{min-width:0!important;padding:6px 5px!important;font-size:8px!important}
  :root[data-theme="dark"] #page-clans .table-card.minus-mode .table-scroll tbody tr{height:84px!important}
 }
+
+/* COD clean premium line icons. Live wordmark and Fair/AC/Private Clan controls remain untouched. */
+#mainNav .nav-icon{display:grid!important;place-items:center!important;width:24px!important;height:24px!important;font-size:0!important;line-height:1!important;color:#087bc4!important}
+#mainNav .nav-icon .cod-ui-icon{width:22px;height:22px;display:block;stroke:currentColor}
+#mainNav .nav-link.active .nav-icon{color:#fff!important}
+#page-clans .cod-metric-tab{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important}
+#page-clans .cod-metric-tab .cod-ui-icon{width:21px;height:21px;display:block;stroke:currentColor;flex:0 0 auto}
+#page-clans .cod-metric-tab span{display:block}
+#bannedFilterBtn .cod-ui-icon,#clanSearchBtn .cod-ui-icon,#addClanBtn .cod-ui-icon,#reloadClans .cod-ui-icon{width:18px;height:18px;display:inline-block;vertical-align:middle;flex:0 0 auto}
+#bannedFilterBtn,#clanSearchBtn,#addClanBtn{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important}
+#reloadClans{display:grid!important;place-items:center!important}
+:root[data-theme="light"] #mainNav .nav-icon{color:#126eaa!important}
+:root[data-theme="light"] #mainNav .nav-link.active .nav-icon{color:#fff!important}
+:root[data-theme="dark"] #mainNav .nav-icon{color:#56caff!important}
+:root[data-theme="dark"] #mainNav .nav-link.active .nav-icon{color:#fff!important}
+:root[data-theme="light"] #page-clans .cod-metric-tab .cod-ui-icon{color:#126eaa}
+:root[data-theme="dark"] #page-clans .cod-metric-tab .cod-ui-icon{color:#56caff}
+:root[data-theme="dark"] #page-clans .cod-metric-tab.active .cod-ui-icon{color:#fff}
+@media(max-width:600px){#page-clans .cod-metric-tab{gap:3px!important;padding:8px 4px!important}#page-clans .cod-metric-tab .cod-ui-icon{width:19px;height:19px}}
