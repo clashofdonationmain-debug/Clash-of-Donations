@@ -249,14 +249,15 @@ function renderClanDetailPlayers(data){
  const players=Array.isArray(data?.players)?data.players.filter(p=>p&&typeof p==='object'&&!Array.isArray(p)):[];
  const mode=setDetailRankMode(getSavedDetailRankMode(),false);
  const val=v=>v===null||v===undefined?'—':num(v);
- rows.dataset.loaded='1';rows.dataset.mode=mode;
- const metric=p=>mode==='hourly'?p.hourly_donated:mode==='daily'?p.daily_donated:p.total_donated;
+ const fields=mode==='hourly'?['hourly_donated','hourly_received']:mode==='daily'?['daily_donated','daily_received']:['total_donated','total_received'];
+ const labels=mode==='hourly'?['HOURLY DONATED','HOURLY RECEIVED']:mode==='daily'?['DAILY DONATED','DAILY RECEIVED']:['TOTAL DONATED','TOTAL RECEIVED'];
+ const metric=p=>p[fields[0]];
  const ranked=[...players].sort((a,b)=>{
   const av=metric(a),bv=metric(b),am=av===null||av===undefined,bm=bv===null||bv===undefined;
   if(am!==bm)return am?1:-1;
   return (Number(bv)||0)-(Number(av)||0)||((Number(b.total_donated)||0)-(Number(a.total_donated)||0));
  });
- rows.innerHTML=ranked.length?ranked.map((p,i)=>'<tr><td data-label="RANK"><b class="player-rank">#'+(i+1)+'</b></td><td data-label="XP LEVEL"><span class="xp-level-badge">'+esc(p.exp_level??'—')+'</span></td><td data-label="PLAYER"><button type="button" class="player-profile-link" data-player-tag="'+esc(p.player_tag||'')+'">'+esc(p.player_name||'Unknown player')+'</button><br><small>'+esc(p.player_tag||'')+'</small></td><td data-label="HOURLY DONATED">'+val(p.hourly_donated)+'</td><td data-label="HOURLY RECEIVED">'+val(p.hourly_received)+'</td><td data-label="DAILY DONATED">'+val(p.daily_donated)+'</td><td data-label="DAILY RECEIVED">'+val(p.daily_received)+'</td><td data-label="TOTAL DONATED">'+num(p.total_donated)+'</td><td data-label="TOTAL RECEIVED">'+num(p.total_received)+'</td></tr>').join(''):'<tr><td colspan="9" class="empty">No verified player snapshots have been collected for this clan yet.</td></tr>';
+ rows.innerHTML=ranked.length?ranked.map((p,i)=>'<tr><td data-label="RANK"><b class="player-rank">#'+(i+1)+'</b></td><td data-label="XP LEVEL"><span class="xp-level-badge">'+esc(p.exp_level??'—')+'</span></td><td data-label="PLAYER"><button type="button" class="player-profile-link" data-player-tag="'+esc(p.player_tag||'')+'">'+esc(p.player_name||'Unknown player')+'</button><br><small>'+esc(p.player_tag||'')+'</small></td><td data-label="'+labels[0]+'">'+val(p[fields[0]])+'</td><td data-label="'+labels[1]+'">'+val(p[fields[1]])+'</td></tr>').join(''):'<tr><td colspan="5" class="empty">No verified player snapshots have been collected for this clan yet.</td></tr>';
  const status=document.getElementById('detailPlayerStatus');
  if(status)status.textContent=players.length+' verified players · Updated '+timeLabel(data?.updated_at||data?.clan?.captured_at||null)+' · — means a reliable period baseline is not available';
  const note=document.getElementById('detailPeriodNote');
