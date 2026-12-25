@@ -12,14 +12,14 @@ export async function onRequest({request,env}){
  if(!/^[A-Za-z0-9_.-]{3,32}$/.test(username))return json({ok:false,error:"Username must be 3–32 characters."},400);
  if(password.length<14||password.length>200)return json({ok:false,error:"Password must be at least 14 characters."},400);
  try{
-  const base=(env.SUPABASE_URL.endsWith("/")?env.SUPABASE_URL.slice(0,-1):env.SUPABASE_URL)+"/rest/v1/cod_admin_credentials";
+  const base=(env.SUPABASE_URL.endsWith("/")?env.SUPABASE_URL.slice(0,-1):env.SUPABASE_URL)+"/rest/v1/cod_admin_accounts";
   const headers={apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,"Content-Type":"application/json"};
-  const check=await fetch(base+"?id=eq.1&select=id",{headers});
+  const check=await fetch(base+"?role=eq.owner&select=id,session_version",{headers});
   if(!check.ok)return json({ok:false,error:"Could not access admin credential store."},503);
   const rows=await check.json();if(!rows.length)return json({ok:false,error:"Admin account not found."},404);
-  const salt=crypto.getRandomValues(new Uint8Array(16)),iterations=100000;
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iterations=310000;
   const password_hash=await hash(password,salt,iterations);
-  const patch=await fetch(base+"?id=eq.1",{method:"PATCH",headers:{...headers,Prefer:"return=minimal"},body:JSON.stringify({username,salt:b64u(salt),password_hash,iterations})});
+  const patch=await fetch(base+"?id=eq."+rows[0].id,{method:"PATCH",headers:{...headers,Prefer:"return=minimal"},body:JSON.stringify({username,salt:b64u(salt),password_hash,iterations,session_version:Number(rows[0].session_version||1)+1,updated_at:new Date().toISOString()})});
   if(!patch.ok)return json({ok:false,error:"Could not update admin credentials."},503);
   return json({ok:true,message:"Admin login reset. Remove COD_ADMIN_RESET_KEY from Cloudflare after this reset."});
  }catch{return json({ok:false,error:"Reset failed. Please try again."},503);}
