@@ -5,7 +5,7 @@ if('serviceWorker' in navigator){
 
 /* COD theme preference: dark by default; persist the selected theme only when the existing Remember Settings option is enabled. */
 (function(){
- const KEY='cod:theme:v2';
+ const KEY='cod:theme:v3';
  const remember=document.getElementById('rememberClanSettings');
  let theme='dark';
  try{
@@ -19,7 +19,7 @@ if('serviceWorker' in navigator){
 
 /* Theme switch */
 (function(){
- const KEY='cod:theme:v2';
+ const KEY='cod:theme:v3';
  const button=document.getElementById('themeToggle');
  const remember=document.getElementById('rememberClanSettings');
  const apply=(theme)=>{
