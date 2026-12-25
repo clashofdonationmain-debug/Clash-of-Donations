@@ -595,12 +595,8 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
   received:'Total Received'
  };
  let metric=['daily_donated','donated','daily_received','received'].includes(switcher.value)?switcher.value:'donated';
- const tabs=document.createElement('div');
- tabs.className='cod-metric-tabs';
- tabs.setAttribute('role','group');
- tabs.setAttribute('aria-label','Clan leaderboard ranking');
- tabs.innerHTML=Object.entries(labels).map(([value,label])=>'<button type="button" class="cod-metric-tab" data-metric="'+value+'" aria-pressed="'+String(value===metric)+'">'+label+'</button>').join('');
- currentMetric?.insertAdjacentElement('afterend',tabs);
+ const tabs=document.querySelector('#page-clans .cod-metric-tabs');
+ if(!tabs)return;
  function applyMetric(next,refresh=true){
   if(!Object.prototype.hasOwnProperty.call(labels,next))next='donated';
   metric=next;
