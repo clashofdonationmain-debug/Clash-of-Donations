@@ -4184,3 +4184,25 @@ body:not(.page-clans-active) .site-header>.header-main>.main-nav{display:none!im
  #page-clans .table-scroll thead th:nth-child(4),#page-clans .table-scroll tbody td:nth-child(4),
  #page-clans .table-scroll thead th:nth-child(5),#page-clans .table-scroll tbody td:nth-child(5){width:133px!important;min-width:133px!important}
 }
+
+
+/* v48 audited mobile layout: fit both paired metrics in the viewport; undo legacy hide rules. */
+@media(max-width:760px){
+ #page-clans .table-card .table-scroll{width:100%!important;max-width:100%!important;overflow-x:auto!important;overflow-y:visible!important;-webkit-overflow-scrolling:touch!important}
+ #page-clans .table-card .table-scroll table{display:table!important;width:100%!important;min-width:100%!important;max-width:100%!important;table-layout:fixed!important;border-collapse:collapse!important}
+ #page-clans .table-card .table-scroll thead{display:table-header-group!important}
+ #page-clans .table-card .table-scroll tbody{display:table-row-group!important}
+ #page-clans .table-card .table-scroll tr{display:table-row!important}
+ #page-clans .table-card .table-scroll th,
+ #page-clans .table-card .table-scroll td{display:table-cell!important;visibility:visible!important;opacity:1!important;box-sizing:border-box!important;min-width:0!important;padding:8px 2px!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;vertical-align:middle!important}
+ #page-clans .table-card .table-scroll th{font-size:clamp(7px,1.8vw,9px)!important;line-height:1.2!important;text-align:center!important}
+ #page-clans .table-card .table-scroll td{font-size:clamp(8px,2vw,10px)!important;line-height:1.25!important;text-align:center!important}
+ #page-clans .table-card .table-scroll th:nth-child(1),#page-clans .table-card .table-scroll td:nth-child(1){width:7%!important}
+ #page-clans .table-card .table-scroll th:nth-child(2),#page-clans .table-card .table-scroll td:nth-child(2){width:27%!important;text-align:left!important}
+ #page-clans .table-card .table-scroll th:nth-child(3),#page-clans .table-card .table-scroll td:nth-child(3){width:19%!important}
+ #page-clans .table-card .table-scroll th:nth-child(4),#page-clans .table-card .table-scroll td:nth-child(4),
+ #page-clans .table-card .table-scroll th:nth-child(5),#page-clans .table-card .table-scroll td:nth-child(5){width:23.5%!important;min-width:0!important}
+ #page-clans .table-card .table-scroll td:nth-child(2) .clan-badge{width:25px!important;height:25px!important;min-width:25px!important}
+ #page-clans .table-card .table-scroll td:nth-child(2) b{font-size:clamp(8px,2vw,10px)!important}
+ #page-clans .table-card .table-scroll td:nth-child(2) small{font-size:7px!important}
+}
