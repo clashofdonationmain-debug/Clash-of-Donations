@@ -251,6 +251,7 @@ function renderClanDetailPlayers(data){
  const val=v=>v===null||v===undefined?'—':num(v);
  const fields=mode==='hourly'?['hourly_donated','hourly_received']:mode==='daily'?['daily_donated','daily_received']:['total_donated','total_received'];
  const labels=mode==='hourly'?['HOURLY DONATED','HOURLY RECEIVED']:mode==='daily'?['DAILY DONATED','DAILY RECEIVED']:['TOTAL DONATED','TOTAL RECEIVED'];
+ const headers=document.querySelectorAll('#page-clan-details .detail-player-table thead th');if(headers.length>=5){headers[3].textContent=labels[0];headers[4].textContent=labels[1];}
  const metric=p=>p[fields[0]];
  const ranked=[...players].sort((a,b)=>{
   const av=metric(a),bv=metric(b),am=av===null||av===undefined,bm=bv===null||bv===undefined;
