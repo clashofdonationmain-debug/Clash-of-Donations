@@ -4975,3 +4975,40 @@ body:not(.page-clans-active) .site-header>.header-main>.main-nav{display:none!im
 :root[data-theme="dark"] #page-clans .cod-metric-tabs > .cod-metric-tab.active .cod-ui-icon{
   color:#fff!important;
 }
+
+
+/* v79 — Match the dark-mode Top Clans crest watermark in Normal Mode too. */
+:root[data-theme="light"] #page-clans .table-card .table-title{
+  background-color:#f4f9ff!important;
+  background-image:url('/cod-leaderboard-crest.svg?v=20261225-v79')!important;
+  background-repeat:no-repeat!important;
+  background-position:right center!important;
+  background-size:auto 100%!important;
+  background-blend-mode:normal!important;
+}
+/* Keep the watermark visible without washing out the title and metric buttons. */
+:root[data-theme="light"] #page-clans .table-card .table-title>div{
+  position:relative!important;z-index:2!important;
+}
+:root[data-theme="light"] #page-clans .table-card .table-title:before{
+  position:relative!important;z-index:2!important;
+}
+
+/* Donation figures in the global clan leaderboard must be easy to read. */
+#page-clans .table-card[data-leaderboard-metric] .table-scroll tbody td:nth-child(4),
+#page-clans .table-card[data-leaderboard-metric] .table-scroll tbody td:nth-child(5){
+  font-size:14px!important;
+  line-height:1.35!important;
+  font-weight:900!important;
+  font-variant-numeric:tabular-nums!important;
+  letter-spacing:0!important;
+}
+@media(max-width:760px){
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll tbody td:nth-child(4),
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll tbody td:nth-child(5){
+    font-size:13px!important;
+    font-weight:900!important;
+    line-height:1.35!important;
+    letter-spacing:-.015em!important;
+  }
+}
