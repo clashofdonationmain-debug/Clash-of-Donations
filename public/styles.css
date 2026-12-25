@@ -4418,3 +4418,51 @@ body:not(.page-clans-active) .site-header>.header-main>.main-nav{display:none!im
 .minus-player-table .cod-minus-value{color:#ff7189;font-weight:950;font-variant-numeric:tabular-nums;white-space:nowrap}
 #page-clans .minus-mode .minus-clan-open{display:inline-block;max-width:100%;overflow-wrap:anywhere}
 @media(max-width:760px){.minus-panel-toolbar{align-items:flex-start;flex-direction:column}.minus-panel-card .table-scroll{overflow-x:auto}.minus-player-table{min-width:690px}.minus-panel-card .table-title{align-items:flex-start}.minus-panel-total{flex:0 0 auto}}
+
+
+/* Minus Panel: chronological leave history and shared Clan Details XP emblem */
+#page-minus-panel .xp-level-badge{
+ display:inline-grid;place-items:center;flex:0 0 auto;width:56px;height:56px;padding:0;
+ color:#f2fbff;font-size:13px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;
+ text-shadow:0 1px 2px #07517b;
+ background:linear-gradient(145deg,#65e6ff 0%,#16b9ef 48%,#0876d5 100%);
+ border:1px solid #83edff;
+ clip-path:polygon(50% 0%,61% 12%,78% 6%,82% 23%,98% 32%,90% 50%,98% 68%,82% 77%,78% 94%,61% 88%,50% 100%,39% 88%,22% 94%,18% 77%,2% 68%,10% 50%,2% 32%,18% 23%,22% 6%,39% 12%);
+ filter:drop-shadow(0 0 5px #1aaeff66);
+}
+#page-minus-panel .minus-player-table{width:100%;table-layout:fixed}
+#page-minus-panel .minus-player-table th,
+#page-minus-panel .minus-player-table td{vertical-align:middle}
+#page-minus-panel .minus-player-table th:nth-child(1){width:7%}
+#page-minus-panel .minus-player-table th:nth-child(2){width:13%}
+#page-minus-panel .minus-player-table th:nth-child(3){width:20%}
+#page-minus-panel .minus-player-table th:nth-child(4){width:19%}
+#page-minus-panel .minus-player-table th:nth-child(5){width:19%}
+#page-minus-panel .minus-player-table th:nth-child(6){width:22%}
+#page-minus-panel .minus-player-tag{overflow-wrap:anywhere;white-space:normal}
+#page-minus-panel .minus-player-name{overflow-wrap:anywhere;max-width:100%}
+@media(max-width:760px){
+ #page-minus-panel .minus-panel-card .table-scroll{overflow:visible;width:100%;max-width:100%}
+ #page-minus-panel .minus-player-table{display:block;width:100%;min-width:0;table-layout:auto}
+ #page-minus-panel .minus-player-table thead{display:none}
+ #page-minus-panel .minus-player-table tbody{display:grid;gap:9px;padding:9px}
+ #page-minus-panel .minus-player-table tr{display:grid;grid-template-columns:48px 54px minmax(0,1fr);gap:8px 9px;padding:12px;border:1px solid var(--line);border-radius:11px;background:linear-gradient(145deg,#13243a,#0d1928);box-shadow:0 3px 12px #0002}
+ #page-minus-panel .minus-player-table td{display:flex;min-width:0;align-items:center;gap:6px;padding:3px 2px;border:0;font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+ #page-minus-panel .minus-player-table td::before{content:attr(data-label);display:block;color:var(--muted);font-size:8px;font-weight:800;letter-spacing:.05em;line-height:1.25}
+ #page-minus-panel .minus-player-table td:nth-child(1){grid-column:1;grid-row:1;display:block;font-size:13px;font-weight:900;color:var(--cyan)}
+ #page-minus-panel .minus-player-table td:nth-child(1)::before{content:"RANK"}
+ #page-minus-panel .minus-player-table td:nth-child(2){grid-column:2;grid-row:1;display:grid;justify-items:center;gap:4px}
+ #page-minus-panel .minus-player-table td:nth-child(2)::before{content:"XP"}
+ #page-minus-panel .minus-player-table td:nth-child(2) .xp-level-badge{width:38px;height:38px;font-size:10px}
+ #page-minus-panel .minus-player-table td:nth-child(3){grid-column:3;grid-row:1;display:grid;justify-items:start;gap:3px}
+ #page-minus-panel .minus-player-table td:nth-child(3) .minus-player-name{font-size:12px}
+ #page-minus-panel .minus-player-table td:nth-child(4){grid-column:1/4;grid-row:2;display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px}
+ #page-minus-panel .minus-player-table td:nth-child(5){grid-column:1/4;grid-row:3;display:flex;justify-content:space-between}
+ #page-minus-panel .minus-player-table td:nth-child(5)::before{content:"MINUS DONATION"}
+ #page-minus-panel .minus-player-table td:nth-child(5){font-size:13px}
+ #page-minus-panel .minus-player-table td:nth-child(6){grid-column:1/4;grid-row:4;display:flex;justify-content:space-between}
+ #page-minus-panel .minus-player-table td:nth-child(6)::before{content:"LEFT CLAN"}
+ #page-minus-panel .minus-player-table td.empty{display:block;grid-column:1/4;text-align:center;padding:18px}
+ #page-minus-panel .minus-player-table td.empty::before{content:none}
+ #page-minus-panel .minus-panel-total b{font-size:18px}
+}
