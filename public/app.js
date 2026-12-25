@@ -563,7 +563,18 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
  const clanTable=document.querySelector('#page-clans .table-card');
  const labels={daily_donated:'Daily Donation',donated:'Total Donation',daily_received:'Daily Received',received:'Total Received'};
  const currentMetric=document.getElementById('codMetricCurrent');
- function updateMetricHeading(){if(currentMetric)currentMetric.textContent=(labels[metric]||'Minus Donation')+' · selected ranking';}
+ function updateMetricHeading(){
+  if(currentMetric)currentMetric.textContent=(labels[metric]||'Minus Donation')+' · selected ranking';
+  metricTabs?.querySelectorAll('button').forEach(btn=>{const active=btn.dataset.metric===metric;btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',String(active))});
+ }
+ const metricTabs=document.createElement('div');
+ metricTabs.className='cod-metric-tabs';
+ metricTabs.setAttribute('role','group');
+ metricTabs.setAttribute('aria-label','Clan leaderboard ranking');
+ const metricOptions=[['daily_donated','Daily Donation'],['donated','Total Donation'],['daily_received','Daily Received'],['received','Total Received'],['minus','Minus Donation']];
+ metricTabs.innerHTML=metricOptions.map(([value,label])=>'<button type="button" class="cod-metric-tab" data-metric="'+value+'" aria-pressed="false">'+label+'</button>').join('');
+ currentMetric?.insertAdjacentElement('afterend',metricTabs);
+ metricTabs.addEventListener('click',e=>{const btn=e.target.closest('button[data-metric]');if(btn)select(btn.dataset.metric)});
  function setMetricLayout(value){clanTable?.setAttribute('data-leaderboard-metric',value)}
  setMetricLayout(metric);updateMetricHeading();
  const minusCache=new Map();
