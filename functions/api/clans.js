@@ -26,7 +26,7 @@ export async function onRequest({ request, env }) {
     const approvedTags = rows.filter(row => row.approved === true).map(row => row.tag);
     let departedRows = [];
     if (approvedTags.length) {
-      const tagsKey = approvedTags.slice().sort().join(",");
+      const tagsKey = approvedTags.slice().sort().join(",") + ":verified-minus-v2";
       if (departedCache.expiresAt > Date.now() && departedCache.tagsKey === tagsKey) {
         departedRows = departedCache.rows;
       } else {
