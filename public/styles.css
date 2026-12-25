@@ -4206,3 +4206,31 @@ body:not(.page-clans-active) .site-header>.header-main>.main-nav{display:none!im
  #page-clans .table-card .table-scroll td:nth-child(2) b{font-size:clamp(8px,2vw,10px)!important}
  #page-clans .table-card .table-scroll td:nth-child(2) small{font-size:7px!important}
 }
+
+
+/* v49: highest-specificity correction for legacy metric selector hiding column 5. */
+@media(max-width:760px){
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll table{width:100%!important;min-width:100%!important;table-layout:fixed!important}
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll thead th:nth-child(1),
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll tbody td:nth-child(1),
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll thead th:nth-child(2),
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll tbody td:nth-child(2),
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll thead th:nth-child(3),
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll tbody td:nth-child(3),
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll thead th:nth-child(4),
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll tbody td:nth-child(4),
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll thead th:nth-child(5),
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll tbody td:nth-child(5){
+  display:table-cell!important;visibility:visible!important;opacity:1!important;min-width:0!important
+ }
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll th:nth-child(1),
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(1){width:7%!important}
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll th:nth-child(2),
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(2){width:27%!important}
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll th:nth-child(3),
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(3){width:19%!important}
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll th:nth-child(4),
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(4),
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll th:nth-child(5),
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(5){width:23.5%!important}
+}
