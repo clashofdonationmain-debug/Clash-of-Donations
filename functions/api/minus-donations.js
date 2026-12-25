@@ -16,20 +16,19 @@ export async function onRequest({request,env}){
     const res=await fetch(base+"/cod_departed_members?select=player_tag,player_name,exp_level,donations_at_leave,donations_at_join,left_at&clan_tag=eq."+encodeURIComponent(tag)+"&order=left_at.desc&limit=10000",{headers});
     if(!res.ok)return json({ok:false,error:"Could not load Minus Donation history"},502);
     const rows=await res.json();
-    // Leave is the trigger. Every archived leave session contributes the donations earned since its join baseline; later rejoining never erases an earlier leave.
-    const byPlayer=new Map();
-    for(const p of rows){
-      const playerTag=clean(p.player_tag);
+    // Keep each Leave event as its own row. Rejoining never merges or erases a prior Leave.
+    const players=rows.map(p=>{
       const leaveDonations=Math.max(0,Number(p.donations_at_leave)||0);
       const joinDonations=Math.max(0,Number(p.donations_at_join)||0);
-      const sessionMinus=Math.max(0,leaveDonations-joinDonations);
-      if(!playerTag||sessionMinus<=0)continue;
-      const current=byPlayer.get(playerTag)||{player_tag:p.player_tag,player_name:p.player_name,exp_level:Number(p.exp_level)||0,minus_donated:0,left_at:p.left_at};
-      current.minus_donated+=sessionMinus;
-      if(!current.left_at||new Date(p.left_at)>new Date(current.left_at)){current.left_at=p.left_at;current.player_name=p.player_name;current.exp_level=Number(p.exp_level)||current.exp_level;}
-      byPlayer.set(playerTag,current);
-    }
-    const players=[...byPlayer.values()].sort((a,b)=>b.minus_donated-a.minus_donated);
+      return {
+        player_tag:p.player_tag,
+        player_name:p.player_name,
+        exp_level:Number(p.exp_level)||0,
+        minus_donated:Math.max(0,leaveDonations-joinDonations),
+        left_at:p.left_at
+      };
+    }).filter(p=>p.player_tag&&p.minus_donated>0)
+      .sort((a,b)=>new Date(b.left_at||0).getTime()-new Date(a.left_at||0).getTime());
     const response=json({
       ok:true,
       clan:{tag:clan.tag,name:clan.name},
