@@ -1,4 +1,4 @@
-const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+const esc = value => String(value ?? "").replace(/\/$/, char => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 }[char]));
 
