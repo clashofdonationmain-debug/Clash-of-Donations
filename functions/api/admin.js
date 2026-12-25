@@ -55,7 +55,7 @@ export async function onRequest({request,env}){
    if(existing.length)throw new Error("This player is already tracked in this clan.");
    const joinedAt=new Date().toISOString(),donations=Math.max(0,Number(member.donations)||0),received=Math.max(0,Number(member.donationsReceived)||0);
    await rest(env,"cod_current_members",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({clan_tag:clanTag,player_tag:playerTag,player_name:member.name||"",exp_level:Math.max(0,Number(member.expLevel)||0),town_hall_level:member.townHallLevel||null,donations,donations_received:received,last_seen_at:joinedAt,joined_at:joinedAt,donations_at_join:donations,received_at_join:received})});
-   await rest(env,"player_snapshots",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({clan_tag:clanTag,player_tag:playerTag,player_name:member.name||"",exp_level:Math.max(0,Number(member.expLevel)||0),town_hall_level:member.townHallLevel||null,donations,donations_received:received,captured_at:joinedAt})});
+   await rest(env,"player_snapshots",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({clan_tag:clanTag,player_tag:playerTag,player_name:member.name||"",exp_level:Math.max(0,Number(member.expLevel)||0),town_hall_level:member.townHallLevel||null,donations,donations_received:received,captured_at:joinedAt})});
    await audit(env,user,action,"player",playerTag,{clan_tag:clanTag});
    return json({ok:true,message:"Player added using verified official clan roster data. Donation tracking starts from this baseline.",player:{tag:playerTag,name:member.name||""}});
   }
