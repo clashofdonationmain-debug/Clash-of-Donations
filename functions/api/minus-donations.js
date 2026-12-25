@@ -50,7 +50,7 @@ export async function onRequest({request,env}){
    .sort((a,b)=>(Date.parse(b.left_at||"")||0)-(Date.parse(a.left_at||"")||0));
   // Show only players who actually donated during this clan stay.
   const donatedAndLeft=leaveEvents.filter(p=>Number(p.minus_donated)>0)
-   .map(p=>({player_tag:p.player_tag,minus_donated:p.minus_donated,left_at:p.left_at}));
+   .map(p=>({player_name:p.player_name,player_tag:p.player_tag,minus_donated:p.minus_donated,left_at:p.left_at}));
   const unverifiedCount=leaveEvents.filter(p=>!p.baseline_verified).length;
   return json({
    ok:true,clan:{tag:clan.tag,name:clan.name},
