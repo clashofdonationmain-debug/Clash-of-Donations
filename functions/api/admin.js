@@ -15,8 +15,8 @@ export async function onRequest({request,env}){
     rest(env,"clan_requests?status=eq.pending&select=id,tag,leader_player_tag,category,requested_at&order=requested_at.asc"),
     rest(env,"clan_removal_requests?status=eq.pending&select=id,tag,leader_player_tag,requested_at&order=requested_at.asc"),
     rest(env,"clans?select=tag,name,leader_name,approved,removed_at,category,badge_url&order=name.asc"),
-    rest(env,"cod_site_settings?id=eq.1&select=instagram_url,telegram_url,facebook_url,season_start_at,season_end_at,season_key,maintenance_mode,maintenance_message"),
-    rest(env,"cod_admin_audit_log?select=id,admin_username,admin_role,action,target_type,target_id,details,created_at"+(user.adminRole==="owner"?"":"&admin_username=eq."+encodeURIComponent(user.username))+"&order=created_at.desc&limit=100")
+    user.adminRole==="owner"?rest(env,"cod_site_settings?id=eq.1&select=instagram_url,telegram_url,facebook_url,season_start_at,season_end_at,season_key,maintenance_mode,maintenance_message"):Promise.resolve([]),
+    user.adminRole==="owner"?rest(env,"cod_admin_audit_log?select=id,admin_username,admin_role,action,target_type,target_id,details,created_at&order=created_at.desc&limit=100"):Promise.resolve([])
    ]);
    return json({ok:true,requests,removals,clans,activity,adminRole:user.adminRole||"owner",settings:settings[0]||{instagram_url:"",telegram_url:"",facebook_url:""}});
   }
