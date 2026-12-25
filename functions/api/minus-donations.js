@@ -26,9 +26,8 @@ export async function onRequest({request,env}){
   // PostgREST can cap a response at 1,000 rows. Page through every Leave event.
   const players=[];const pageSize=1000;let start=0;
   for(let pageNo=0;pageNo<100;pageNo++){
-   const end=start+pageSize-1;
-   const pageRes=await fetch(base+"/cod_departed_members?select=player_tag,player_name,exp_level,donations_at_leave,donations_at_join,left_at&clan_tag=eq."+encodeURIComponent(tag)+"&order=left_at.desc,player_tag.asc&limit="+pageSize,{
-    headers:{...headers,"Range-Unit":"items","Range":start+"-"+end,"Prefer":"count=exact"},
+   const pageRes=await fetch(base+"/cod_departed_members?select=player_tag,player_name,exp_level,donations_at_leave,donations_at_join,left_at&clan_tag=eq."+encodeURIComponent(tag)+"&order=left_at.desc,player_tag.asc&limit="+pageSize+"&offset="+start,{
+    headers:{...headers,"Prefer":"count=exact"},
     signal:AbortSignal.timeout(10000)
    });
    if(!pageRes.ok)return json({ok:false,error:"Could not load complete Leave history"},502);
