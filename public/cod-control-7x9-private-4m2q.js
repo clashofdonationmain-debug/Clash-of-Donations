@@ -16,7 +16,9 @@ function setAdminPage(target){
   node.style.setProperty("display",active?"block":"none","important");
   node.setAttribute("aria-hidden",active?"false":"true");
  }
- if(target==="accountPage")loadSecondaryStatus();\n if(target==="activityPage")loadActivity();\n if(target==="cloudPage"){
+ if(target==="accountPage")loadSecondaryStatus();
+ if(target==="activityPage")loadActivity();
+ if(target==="cloudPage"){
   const status=$("cloudPoolStatus");
   if(status)status.textContent="Loading COD Cloud status…";
   loadCloud();
