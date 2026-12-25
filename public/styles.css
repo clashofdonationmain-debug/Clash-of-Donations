@@ -4301,3 +4301,24 @@ body:not(.page-clans-active) .site-header>.header-main>.main-nav{display:none!im
 #page-clans .table-card.minus-mode tbody td:last-child{display:none!important}
 #page-clans .table-card.minus-mode tbody td.cod-minus-value{color:#ff8498!important;font-weight:900}
 :root[data-theme="light"] #page-clans .table-card.minus-mode tbody td.cod-minus-value{color:#b42343!important}
+
+
+/* Keep all five donation metrics together in one row, including on phones. */
+#page-clans .cod-metric-tabs{
+ display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+ flex-wrap:nowrap!important;gap:7px!important;
+}
+#page-clans .cod-metric-tab{
+ min-width:0!important;width:100%!important;flex:none!important;
+ padding:9px 5px!important;font-size:clamp(8px,1.15vw,12px)!important;
+ line-height:1.25!important;overflow-wrap:anywhere!important;
+}
+#page-clans .cod-minus-metric{border-color:#e33b54!important;color:#ff9aaa!important}
+#page-clans .cod-minus-metric.active{
+ background:linear-gradient(135deg,#a72d4b,#6c2039)!important;
+ border-color:#ff536d!important;color:#fff!important;
+}
+@media(max-width:760px){
+ #page-clans .cod-metric-tabs{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important;padding:8px 6px!important}
+ #page-clans .cod-metric-tab{min-height:52px!important;padding:7px 2px!important;font-size:clamp(7px,2.1vw,10px)!important;white-space:normal!important;overflow-wrap:normal!important}
+}
