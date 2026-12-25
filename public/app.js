@@ -275,7 +275,7 @@ const DETAIL_RANK_MODE_KEY='cod:clan-detail-rank-mode:v1';const validDetailRankM
 function openMinusPanel(tag){const clan=clans.find(c=>String(c.tag||'').toUpperCase()===String(tag||'').toUpperCase());const title=document.getElementById('minusPanelClanName');const tagEl=document.getElementById('minusPanelClanTag');if(title)title.textContent=clan?.name||'Clan Minus Panel';if(tagEl)tagEl.textContent=clan?.tag||tag;showPage('minus-panel',{tag});}
 async function loadMinusPanel(tag){
  const rows=document.getElementById('minusPanelRows'),status=document.getElementById('minusPanelStatus'),total=document.getElementById('minusPanelTotal');if(!rows)return;
- rows.innerHTML='<tr><td colspan="6" class="empty">Loading departed players…</td></tr>';if(status)status.textContent='Loading verified leave records…';if(total)total.textContent='—';
+ rows.innerHTML='<tr><td colspan="3" class="empty">Loading departed players…</td></tr>';if(status)status.textContent='Loading verified leave records…';if(total)total.textContent='—';
  try{const response=await fetch('/api/minus-donations?tag='+encodeURIComponent(tag),{headers:{Accept:'application/json'},cache:'no-store',signal:AbortSignal.timeout(15000)});const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||'Could not load Minus Donation history');
  const clanName=document.getElementById('minusPanelClanName'),clanTag=document.getElementById('minusPanelClanTag');
  if(clanName)clanName.textContent=data.clan?.name||'Clan Minus Panel';
@@ -285,9 +285,9 @@ async function loadMinusPanel(tag){
   return bt-at;
  }):[];
  if(total)total.textContent='-'+num(data.minus_donated||0);
- rows.innerHTML=players.length?players.map((p,i)=>'<tr><td data-label="RANK"><b>'+(i+1)+'</b></td><td data-label="XP LEVEL"><span class="xp-level-badge">'+(Number(p.exp_level)||'—')+'</span></td><td data-label="PLAYER NAME"><button type="button" class="minus-player-name" data-player-tag="'+esc(p.player_tag)+'">'+esc(p.player_name||'Unknown Player')+'</button></td><td data-label="PLAYER TAG"><span class="minus-player-tag">'+esc(p.player_tag||'—')+'</span></td><td data-label="MINUS DONATION" class="cod-minus-value">'+(p.baseline_verified?'-'+num(p.minus_donated):'Baseline unavailable')+'</td><td data-label="LEAVE DATE">'+esc(timeLabel(p.left_at))+'</td></tr>').join(''):'<tr><td colspan="6" class="empty">No Leave records found for this clan.</td></tr>';
- if(status)status.textContent=players.length+' Leave records · newest first · '+(Number(data.unverified_count)||0)+' older records excluded from the verified total because their join baseline is missing';
- }catch(error){rows.innerHTML='<tr><td colspan="6" class="empty">'+esc(error.message||'Minus Donation data unavailable')+'</td></tr>';if(status)status.textContent='Could not load Minus Donation data';}
+ rows.innerHTML=players.length?players.map(p=>'<tr><td data-label="PLAYER TAG"><span class="minus-player-tag">'+esc(p.player_tag||'—')+'</span></td><td data-label="DONATION" class="cod-minus-value">-'+num(p.minus_donated)+'</td><td data-label="LEAVE TIME">'+esc(timeLabel(p.left_at))+'</td></tr>').join(''):'<tr><td colspan="3" class="empty">No players with donations found for this clan.</td></tr>';
+ if(status)status.textContent=players.length+' donating players · newest leave first';
+ }catch(error){rows.innerHTML='<tr><td colspan="3" class="empty">'+esc(error.message||'Minus Donation data unavailable')+'</td></tr>';if(status)status.textContent='Could not load Minus Donation data';}
 }
 document.getElementById('minusPanelBack')?.addEventListener('click',()=>showPage('clans'));
 document.getElementById('minusPanelRows')?.addEventListener('click',e=>{const player=e.target.closest('[data-player-tag]');if(player)openPlayerProfile(player.dataset.playerTag);});
