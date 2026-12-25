@@ -75,6 +75,7 @@ const apiState=document.querySelector('.api-state span'),clanRows=document.getEl
  if(activeCountry)list=list.filter(c=>String(c.country||c.countryName||c.location||'').toLowerCase()===activeCountry.toLowerCase());
  if(activeClanType)list=list.filter(c=>String(c.category||'ac').toLowerCase()===activeClanType);
  const sort=document.getElementById('clanSort').value;
+ const minusMode=sort==='minus_donated';
  const daily=sort==='daily_donated'||sort==='daily_received';
  const primaryField=sort;
  list.sort((a,b)=>{
@@ -88,18 +89,20 @@ const apiState=document.querySelector('.api-state span'),clanRows=document.getEl
  const receivedFirst=sort==='received'||sort==='daily_received';
  const donatedLabel=daily?'DAILY DONATED':'TOTAL DONATED';
  const receivedLabel=daily?'DAILY RECEIVED':'TOTAL RECEIVED';
- if(donatedHeading)donatedHeading.textContent=receivedFirst?receivedLabel:donatedLabel;
- if(receivedHeading)receivedHeading.textContent=receivedFirst?donatedLabel:receivedLabel;
+ if(donatedHeading)donatedHeading.textContent=minusMode?'MINUS DONATION':(receivedFirst?receivedLabel:donatedLabel);
+ if(receivedHeading)receivedHeading.textContent=minusMode?'':(receivedFirst?donatedLabel:receivedLabel);
+ document.querySelector('#page-clans .table-card')?.classList.toggle('minus-mode',minusMode);
  const metricLabel=daily?'Daily':'Total';
  const metricCurrent=document.getElementById('codMetricCurrent');
- if(metricCurrent)metricCurrent.textContent=metricLabel+' Donation + '+metricLabel+' Received · sorted by '+(sort==='daily_received'?'Daily Received':sort==='received'?'Total Received':sort==='daily_donated'?'Daily Donation':'Total Donation');
+ if(metricCurrent)metricCurrent.textContent=minusMode?'Minus Donation · clans ranked by departed-player donations':metricLabel+' Donation + '+metricLabel+' Received · sorted by '+(sort==='daily_received'?'Daily Received':sort==='received'?'Total Received':sort==='daily_donated'?'Daily Donation':'Total Donation');
  clanRows.innerHTML=list.length?list.map((c,i)=>{
   const donated=daily?c.daily_donated:c.donated;
   const received=daily?c.daily_received:c.received;
+  const minus=Number(c.minus_donated)||0;
   const receivedFirst=sort==='received'||sort==='daily_received';
   const firstValue=receivedFirst?received:donated;
   const secondValue=receivedFirst?donated:received;
-  return '<tr class="clan-row" data-clan-tag="'+esc(c.tag)+'" tabindex="0" role="button" aria-label="Open '+esc(c.name)+' details"><td><b>'+(i+1)+'</b></td><td>'+clanBadgeImg(c.badge_url,c.tag,'clan-badge',c.name+' clan badge')+'<b>'+esc(c.name)+'</b><br><small>'+esc(c.tag)+'</small></td><td>'+esc(c.leader||'—')+'</td><td>'+num(firstValue)+'</td><td>'+num(secondValue)+'</td></tr>';
+  return '<tr class="clan-row" data-clan-tag="'+esc(c.tag)+'" tabindex="0" role="button" aria-label="Open '+esc(c.name)+' details"><td><b>'+(i+1)+'</b></td><td>'+clanBadgeImg(c.badge_url,c.tag,'clan-badge',c.name+' clan badge')+'<b>'+esc(c.name)+'</b><br><small>'+esc(c.tag)+'</small></td><td>'+esc(c.leader||'—')+'</td><td class="'+(minusMode?'cod-minus-value':'')+'">'+num(minusMode?minus:firstValue)+'</td><td>'+num(minusMode?null:secondValue)+'</td></tr>';
  }).join(''):'<tr><td colspan="5" class="empty">No verified clan records found. Connect the official API to populate this ranking.</td></tr>';
  clanStatus.textContent=list.length?'Showing '+list.length+' verified clans':'No verified clan data connected';
 }
@@ -118,7 +121,7 @@ function restoreClanSettings(){
   if(!saved||typeof saved!=='object')throw Error('Invalid saved clan settings');
   if(clanRemember)clanRemember.checked=true;
   const sort=document.getElementById('clanSort');
-  if(['daily_donated','daily_received','donated','received'].includes(saved.sort))sort.value=saved.sort;
+  if(['daily_donated','daily_received','donated','received','minus_donated'].includes(saved.sort))sort.value=saved.sort;
   document.getElementById('clanSearch').value=typeof saved.search==='string'?saved.search:'';
   document.getElementById('tagFilter').value=typeof saved.tag==='string'?saved.tag:'';
   activeClanType=['','fair','ac','private'].includes(saved.clanType)?saved.clanType:'';
@@ -608,12 +611,14 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
   metric=next;
   switcher.value=metric;
   const daily=metric.startsWith('daily_');
+  const minusMode=metric==='minus_donated';
   const donatedHead=document.getElementById('clanMetricDonated');
   const receivedHead=document.getElementById('clanMetricReceived');
-  if(donatedHead)donatedHead.textContent=daily?'DAILY DONATED':'TOTAL DONATED';
-  if(receivedHead)receivedHead.textContent=daily?'DAILY RECEIVED':'TOTAL RECEIVED';
-  if(head)head.innerHTML='<th>RANK</th><th>CLAN DETAILS</th><th>LEADER NAME</th><th id="clanMetricDonated">'+(daily?'DAILY DONATED':'TOTAL DONATED')+'</th><th id="clanMetricReceived">'+(daily?'DAILY RECEIVED':'TOTAL RECEIVED')+'</th>';
-  if(currentMetric)currentMetric.textContent=labels[metric]+' · showing both '+(daily?'daily':'total')+' donated and received';
+  if(donatedHead)donatedHead.textContent=minusMode?'MINUS DONATION':(daily?'DAILY DONATED':'TOTAL DONATED');
+  if(receivedHead)receivedHead.textContent=minusMode?'':(daily?'DAILY RECEIVED':'TOTAL RECEIVED');
+  table?.classList.toggle('minus-mode',minusMode);
+  if(head)head.innerHTML='<th>RANK</th><th>CLAN DETAILS</th><th>LEADER NAME</th><th id="clanMetricDonated">'+(minusMode?'MINUS DONATION':(daily?'DAILY DONATED':'TOTAL DONATED'))+'</th><th id="clanMetricReceived">'+(minusMode?'':(daily?'DAILY RECEIVED':'TOTAL RECEIVED'))+'</th>';
+  if(currentMetric)currentMetric.textContent=minusMode?'Minus Donation · ranked by departed-player donations':labels[metric]+' · showing both '+(daily?'daily':'total')+' donated and received';
   tabs.querySelectorAll('button').forEach(btn=>{const active=btn.dataset.metric===metric;btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',String(active))});
   table?.setAttribute('data-leaderboard-metric',metric);
   if(refresh){saveClanSettings();renderClans();}
@@ -625,8 +630,10 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
  renderClans=function(){
   oldRender();
   const daily=metric.startsWith('daily_');
+  const minusMode=metric==='minus_donated';
+  table?.classList.toggle('minus-mode',minusMode);
   const header=document.querySelector('#page-clans thead tr');
-  if(header){const receivedFirst=metric==='received'||metric==='daily_received';const donatedLabel=daily?'DAILY DONATED':'TOTAL DONATED';const receivedLabel=daily?'DAILY RECEIVED':'TOTAL RECEIVED';header.innerHTML='<th>RANK</th><th>CLAN DETAILS</th><th>LEADER NAME</th><th id="clanMetricDonated">'+(receivedFirst?receivedLabel:donatedLabel)+'</th><th id="clanMetricReceived">'+(receivedFirst?donatedLabel:receivedLabel)+'</th>';}
+  if(header){const receivedFirst=metric==='received'||metric==='daily_received';const donatedLabel=daily?'DAILY DONATED':'TOTAL DONATED';const receivedLabel=daily?'DAILY RECEIVED':'TOTAL RECEIVED';header.innerHTML='<th>RANK</th><th>CLAN DETAILS</th><th>LEADER NAME</th><th id="clanMetricDonated">'+(minusMode?'MINUS DONATION':(receivedFirst?receivedLabel:donatedLabel))+'</th><th id="clanMetricReceived">'+(minusMode?'':(receivedFirst?donatedLabel:receivedLabel))+'</th>';}
   tabs.querySelectorAll('button[data-metric]').forEach(btn=>{
    const active=btn.dataset.metric===metric;
    btn.classList.toggle('active',active);
