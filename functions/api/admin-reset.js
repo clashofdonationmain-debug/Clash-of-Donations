@@ -17,7 +17,7 @@ export async function onRequest({request,env}){
   const check=await fetch(base+"?role=eq.owner&select=id,session_version",{headers});
   if(!check.ok)return json({ok:false,error:"Could not access admin credential store."},503);
   const rows=await check.json();if(!rows.length)return json({ok:false,error:"Admin account not found."},404);
-  const salt=crypto.getRandomValues(new Uint8Array(16)),iterations=310000;
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iterations=100000;
   const password_hash=await hash(password,salt,iterations);
   const patch=await fetch(base+"?id=eq."+rows[0].id,{method:"PATCH",headers:{...headers,Prefer:"return=minimal"},body:JSON.stringify({username,salt:b64u(salt),password_hash,iterations,session_version:Number(rows[0].session_version||1)+1,updated_at:new Date().toISOString()})});
   if(!patch.ok)return json({ok:false,error:"Could not update admin credentials."},503);
