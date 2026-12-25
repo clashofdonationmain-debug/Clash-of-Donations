@@ -93,7 +93,7 @@
 @media(max-width:600px){.intro{align-items:flex-start}.intro-heading{width:100%;gap:9px}.intro h1{font-size:24px!important}.season-clock-compact{padding:6px 7px!important;gap:6px}.season-clock-compact-label{min-width:58px}.season-clock-compact-label b{font-size:7px}.season-clock-compact-label span{font-size:9px}.season-clock-compact .season-clock-unit{min-width:25px;padding:4px 2px}.season-clock-compact .season-clock-unit b{font-size:12px}.clan-data-age{font-size:9px}}
 .season-clock-compact{display:flex!important}
 </style><style>.player-profile-avatar.league-image-unavailable{display:none!important}.player-profile-avatar.has-league-image{display:grid!important}</style>
-<style id="cod-normal-mode-design-v63">
+<style id="cod-normal-mode-design-v64">
 /* COD Normal Mode — screenshot-approved white and royal-blue visual refresh.
    Scoped to Light Mode and the clan landing page; no data, ranking, or API logic changes. */
 :root[data-theme="light"]{
@@ -131,31 +131,31 @@
  color:#16447a!important;box-shadow:0 4px 12px #245b9615!important;
 }
 :root[data-theme="light"] .wrap{max-width:1440px!important;padding:22px 22px 0!important}
-:root[data-theme="light"] #page-clans .intro{
+:root[data-theme="light"] .wrap > .intro{
  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
  gap:0!important;margin:0 0 17px!important;padding:20px 22px 16px!important;
  border:1px solid #cfe4fb!important;border-radius:22px!important;
  background:linear-gradient(105deg,#fff 0%,#f0f7ff 55%,#dceeff 100%)!important;
  box-shadow:0 8px 22px #2868a51a!important;position:relative!important;overflow:hidden!important;
 }
-:root[data-theme="light"] #page-clans .intro:after{
+:root[data-theme="light"] .wrap > .intro:after{
  content:"🏰"!important;position:absolute!important;right:22px!important;top:7px!important;
  font-size:clamp(48px,8vw,86px)!important;line-height:1!important;opacity:.20!important;
  filter:saturate(.85)!important;pointer-events:none!important;
 }
-:root[data-theme="light"] #page-clans .intro-heading{display:contents!important}
-:root[data-theme="light"] #page-clans #pageTitle{
+:root[data-theme="light"] .wrap > .intro .intro-heading{display:contents!important}
+:root[data-theme="light"] .wrap > .intro #pageTitle{
  position:relative!important;z-index:1!important;margin:0 0 14px!important;
  color:#102b58!important;font-size:clamp(25px,4vw,39px)!important;
  font-weight:950!important;letter-spacing:-.045em!important;line-height:1.15!important;
 }
-:root[data-theme="light"] #page-clans #pageTitle em{color:#087be8!important}
-:root[data-theme="light"] #page-clans #pageTitle:after{
+:root[data-theme="light"] .wrap > .intro #pageTitle em{color:#087be8!important}
+:root[data-theme="light"] .wrap > .intro #pageTitle:after{
  content:"Track Clan Donations, Activity & Rankings"!important;display:block!important;
  margin-top:6px!important;color:#35577f!important;font-size:clamp(11px,1.6vw,15px)!important;
  font-style:normal!important;font-weight:650!important;letter-spacing:0!important;
 }
-:root[data-theme="light"] #page-clans #seasonClock{
+:root[data-theme="light"] .wrap > .intro #seasonClock{
  display:flex!important;position:relative!important;z-index:1!important;
  width:100%!important;min-height:92px!important;align-items:center!important;
  justify-content:space-between!important;gap:14px!important;padding:15px 18px!important;
@@ -163,19 +163,19 @@
  border-radius:19px!important;background:linear-gradient(110deg,#fff,#eaf4ff)!important;
  box-shadow:0 5px 16px #2677bd17!important;
 }
-:root[data-theme="light"] #page-clans .season-clock-compact-label{min-width:115px!important;max-width:180px!important;flex:1 1 115px!important}
-:root[data-theme="light"] #page-clans .season-clock-compact-label>b{color:#1267b8!important;font-size:10px!important;letter-spacing:.15em!important}
-:root[data-theme="light"] #page-clans #seasonClockTitle{color:#183b67!important;font-size:14px!important;font-weight:900!important}
-:root[data-theme="light"] #page-clans .season-clock-count{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;flex:2 1 400px!important}
-:root[data-theme="light"] #page-clans .season-clock-unit{
+:root[data-theme="light"] .wrap > .intro .season-clock-compact-label{min-width:115px!important;max-width:180px!important;flex:1 1 115px!important}
+:root[data-theme="light"] .wrap > .intro .season-clock-compact-label>b{color:#1267b8!important;font-size:10px!important;letter-spacing:.15em!important}
+:root[data-theme="light"] .wrap > .intro #seasonClockTitle{color:#183b67!important;font-size:14px!important;font-weight:900!important}
+:root[data-theme="light"] .wrap > .intro .season-clock-count{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;flex:2 1 400px!important}
+:root[data-theme="light"] .wrap > .intro .season-clock-unit{
  display:grid!important;place-items:center!important;min-width:0!important;padding:8px 5px!important;
  border:1px solid #c5def8!important;border-radius:14px!important;
  background:linear-gradient(180deg,#fff,#edf6ff)!important;box-shadow:0 3px 8px #2465a012!important;
 }
-:root[data-theme="light"] #page-clans .season-clock-unit b{color:#0874d7!important;font-size:clamp(17px,2.5vw,25px)!important;font-weight:950!important}
-:root[data-theme="light"] #page-clans .season-clock-unit small{color:#3b5879!important;font-size:8px!important;font-weight:850!important;letter-spacing:.08em!important}
-:root[data-theme="light"] #page-clans .season-clock-note{display:none!important}
-:root[data-theme="light"] #page-clans .clan-data-age{display:block!important;margin:0 0 10px 3px!important;color:#68829f!important;font-size:10px!important}
+:root[data-theme="light"] .wrap > .intro .season-clock-unit b{color:#0874d7!important;font-size:clamp(17px,2.5vw,25px)!important;font-weight:950!important}
+:root[data-theme="light"] .wrap > .intro .season-clock-unit small{color:#3b5879!important;font-size:8px!important;font-weight:850!important;letter-spacing:.08em!important}
+:root[data-theme="light"] .wrap > .intro .season-clock-note{display:none!important}
+:root[data-theme="light"] .wrap > .intro .clan-data-age{display:block!important;margin:0 0 10px 3px!important;color:#68829f!important;font-size:10px!important}
 :root[data-theme="light"] #page-clans .filter-panel{
  display:grid!important;grid-template-columns:minmax(0,1fr) 132px!important;align-items:end!important;
  gap:10px!important;padding:14px!important;margin-bottom:10px!important;
@@ -280,18 +280,18 @@
  :root[data-theme="light"] .site-header .header-main>.main-nav .nav-link{min-height:38px!important;padding:6px 4px!important;font-size:9px!important}
  :root[data-theme="light"] .site-header .header-main>.hamburger{flex:0 0 40px!important;width:40px!important;height:40px!important}
  :root[data-theme="light"] .wrap{padding:15px 10px 0!important}
- :root[data-theme="light"] #page-clans .intro{padding:15px 13px 12px!important;border-radius:17px!important}
- :root[data-theme="light"] #page-clans .intro:after{right:10px!important;top:9px!important;font-size:48px!important}
- :root[data-theme="light"] #page-clans #pageTitle{font-size:25px!important;margin-bottom:12px!important}
- :root[data-theme="light"] #page-clans #pageTitle:after{max-width:72%;font-size:10px!important}
- :root[data-theme="light"] #page-clans #seasonClock{min-height:75px!important;gap:6px!important;padding:9px 8px!important;border-radius:14px!important}
- :root[data-theme="light"] #page-clans .season-clock-compact-label{min-width:74px!important;max-width:88px!important;flex:0 0 78px!important}
- :root[data-theme="light"] #page-clans .season-clock-compact-label>b{font-size:7px!important;letter-spacing:.08em!important}
- :root[data-theme="light"] #page-clans #seasonClockTitle{font-size:10px!important;overflow-wrap:anywhere!important}
- :root[data-theme="light"] #page-clans .season-clock-count{gap:4px!important;flex:1 1 auto!important}
- :root[data-theme="light"] #page-clans .season-clock-unit{padding:6px 2px!important;border-radius:10px!important}
- :root[data-theme="light"] #page-clans .season-clock-unit b{font-size:17px!important}
- :root[data-theme="light"] #page-clans .season-clock-unit small{font-size:6px!important}
+ :root[data-theme="light"] .wrap > .intro{padding:15px 13px 12px!important;border-radius:17px!important}
+ :root[data-theme="light"] .wrap > .intro:after{right:10px!important;top:9px!important;font-size:48px!important}
+ :root[data-theme="light"] .wrap > .intro #pageTitle{font-size:25px!important;margin-bottom:12px!important}
+ :root[data-theme="light"] .wrap > .intro #pageTitle:after{max-width:72%;font-size:10px!important}
+ :root[data-theme="light"] .wrap > .intro #seasonClock{min-height:75px!important;gap:6px!important;padding:9px 8px!important;border-radius:14px!important}
+ :root[data-theme="light"] .wrap > .intro .season-clock-compact-label{min-width:74px!important;max-width:88px!important;flex:0 0 78px!important}
+ :root[data-theme="light"] .wrap > .intro .season-clock-compact-label>b{font-size:7px!important;letter-spacing:.08em!important}
+ :root[data-theme="light"] .wrap > .intro #seasonClockTitle{font-size:10px!important;overflow-wrap:anywhere!important}
+ :root[data-theme="light"] .wrap > .intro .season-clock-count{gap:4px!important;flex:1 1 auto!important}
+ :root[data-theme="light"] .wrap > .intro .season-clock-unit{padding:6px 2px!important;border-radius:10px!important}
+ :root[data-theme="light"] .wrap > .intro .season-clock-unit b{font-size:17px!important}
+ :root[data-theme="light"] .wrap > .intro .season-clock-unit small{font-size:6px!important}
  :root[data-theme="light"] #page-clans .filter-panel{grid-template-columns:minmax(0,1fr) 91px!important;padding:10px!important;gap:7px!important;border-radius:15px!important}
  :root[data-theme="light"] #page-clans .filter-panel .field span{font-size:8px!important}
  :root[data-theme="light"] #page-clans .filter-panel input{height:41px!important;padding:0 9px!important;font-size:10px!important}
