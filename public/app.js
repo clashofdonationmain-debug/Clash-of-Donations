@@ -277,10 +277,16 @@ async function loadMinusPanel(tag){
  const rows=document.getElementById('minusPanelRows'),status=document.getElementById('minusPanelStatus'),total=document.getElementById('minusPanelTotal');if(!rows)return;
  rows.innerHTML='<tr><td colspan="6" class="empty">Loading departed players…</td></tr>';if(status)status.textContent='Loading verified leave records…';if(total)total.textContent='—';
  try{const response=await fetch('/api/minus-donations?tag='+encodeURIComponent(tag),{headers:{Accept:'application/json'},cache:'no-store',signal:AbortSignal.timeout(15000)});const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||'Could not load Minus Donation history');
- const players=Array.isArray(data.players)?[...data.players].sort((a,b)=>new Date(b.left_at||0).getTime()-new Date(a.left_at||0).getTime()):[];
+ const clanName=document.getElementById('minusPanelClanName'),clanTag=document.getElementById('minusPanelClanTag');
+ if(clanName)clanName.textContent=data.clan?.name||'Clan Minus Panel';
+ if(clanTag)clanTag.textContent=data.clan?.tag||tag||'—';
+ const players=Array.isArray(data.players)?[...data.players].sort((a,b)=>{
+  const at=Date.parse(a.left_at||'')||0,bt=Date.parse(b.left_at||'')||0;
+  return bt-at;
+ }):[];
  if(total)total.textContent='-'+num(data.minus_donated||0);
  rows.innerHTML=players.length?players.map((p,i)=>'<tr><td data-label="RANK"><b>'+(i+1)+'</b></td><td data-label="XP LEVEL"><span class="xp-level-badge">'+(Number(p.exp_level)||'—')+'</span></td><td data-label="PLAYER NAME"><button type="button" class="minus-player-name" data-player-tag="'+esc(p.player_tag)+'">'+esc(p.player_name||'Unknown Player')+'</button></td><td data-label="PLAYER TAG"><span class="minus-player-tag">'+esc(p.player_tag||'—')+'</span></td><td data-label="MINUS DONATION" class="cod-minus-value">-'+num(p.minus_donated)+'</td><td data-label="LEAVE DATE">'+esc(timeLabel(p.left_at))+'</td></tr>').join(''):'<tr><td colspan="6" class="empty">No verified departed-player donations recorded for this clan yet.</td></tr>';
- if(status)status.textContent=players.length+' departed players · ranked by highest Minus Donation';
+ if(status)status.textContent=players.length+' leave records · newest Leave first';
  }catch(error){rows.innerHTML='<tr><td colspan="6" class="empty">'+esc(error.message||'Minus Donation data unavailable')+'</td></tr>';if(status)status.textContent='Could not load Minus Donation data';}
 }
 document.getElementById('minusPanelBack')?.addEventListener('click',()=>showPage('clans'));
