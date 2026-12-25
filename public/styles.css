@@ -5012,3 +5012,64 @@ body:not(.page-clans-active) .site-header>.header-main>.main-nav{display:none!im
     letter-spacing:-.015em!important;
   }
 }
+
+
+/* v80 — Align donation figures consistently and prevent the metric columns
+   from drifting off-screen on narrow mobile layouts. */
+#page-clans .table-card[data-leaderboard-metric] .table-scroll{
+  width:100%!important;
+  max-width:100%!important;
+  overflow-x:auto!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+#page-clans .table-card[data-leaderboard-metric] .table-scroll table{
+  width:100%!important;
+  min-width:100%!important;
+  table-layout:fixed!important;
+  font-variant-numeric:tabular-nums lining-nums!important;
+  font-feature-settings:"tnum" 1,"lnum" 1!important;
+}
+#page-clans .table-card[data-leaderboard-metric] .table-scroll th:nth-child(1),
+#page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(1){width:6%!important;text-align:center!important}
+#page-clans .table-card[data-leaderboard-metric] .table-scroll th:nth-child(2),
+#page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(2){width:29%!important;text-align:left!important}
+#page-clans .table-card[data-leaderboard-metric] .table-scroll th:nth-child(3),
+#page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(3){width:21%!important;text-align:left!important}
+#page-clans .table-card[data-leaderboard-metric] .table-scroll th:nth-child(4),
+#page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(4),
+#page-clans .table-card[data-leaderboard-metric] .table-scroll th:nth-child(5),
+#page-clans .table-card[data-leaderboard-metric] .table-scroll td:nth-child(5){
+  width:22%!important;
+  text-align:right!important;
+  white-space:nowrap!important;
+  padding-left:3px!important;
+  padding-right:9px!important;
+}
+#page-clans .table-card[data-leaderboard-metric] .table-scroll tbody td:nth-child(4),
+#page-clans .table-card[data-leaderboard-metric] .table-scroll tbody td:nth-child(5){
+  font-size:12px!important;
+  line-height:1.35!important;
+  font-weight:850!important;
+  letter-spacing:0!important;
+  font-variant-numeric:tabular-nums lining-nums!important;
+  font-feature-settings:"tnum" 1,"lnum" 1!important;
+}
+@media(max-width:760px){
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll table{
+    min-width:100%!important;
+  }
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll th:nth-child(4),
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll th:nth-child(5){
+    font-size:9px!important;
+    letter-spacing:0!important;
+    padding-left:2px!important;
+    padding-right:7px!important;
+  }
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll tbody td:nth-child(4),
+  #page-clans .table-card[data-leaderboard-metric] .table-scroll tbody td:nth-child(5){
+    font-size:11px!important;
+    letter-spacing:0!important;
+    padding-left:2px!important;
+    padding-right:7px!important;
+  }
+}
