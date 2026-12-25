@@ -104,7 +104,11 @@ const apiState=document.querySelector('.api-state span'),clanRows=document.getEl
   const receivedFirst=sort==='received'||sort==='daily_received';
   const firstValue=receivedFirst?received:donated;
   const secondValue=receivedFirst?donated:received;
-  return '<tr class="clan-row" data-clan-tag="'+esc(c.tag)+'" tabindex="0" role="button" aria-label="Open '+esc(c.name)+' details"><td><b>'+(i+1)+'</b></td><td>'+clanBadgeImg(c.badge_url,c.tag,'clan-badge',c.name+' clan badge')+'<b>'+esc(c.name)+'</b><br><small>'+esc(c.tag)+'</small></td><td>'+esc(c.leader||'—')+'</td><td class="'+(minusMode?'cod-minus-value':'')+'">'+(minusMode?'-'+num(minus):num(firstValue))+'</td><td>'+num(minusMode?null:secondValue)+'</td></tr>';
+  const rankCell='<td data-label="RANK"><b>'+(i+1)+'</b></td>';
+  const clanCell='<td data-label="CLAN">'+clanBadgeImg(c.badge_url,c.tag,'clan-badge',c.name+' clan badge')+'<b>'+esc(c.name)+'</b><br><small>'+esc(c.tag)+'</small></td>';
+  const leaderCell='<td data-label="LEADER">'+esc(c.leader||'—')+'</td>';
+  if(minusMode)return '<tr class="clan-row" data-clan-tag="'+esc(c.tag)+'" tabindex="0" role="button" aria-label="Open '+esc(c.name)+' details">'+rankCell+clanCell+leaderCell+'<td data-label="MINUS DONATION" class="cod-minus-value">-'+num(minus)+'</td></tr>';
+  return '<tr class="clan-row" data-clan-tag="'+esc(c.tag)+'" tabindex="0" role="button" aria-label="Open '+esc(c.name)+' details">'+rankCell+clanCell+leaderCell+'<td data-label="'+esc(receivedFirst?receivedLabel:donatedLabel)+'">'+num(firstValue)+'</td><td data-label="'+esc(receivedFirst?donatedLabel:receivedLabel)+'">'+num(secondValue)+'</td></tr>';
  }).join(''):'<tr><td colspan="5" class="empty">No verified clan records found. Connect the official API to populate this ranking.</td></tr>';
  clanStatus.textContent=list.length?'Showing '+list.length+' verified clans':'No verified clan data connected';
 }
