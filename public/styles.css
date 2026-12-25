@@ -3227,3 +3227,59 @@ body :where(.rank-chip,.townhall-chip,.xp-level-badge){font-weight:850!important
  #page-clans .control-right{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 38px!important}
  #page-clans .control-right .remember{font-size:10px!important}
 }
+
+
+/* Ranking metrics live with the leaderboard, not inside the filter controls */
+#page-clans #clanSort{display:none!important}
+#page-clans .cod-metric-tabs{
+ display:flex!important;
+ flex-wrap:wrap!important;
+ gap:8px!important;
+ width:100%!important;
+ margin-top:12px!important;
+ align-items:center!important;
+}
+#page-clans .cod-metric-tab{
+ flex:1 1 145px!important;
+ min-width:0!important;
+ min-height:42px!important;
+ padding:9px 12px!important;
+ border:1px solid #29445c!important;
+ border-radius:10px!important;
+ background:#0b1928!important;
+ color:#b9cddd!important;
+ font-size:12px!important;
+ font-weight:800!important;
+ line-height:1.25!important;
+ cursor:pointer!important;
+}
+#page-clans .cod-metric-tab.active{
+ background:linear-gradient(135deg,#087fbd,#075b91)!important;
+ color:#fff!important;
+ border-color:#25b9f1!important;
+ box-shadow:0 0 0 1px #21b7ed55,inset 0 1px #ffffff30!important;
+}
+:root[data-theme="light"] #page-clans .cod-metric-tab{
+ background:#edf1e9!important;color:#344d40!important;border-color:#cbd5ca!important;
+}
+:root[data-theme="light"] #page-clans .cod-metric-tab.active{
+ background:linear-gradient(135deg,#087fbd,#075b91)!important;color:#fff!important;border-color:#0875ae!important;
+}
+@media(max-width:760px){
+ #page-clans .cod-metric-tabs{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:7px!important;
+  margin-top:10px!important;
+ }
+ #page-clans .cod-metric-tab{
+  flex:auto!important;
+  min-height:42px!important;
+  padding:8px 4px!important;
+  font-size:11px!important;
+  white-space:normal!important;
+ }
+ #page-clans .control-right{
+  grid-template-columns:minmax(0,1fr) 42px!important;
+ }
+}
