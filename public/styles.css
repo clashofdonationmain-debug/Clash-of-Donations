@@ -4155,3 +4155,14 @@ body:not(.page-clans-active) .site-header>.header-main>.main-nav{display:none!im
  #page-clans .table-scroll th:nth-child(4),#page-clans .table-scroll td:nth-child(4),
  #page-clans .table-scroll th:nth-child(5),#page-clans .table-scroll td:nth-child(5){width:22%!important}
 }
+
+/* v46: preserve both metric columns on narrow installed-app webviews */
+@media(max-width:760px){
+ #page-clans .table-scroll{overflow-x:auto!important}
+ #page-clans .table-scroll table{min-width:560px!important;width:560px!important;table-layout:fixed!important}
+ #page-clans .table-scroll th:nth-child(1),#page-clans .table-scroll td:nth-child(1){width:38px!important}
+ #page-clans .table-scroll th:nth-child(2),#page-clans .table-scroll td:nth-child(2){width:165px!important}
+ #page-clans .table-scroll th:nth-child(3),#page-clans .table-scroll td:nth-child(3){width:115px!important}
+ #page-clans .table-scroll th:nth-child(4),#page-clans .table-scroll td:nth-child(4),
+ #page-clans .table-scroll th:nth-child(5),#page-clans .table-scroll td:nth-child(5){width:121px!important;min-width:121px!important}
+}
