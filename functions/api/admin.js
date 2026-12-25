@@ -23,7 +23,7 @@ export async function onRequest({request,env}){
   if(request.method!=="POST")return json({ok:false,error:"Method not allowed."},405);
   const b=await request.json(),action=String(b.action||""),admin=user.username;
   const adminRole=user.adminRole||"owner";
-  const secondaryAllowed=new Set(["add-clan","approve","reject","remove-approve","remove-reject","category","re-add-clan","hide","remove","restore","permanent-remove"]);
+  const secondaryAllowed=new Set(["add-clan","add-player","approve","reject","remove-approve","remove-reject","category","re-add-clan","hide","remove","restore","permanent-remove"]);
   if(adminRole==="secondary"&&!secondaryAllowed.has(action))return json({ok:false,error:"This action is reserved for the Main Admin."},403);
   if(action==="add-clan"){\n   await audit(env,user,action,"clan",String(b.tag||"").toUpperCase());
    const tag=String(b.tag||"").trim().toUpperCase(),category=String(b.category||"fair");
@@ -39,6 +39,24 @@ export async function onRequest({request,env}){
    const badge=clan.badgeUrls?.medium||clan.badgeUrls?.large||clan.badgeUrls?.small||null;
    await rest(env,"clans",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({tag:clan.tag||tag,name:clan.name||tag,leader_name:leader?.name||"",description:clan.description||"",category,approved:true,tracking_started_at:new Date().toISOString(),badge_url:badge})});
    return json({ok:true,message:"Clan added using official Clash of Clans data.",clan:{tag:clan.tag||tag,name:clan.name||tag}});
+  }
+  if(action==="add-player"){
+   const clanTag=String(b.clan_tag||"").trim().toUpperCase(),playerTag=String(b.player_tag||"").trim().toUpperCase();
+   if(!/^#[0289PYLQGRJCUV]{3,15}$/.test(clanTag)||!/^#[0289PYLQGRJCUV]{3,15}$/.test(playerTag))throw new Error("Enter valid Clan Tag and Player Tag.");
+   if(!env.COC_API_TOKEN)throw new Error("Official Clash of Clans API token is not configured.");
+   const clans=await rest(env,"clans?tag=eq."+encodeURIComponent(clanTag)+"&approved=eq.true&removed_at=is.null&select=tag");
+   if(!clans.length)throw new Error("Choose an active COD clan.");
+   const cr=await fetch("https://cocproxy.royaleapi.dev/v1/clans/"+encodeURIComponent(clanTag),{headers:{Authorization:"Bearer "+env.COC_API_TOKEN,Accept:"application/json"}});
+   if(!cr.ok)throw new Error("Official Clash of Clans API could not verify this clan.");
+   const clan=await cr.json(),member=(clan.memberList||[]).find(x=>String(x.tag||"").toUpperCase()===playerTag);
+   if(!member)throw new Error("This player is not currently in the selected clan according to the official API.");
+   const existing=await rest(env,"cod_current_members?clan_tag=eq."+encodeURIComponent(clanTag)+"&player_tag=eq."+encodeURIComponent(playerTag)+"&select=player_tag");
+   if(existing.length)throw new Error("This player is already tracked in this clan.");
+   const joinedAt=new Date().toISOString(),donations=Math.max(0,Number(member.donations)||0),received=Math.max(0,Number(member.donationsReceived)||0);
+   await rest(env,"cod_current_members",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({clan_tag:clanTag,player_tag:playerTag,player_name:member.name||"",exp_level:Math.max(0,Number(member.expLevel)||0),town_hall_level:member.townHallLevel||null,donations,donations_received:received,last_seen_at:joinedAt,joined_at:joinedAt,donations_at_join:donations,received_at_join:received})});
+   await rest(env,"player_snapshots",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({clan_tag:clanTag,player_tag:playerTag,player_name:member.name||"",exp_level:Math.max(0,Number(member.expLevel)||0),town_hall_level:member.townHallLevel||null,donations,donations_received:received,captured_at:joinedAt})});
+   await audit(env,user,action,"player",playerTag,{clan_tag:clanTag});
+   return json({ok:true,message:"Player added using verified official clan roster data. Donation tracking starts from this baseline.",player:{tag:playerTag,name:member.name||""}});
   }
   if(action==="season-time"){\n   await audit(env,user,action,"settings","season");
    const raw=String(b.season_end_at||"").trim();
