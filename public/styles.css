@@ -4647,3 +4647,10 @@ body:not(.page-clans-active) .site-header>.header-main>.main-nav{display:none!im
  :root[data-theme="light"] #page-clans .table-card.minus-mode .table-scroll td:nth-child(4){display:table-cell!important}
  :root[data-theme="light"] #page-clans .table-card.minus-mode .table-scroll td:nth-child(4){padding:6px 2px!important}
 }
+
+
+:root[data-theme="light"] #page-clans .cod-minus-pill{display:inline-block!important;min-width:100px!important;padding:8px 10px!important;border-radius:999px!important;background:#ffebf0!important;color:#b51d42!important;font-size:clamp(10px,1.6vw,14px)!important;font-weight:950!important;line-height:1.15!important;white-space:nowrap!important}
+:root[data-theme="light"] #page-clans .table-card.minus-mode .table-scroll td:nth-child(4){background:transparent!important}
+@media(max-width:760px){
+ :root[data-theme="light"] #page-clans .cod-minus-pill{min-width:0!important;padding:6px 5px!important;font-size:8px!important}
+}
