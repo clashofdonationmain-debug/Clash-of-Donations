@@ -3659,3 +3659,83 @@ body :where(.rank-chip,.townhall-chip,.xp-level-badge){font-weight:850!important
  .site-header .header-main>.main-nav .nav-link{font-size:8px!important;padding-left:0!important;padding-right:0!important}
  .site-header .header-main>.hamburger{flex-basis:32px!important;width:32px!important;min-width:32px!important;height:32px!important}
 }
+
+
+/* Hard override: the complete header must occupy one 64px row */
+.site-header{
+ display:flex!important;
+ flex-direction:row!important;
+ flex-wrap:nowrap!important;
+ align-items:center!important;
+ justify-content:stretch!important;
+ width:100%!important;
+ height:64px!important;
+ min-height:64px!important;
+ max-height:64px!important;
+ padding:0!important;
+ margin:0!important;
+ overflow:visible!important;
+}
+.site-header>.header-main{
+ display:flex!important;
+ flex:1 1 100%!important;
+ flex-direction:row!important;
+ flex-wrap:nowrap!important;
+ align-items:center!important;
+ justify-content:space-between!important;
+ width:100%!important;
+ height:64px!important;
+ min-height:64px!important;
+ max-height:64px!important;
+ margin:0!important;
+ padding:4px 8px!important;
+ gap:4px!important;
+}
+.site-header>.quick-pop{position:absolute!important}
+@media(max-width:760px){
+ .site-header{height:64px!important;min-height:64px!important;max-height:64px!important}
+ .site-header>.header-main{
+  flex:1 1 100%!important;
+  width:100%!important;
+  height:64px!important;
+  min-height:64px!important;
+  max-height:64px!important;
+  padding:4px 7px!important;
+  gap:3px!important;
+ }
+ .site-header .header-main>.logo{
+  flex:0 0 40px!important;
+  width:40px!important;
+  height:42px!important;
+ }
+ .site-header .header-main>.logo img{width:40px!important;height:40px!important}
+ .site-header .header-main>.main-nav{
+  display:flex!important;
+  flex:1 1 0!important;
+  width:auto!important;
+  min-width:0!important;
+  height:38px!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  overflow:hidden!important;
+ }
+ .site-header .header-main>.main-nav .nav-link{
+  flex:1 1 0!important;
+  width:25%!important;
+  min-width:0!important;
+  height:34px!important;
+  min-height:34px!important;
+  padding:2px 0!important;
+  font-size:clamp(8px,2.4vw,10px)!important;
+  white-space:nowrap!important;
+ }
+ .site-header .header-main>.hamburger{
+  flex:0 0 33px!important;
+  width:33px!important;
+  min-width:33px!important;
+  height:33px!important;
+  margin:0!important;
+  padding:0!important;
+ }
+}
