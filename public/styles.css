@@ -3354,3 +3354,101 @@ body :where(.rank-chip,.townhall-chip,.xp-level-badge){font-weight:850!important
  #page-clans .table-scroll tbody tr.clan-row td{font-size:11px!important}
  #page-clans .cod-detail-value{font-size:12px!important}
 }
+
+
+/* Compact primary navigation: four destinations stay visible; secondary links live in hamburger */
+.site-header{
+ min-height:66px!important;
+ height:auto!important;
+ padding:6px max(14px,calc((100vw - 1400px)/2))!important;
+ gap:10px!important;
+}
+.site-header>.logo img{width:42px!important;height:42px!important;flex:0 0 42px!important}
+.site-header>.main-nav{
+ display:flex!important;
+ align-items:center!important;
+ gap:4px!important;
+ margin-left:auto!important;
+}
+.site-header>.main-nav .nav-link{
+ display:inline-flex!important;
+ align-items:center!important;
+ padding:8px 11px!important;
+ font-size:12px!important;
+ font-weight:850!important;
+ white-space:nowrap!important;
+}
+.site-header>.hamburger{
+ display:grid!important;
+ place-items:center!important;
+ flex:0 0 40px!important;
+ width:40px!important;
+ height:40px!important;
+ margin:0 0 0 4px!important;
+ padding:0!important;
+ border:1px solid #29435b!important;
+ border-radius:10px!important;
+ background:#091522!important;
+ color:#eaf7ff!important;
+ font-size:19px!important;
+}
+.site-header>.quick-pop{
+ position:absolute!important;
+ top:calc(100% + 7px)!important;
+ right:max(12px,calc((100vw - 1400px)/2))!important;
+ z-index:80!important;
+ min-width:210px!important;
+ padding:8px!important;
+ border:1px solid #28516c!important;
+ border-radius:12px!important;
+ background:#0c1928!important;
+ box-shadow:0 16px 36px #000b!important;
+}
+.site-header>.quick-pop button,.site-header>.quick-pop a{
+ display:flex!important;
+ align-items:center!important;
+ width:100%!important;
+ min-height:40px!important;
+ padding:10px 12px!important;
+ border:0!important;
+ border-radius:8px!important;
+ background:transparent!important;
+ color:#d5e9f7!important;
+ text-align:left!important;
+ text-decoration:none!important;
+ font-size:12px!important;
+ font-weight:750!important;
+}
+.site-header>.quick-pop button:hover,.site-header>.quick-pop a:hover{background:#15314a!important;color:#58cfff!important}
+.site-header>.quick-pop .theme-menu-item{border-top:1px solid #263d52!important;margin-top:5px!important;padding-top:13px!important}
+@media(max-width:760px){
+ .site-header{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  padding:5px 10px 0!important;
+  gap:0!important;
+ }
+ .site-header>.logo{height:44px!important;margin-right:auto!important}
+ .site-header>.logo img{width:40px!important;height:40px!important}
+ .site-header>.hamburger{margin:2px 0 2px 8px!important}
+ .site-header>.main-nav{
+  order:3!important;
+  flex:1 0 calc(100% + 20px)!important;
+  width:calc(100% + 20px)!important;
+  margin:4px -10px 0!important;
+  padding:4px 8px 6px!important;
+  overflow-x:auto!important;
+  justify-content:space-between!important;
+  gap:2px!important;
+  border-top:1px solid #172b40!important;
+  scrollbar-width:none!important;
+ }
+ .site-header>.main-nav::-webkit-scrollbar{display:none!important}
+ .site-header>.main-nav .nav-link{
+  flex:0 0 auto!important;
+  min-height:34px!important;
+  padding:7px 12px!important;
+  font-size:11px!important;
+ }
+ .site-header>.quick-pop{top:48px!important;right:10px!important}
+}
