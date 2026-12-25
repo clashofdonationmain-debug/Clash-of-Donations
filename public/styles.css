@@ -4832,3 +4832,12 @@ body:not(.page-clans-active) .site-header>.header-main>.main-nav{display:none!im
 :root[data-theme="dark"] #page-clans .cod-metric-tab .cod-ui-icon{color:#56caff}
 :root[data-theme="dark"] #page-clans .cod-metric-tab.active .cod-ui-icon{color:#fff}
 @media(max-width:600px){#page-clans .cod-metric-tab{gap:3px!important;padding:8px 4px!important}#page-clans .cod-metric-tab .cod-ui-icon{width:19px;height:19px}}
+
+/* Prevent duplicate decorative pseudo-icons: these controls already contain their inline SVG icons. */
+#page-clans #bannedFilterBtn::before,
+#page-clans #bannedFilterBtn::after,
+#page-clans #addClanBtn::before,
+#page-clans #addClanBtn::after{
+ content:none!important;
+ display:none!important;
+}
