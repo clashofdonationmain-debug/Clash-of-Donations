@@ -4841,3 +4841,28 @@ body:not(.page-clans-active) .site-header>.header-main>.main-nav{display:none!im
  content:none!important;
  display:none!important;
 }
+
+/* Clear selected-state colour for the active clan filter in both themes. */
+#page-clans .control-left .clan-type.active,
+#page-clans #bannedFilterBtn.active{
+  color:#fff!important;
+  border-color:transparent!important;
+  font-weight:900!important;
+  box-shadow:0 4px 13px rgba(0,110,210,.22),inset 0 0 0 1px rgba(255,255,255,.16)!important;
+}
+#page-clans .control-left .clan-type[data-clan-type="fair"].active{
+  background:linear-gradient(135deg,#159b67,#087b50)!important;
+}
+#page-clans .control-left .clan-type[data-clan-type="ac"].active{
+  background:linear-gradient(135deg,#1598ff,#075bc9)!important;
+}
+#page-clans .control-left .clan-type[data-clan-type="private"].active{
+  background:linear-gradient(135deg,#8b6af5,#5940bd)!important;
+}
+#page-clans #bannedFilterBtn.active{
+  background:linear-gradient(135deg,#e45c68,#b92843)!important;
+}
+#page-clans .control-left .clan-type.active::before,
+#page-clans #bannedFilterBtn.active::before{
+  color:#fff!important;
+}
