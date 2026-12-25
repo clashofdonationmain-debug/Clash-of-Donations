@@ -12,7 +12,7 @@ function setAdminPage(target){
  document.querySelectorAll("[data-page]").forEach(btn=>btn.classList.toggle("active",btn.dataset.page===target));
  for(const [id,node] of Object.entries(pages)){
   if(!node)continue;
-  const active=id===target||(id==="credentialPage"&&target==="controlPage");
+  const active=id===target||(id==="credentialPage"&&target==="controlPage"&&adminRole==="owner");
   node.classList.toggle("active",active);
   node.hidden=!active;
   node.style.setProperty("display",active?"block":"none","important");
