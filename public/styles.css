@@ -4294,3 +4294,10 @@ body:not(.page-clans-active) .site-header>.header-main>.main-nav{display:none!im
 :root[data-theme="light"] .cod-metric-tab{color:#34536d!important}
 :root[data-theme="light"] .cod-metric-tab.active{color:#fff!important}
 :root[data-theme="light"] .site-header .logo{color:#087fbd!important}
+
+:root[data-theme="light"] .cod-minus-metric{color:#b42343!important;border-color:#e5b8c2!important}
+:root[data-theme="light"] .cod-minus-metric.active{background:#b42343!important;color:#fff!important;border-color:#b42343!important}
+#page-clans .table-card.minus-mode thead th:last-child,
+#page-clans .table-card.minus-mode tbody td:last-child{display:none!important}
+#page-clans .table-card.minus-mode tbody td.cod-minus-value{color:#ff8498!important;font-weight:900}
+:root[data-theme="light"] #page-clans .table-card.minus-mode tbody td.cod-minus-value{color:#b42343!important}
