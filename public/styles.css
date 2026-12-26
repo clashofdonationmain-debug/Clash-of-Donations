@@ -7827,3 +7827,49 @@ html body.clan-details-open #page-minus-panel.active{display:block!important;vis
   line-height:1.2!important;
  }
 }
+
+/* COD v202: compact Minus Donation clan rows to match the normal leaderboard height. */
+@media screen and (max-width:760px), (pointer:coarse) and (hover:none) and (orientation:portrait){
+ html body #page-clans .table-card.minus-mode .cod-clan-grid-body>.clan-row{
+  min-height:76px!important;
+  height:80px!important;
+  margin-bottom:5px!important;
+ }
+ html body #page-clans .table-card.minus-mode .cod-clan-grid-body>.clan-row>div{
+  min-height:76px!important;
+  height:80px!important;
+  padding:6px 3px!important;
+  line-height:1.2!important;
+ }
+ html body #page-clans .table-card.minus-mode .cod-clan-rank b{
+  width:clamp(30px,8vw,36px)!important;
+  height:clamp(30px,8vw,36px)!important;
+  min-width:clamp(30px,8vw,36px)!important;
+  font-size:12px!important;
+ }
+ html body #page-clans .table-card.minus-mode .cod-clan-identity{gap:6px!important;}
+ html body #page-clans .table-card.minus-mode .cod-clan-identity>.clan-badge{
+  flex:0 0 clamp(36px,10vw,42px)!important;
+  width:clamp(36px,10vw,42px)!important;
+  height:clamp(36px,10vw,42px)!important;
+  min-width:clamp(36px,10vw,42px)!important;
+  max-width:clamp(36px,10vw,42px)!important;
+ }
+ html body #page-clans .table-card.minus-mode .cod-clan-copy>b{
+  font-size:clamp(11px,3vw,12px)!important;line-height:1.2!important;
+ }
+ html body #page-clans .table-card.minus-mode .cod-clan-copy>small{
+  font-size:clamp(8px,2.3vw,9px)!important;line-height:1.15!important;
+ }
+ html body #page-clans .table-card.minus-mode .cod-clan-leader{
+  font-size:clamp(10px,2.6vw,11px)!important;line-height:1.2!important;
+ }
+ html body #page-clans .table-card.minus-mode .cod-clan-value.cod-minus-value{
+  min-height:76px!important;padding:4px 2px!important;
+ }
+ html body #page-clans .table-card.minus-mode .cod-clan-value .cod-minus-pill{
+  min-width:clamp(62px,17vw,78px)!important;
+  min-height:30px!important;padding:5px 7px!important;
+  font-size:clamp(12px,3.5vw,14px)!important;line-height:1.1!important;
+ }
+}
