@@ -1,5 +1,5 @@
 // Minus Donation: one row per Leave event; only rows with a recorded join baseline count toward the verified total.
-const json=(body,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"no-store, no-cache, must-revalidate, max-age=0","Content-Type":"application/json"}});
+const json=(body,status=200,cache="no-store, no-cache, must-revalidate, max-age=0")=>Response.json(body,{status,headers:{"Cache-Control":cache,"Content-Type":"application/json"}});
 const clean=v=>String(v||"").trim().toUpperCase();
 export async function onRequest({request,env}){
  if(request.method!=="GET")return json({ok:false,error:"Method not allowed"},405);
@@ -9,16 +9,17 @@ export async function onRequest({request,env}){
  const base=env.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1",key=env.SUPABASE_SERVICE_ROLE_KEY;
  const headers={apikey:key,Authorization:"Bearer "+key,Accept:"application/json"};
  try{
-  const clanRes=await fetch(base+"/clans?select=tag,name,approved,removed_at&tag=eq."+encodeURIComponent(tag)+"&limit=1",{headers,signal:AbortSignal.timeout(10000)});
+  // Fetch the approved clan record and donation aggregate concurrently.
+  const [clanRes,totalRes]=await Promise.all([
+   fetch(base+"/clans?select=tag,name,approved,removed_at&tag=eq."+encodeURIComponent(tag)+"&limit=1",{headers,signal:AbortSignal.timeout(10000)}),
+   fetch(base+"/rpc/cod_departed_totals",{
+    method:"POST",headers:{...headers,"Content-Type":"application/json"},
+    body:JSON.stringify({p_clan_tags:[tag]}),signal:AbortSignal.timeout(10000)
+   })
+  ]);
   if(!clanRes.ok)return json({ok:false,error:"Could not verify clan"},502);
   const clan=(await clanRes.json())[0];
   if(!clan||!clan.approved||clan.removed_at)return json({ok:false,error:"Clan is not currently approved"},404);
-
-  // Ask the same Postgres aggregate used by the Clan Leaderboard.
-  const totalRes=await fetch(base+"/rpc/cod_departed_totals",{
-   method:"POST",headers:{...headers,"Content-Type":"application/json"},
-   body:JSON.stringify({p_clan_tags:[tag]}),signal:AbortSignal.timeout(10000)
-  });
   if(!totalRes.ok)return json({ok:false,error:"Could not load verified Minus Donation total"},502);
   const totals=await totalRes.json();
   const aggregate=Array.isArray(totals)?totals.find(x=>clean(x.clan_tag)===tag):null;
@@ -59,6 +60,6 @@ export async function onRequest({request,env}){
    player_count:Number(aggregate?.player_count)||0,
    leave_event_count:leaveEvents.length,
    unverified_count:unverifiedCount
-  });
+  },200,"private, max-age=20, stale-while-revalidate=60");
  }catch{return json({ok:false,error:"Minus Donation service could not reach database"},502);}
 }
