@@ -6488,3 +6488,7 @@ body.clan-details-open main.wrap > .intro {
   padding:0!important;
   min-height:0!important;
 }
+
+
+/* Hide only the global Clan Leaderboard title header while a clan detail page is open. Applies to light and dark themes. */
+body.clan-details-open main.wrap > section.intro{display:none!important;margin:0!important;padding:0!important;min-height:0!important;height:0!important;}
