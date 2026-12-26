@@ -5556,3 +5556,21 @@ html.cod-compact-touch #page-clan-details .detail-player-table .player-profile-l
  white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important;
  font-size:clamp(10px,2.9vw,13px)!important;
 }
+
+
+/* Keep long player names on one readable line on compact screens. */
+@media (max-width:760px), (pointer:coarse) and (hover:none) and (orientation:portrait){
+ #page-clan-details .detail-player-table tbody td:nth-child(3){
+  width:40%!important;min-width:0!important;overflow:hidden!important;
+ }
+ #page-clan-details .detail-player-table tbody td:nth-child(3) .player-profile-link{
+  display:block!important;width:100%!important;max-width:100%!important;
+  white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;
+  font-size:clamp(10px,3vw,13px)!important;line-height:1.35!important;
+ }
+}
+html.cod-compact-touch #page-clan-details .detail-player-table tbody td:nth-child(3) .player-profile-link{
+ white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;
+ overflow:hidden!important;text-overflow:ellipsis!important;
+}
