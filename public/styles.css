@@ -7098,3 +7098,89 @@ html body #page-clans .table-card .cod-clan-grid-body>.clan-row>div:nth-child(2)
 html[data-theme="light"] body #page-clans .table-card .cod-clan-grid-head {background:#e8f2fa!important;color:#27415a!important;border-color:#c5d8e8!important;}
 html[data-theme="light"] body #page-clans .table-card .cod-clan-grid-body>.clan-row {background:#f8fbff!important;color:#102b43!important;border-color:#bfd5e7!important;}
 html[data-theme="light"] body #page-clans .table-card .cod-clan-grid-body>.clan-row>div {border-color:#c9d9e7!important;}
+
+
+/* COD v178: Minus Donation is a true four-column layout, with no empty
+   received column. Keep other donation metrics on their existing 5 columns. */
+html body #page-clans .table-card.minus-mode .cod-clan-grid-head {
+ grid-template-columns:minmax(0,9fr) minmax(0,40fr) minmax(0,25.5fr) minmax(0,25.5fr)!important;
+}
+html body #page-clans .table-card.minus-mode .cod-clan-grid-head>div:nth-child(4) {flex-basis:25.5%!important;}
+html body #page-clans .table-card.minus-mode .cod-clan-grid-head>div:nth-child(5) {display:none!important;}
+html body #page-clans .table-card.minus-mode .cod-clan-grid-body>.clan-row {
+ grid-template-columns:minmax(0,9fr) minmax(0,40fr) minmax(0,25.5fr) minmax(0,25.5fr)!important;
+}
+html body #page-clans .table-card.minus-mode .cod-clan-grid-body>.clan-row>.cod-clan-value-empty {display:none!important}
+
+/* Minus Donation history: use the actual four data fields and readable
+   contrast. The previous mobile rules mislabeled player name/tag as RANK/XP. */
+#page-minus-panel .minus-player-name {
+ color:#075b91!important;
+ font-size:13px!important;
+ font-weight:900!important;
+ line-height:1.4!important;
+ opacity:1!important;
+ text-shadow:none!important;
+}
+#page-minus-panel .minus-player-tag {
+ color:#526b82!important;
+ font-size:11px!important;
+ font-weight:700!important;
+ opacity:1!important;
+}
+#page-minus-panel .minus-player-table td,
+#page-minus-panel .minus-player-table td span {
+ opacity:1!important;
+ text-shadow:none!important;
+}
+#page-minus-panel .minus-player-table td:nth-child(1),
+#page-minus-panel .minus-player-table td:nth-child(2) {color:var(--text)!important}
+@media (max-width:760px), (pointer:coarse) and (hover:none) and (orientation:portrait) {
+ #page-minus-panel .minus-player-table tbody {display:grid!important;gap:10px!important;padding:8px!important}
+ #page-minus-panel .minus-player-table tr {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  gap:7px 12px!important;
+  padding:13px!important;
+  min-width:0!important;
+  background:var(--panel)!important;
+  color:var(--text)!important;
+ }
+ #page-minus-panel .minus-player-table td {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:8px!important;
+  min-width:0!important;
+  padding:5px 2px!important;
+  color:var(--text)!important;
+  font-size:11px!important;
+  line-height:1.4!important;
+ }
+ #page-minus-panel .minus-player-table td::before {
+  color:var(--muted)!important;
+  font-size:8px!important;
+  font-weight:900!important;
+  white-space:nowrap!important;
+ }
+ #page-minus-panel .minus-player-table td:nth-child(1) {
+  grid-column:1/-1!important;
+  grid-row:1!important;
+  display:block!important;
+  border-bottom:1px solid var(--line)!important;
+  padding-bottom:8px!important;
+ }
+ #page-minus-panel .minus-player-table td:nth-child(1)::before {content:"PLAYER NAME"!important;display:block!important;margin-bottom:4px}
+ #page-minus-panel .minus-player-table td:nth-child(2) {grid-column:1/-1!important;grid-row:2!important;display:flex!important}
+ #page-minus-panel .minus-player-table td:nth-child(2)::before {content:"PLAYER TAG"!important}
+ #page-minus-panel .minus-player-table td:nth-child(3) {grid-column:1!important;grid-row:3!important;display:flex!important}
+ #page-minus-panel .minus-player-table td:nth-child(3)::before {content:"MINUS DONATION"!important}
+ #page-minus-panel .minus-player-table td:nth-child(4) {grid-column:2!important;grid-row:3!important;display:flex!important}
+ #page-minus-panel .minus-player-table td:nth-child(4)::before {content:"LEFT CLAN"!important}
+ #page-minus-panel .minus-player-table td.empty {grid-column:1/-1!important;display:block!important;text-align:center!important}
+ #page-minus-panel .minus-player-table td.empty::before {content:none!important}
+}
+:root[data-theme="light"] #page-minus-panel .minus-player-name,
+html[data-theme="light"] #page-minus-panel .minus-player-name {color:#075b91!important}
+:root[data-theme="light"] #page-minus-panel .minus-player-tag,
+html[data-theme="light"] #page-minus-panel .minus-player-tag {color:#526b82!important}
