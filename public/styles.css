@@ -6517,3 +6517,18 @@ body.clan-details-open main.wrap > section.intro{display:none!important;visibili
  html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(4),html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(5){font-size:11px!important;line-height:1.35!important;}
  html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) .table-scroll>table>thead>tr>th{padding:10px 3px!important;font-size:10px!important;}
 }
+
+
+/* v155: visibly enlarge leaderboard clan rows on phones (strong override of compact legacy rules). */
+@media (max-width:1000px), (pointer:coarse) and (hover:none){
+ html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row{height:88px!important;}
+ html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td{padding:18px 5px!important;line-height:1.4!important;vertical-align:middle!important;}
+ html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(1){font-size:12px!important;}
+ html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(1)>b{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;font-size:12px!important;}
+ html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(2){font-size:14px!important;line-height:1.4!important;}
+ html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(2) .clan-badge{width:44px!important;height:44px!important;max-width:44px!important;margin:0 7px 4px 0!important;}
+ html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(2)>b,html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(2)>.minus-clan-open{font-size:14px!important;line-height:1.35!important;}
+ html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(2)>small{margin-left:51px!important;font-size:10px!important;}
+ html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(3){font-size:12px!important;line-height:1.4!important;}
+ html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(4),html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(5){font-size:12px!important;line-height:1.4!important;}
+}
