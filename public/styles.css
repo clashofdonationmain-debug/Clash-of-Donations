@@ -7197,3 +7197,22 @@ html[data-theme="light"] #page-minus-panel .minus-player-tag {color:#526b82!impo
 }
 html body #page-clans .table-card.minus-mode .cod-clan-grid-head,
 html body #page-clans .table-card.minus-mode .cod-clan-grid-body>.clan-row{box-sizing:border-box!important;}
+
+
+/* COD v180: restore podium highlights on the first three clan rank numbers. */
+#page-clans .cod-clan-grid-body>.clan-row:nth-child(1) .cod-clan-rank b{
+ background:linear-gradient(145deg,#fff0a6,#e8ad28 58%,#a96a08)!important;
+ color:#352407!important;border:2px solid #ffe08a!important;
+ box-shadow:0 0 0 3px #f4c54b2b,0 0 16px #f2bd3b88,inset 0 1px 3px #fff9!important;
+}
+#page-clans .cod-clan-grid-body>.clan-row:nth-child(2) .cod-clan-rank b{
+ background:linear-gradient(145deg,#f5fbff,#b9c9d8 58%,#71869b)!important;
+ color:#263746!important;border:2px solid #e7f2fc!important;
+ box-shadow:0 0 0 3px #c5d5e42b,0 0 13px #c6d8e888,inset 0 1px 3px #fff!important;
+}
+#page-clans .cod-clan-grid-body>.clan-row:nth-child(3) .cod-clan-rank b{
+ background:linear-gradient(145deg,#ffd1ad,#c87943 58%,#87421e)!important;
+ color:#3b1d0c!important;border:2px solid #f2b184!important;
+ box-shadow:0 0 0 3px #d58b582b,0 0 13px #d58b5888,inset 0 1px 3px #fff8!important;
+}
+:root[data-theme="light"] #page-clans .cod-clan-grid-body>.clan-row:nth-child(-n+3) .cod-clan-rank b{filter:saturate(1.08);}
