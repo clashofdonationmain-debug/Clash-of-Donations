@@ -7720,3 +7720,27 @@ html body #page-clan-details table.detail-player-table tbody > tr > td.cod-pb-ra
     font-size:17px!important;
   }
 }
+
+/* COD v194: keep Android Chrome Desktop-site leaderboard rows flush with the full container. */
+@media screen and (min-width:761px) and (pointer:coarse) and (hover:none) {
+  html body #page-clans .table-card .cod-clan-grid-scroll,
+  html body #page-clans .table-card .cod-clan-grid-body {
+    width:100%!important;max-width:100%!important;min-width:0!important;
+    box-sizing:border-box!important;
+  }
+  html body #page-clans .table-card .cod-clan-grid-head,
+  html body #page-clans .table-card .cod-clan-grid-body>.clan-row {
+    width:100%!important;max-width:100%!important;min-width:0!important;
+    box-sizing:border-box!important;
+  }
+  html body #page-clans .table-card .cod-clan-grid-head {
+    grid-template-columns:minmax(0,9fr) minmax(0,40fr) minmax(0,17fr) minmax(0,17fr) minmax(0,17fr)!important;
+  }
+  html body #page-clans .table-card #clanRows>.clan-row {
+    grid-template-columns:minmax(0,9fr) minmax(0,40fr) minmax(0,17fr) minmax(0,17fr) minmax(0,17fr)!important;
+  }
+  html body #page-clans .table-card.minus-mode .cod-clan-grid-head,
+  html body #page-clans .table-card.minus-mode #clanRows>.clan-row {
+    grid-template-columns:minmax(0,9fr) minmax(0,40fr) minmax(0,25.5fr) minmax(0,25.5fr)!important;
+  }
+}
