@@ -95,7 +95,19 @@ const apiState=document.querySelector('.api-state span'),clanRows=document.getEl
  let list=clans.filter(c=>(String(c.name||'')+' '+String(c.tag||'')).toLowerCase().includes(q));
  if(activeCountry)list=list.filter(c=>String(c.country||c.countryName||c.location||'').toLowerCase()===activeCountry.toLowerCase());
  if(activeClanType)list=list.filter(c=>String(c.category||'ac').toLowerCase()===activeClanType);
- const sort=document.getElementById('clanSort').value;
+ let filtersAutoCleared=false;
+ if(!list.length&&clans.length&&(q||activeCountry||activeClanType)){
+  document.getElementById('clanSearch').value='';
+  document.getElementById('tagFilter').value='';
+  activeCountry='';
+  activeClanType='';
+  document.querySelectorAll('.clan-type').forEach(btn=>btn.classList.remove('active'));
+  list=[...clans];
+  filtersAutoCleared=true;
+  try{localStorage.removeItem(CLAN_SETTINGS_KEY)}catch{}
+ }
+ let sort=document.getElementById('clanSort').value;
+ if(filtersAutoCleared&&sort==='minus_donated'){sort='donated';document.getElementById('clanSort').value='donated';}
  const minusMode=sort==='minus_donated';
  const daily=sort==='daily_donated'||sort==='daily_received';
  const primaryField=sort;
@@ -131,7 +143,7 @@ const apiState=document.querySelector('.api-state span'),clanRows=document.getEl
   if(minusMode)return '<tr class="clan-row" data-clan-tag="'+esc(c.tag)+'" tabindex="0" role="button" aria-label="Open '+esc(c.name)+' details">'+rankCell+clanCell+leaderCell+'<td data-label="MINUS DONATION" class="cod-minus-value"><span class="cod-minus-pill">-'+num(minus)+'</span></td></tr>';
   return '<tr class="clan-row" data-clan-tag="'+esc(c.tag)+'" tabindex="0" role="button" aria-label="Open '+esc(c.name)+' details">'+rankCell+clanCell+leaderCell+'<td data-label="'+esc(receivedFirst?receivedLabel:donatedLabel)+'">'+num(firstValue)+'</td><td data-label="'+esc(receivedFirst?donatedLabel:receivedLabel)+'">'+num(secondValue)+'</td></tr>';
  }).join(''):'<tr><td colspan="5" class="empty">No verified clan records found. Connect the official API to populate this ranking.</td></tr>';
- clanStatus.textContent=list.length?'Showing '+list.length+' verified clans':'No verified clan data connected';
+ clanStatus.textContent=list.length?(filtersAutoCleared?'Saved filters cleared · Showing all '+list.length+' verified clans':'Showing '+list.length+' verified clans'):(clans.length?'No clans match the selected filters':'No verified clan data connected');
 }
 const CLAN_SETTINGS_KEY='cod:leaderboard-settings:v1';
 const clanRemember=document.getElementById('rememberClanSettings');
