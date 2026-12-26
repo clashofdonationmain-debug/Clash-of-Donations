@@ -1,3 +1,12 @@
+/* Detect a real phone even when Chrome requests the desktop-site layout. */
+(function(){
+ const root=document.documentElement;
+ const isCompactTouch=()=>!!(navigator.maxTouchPoints>0 && Math.min(screen.width||innerWidth,screen.height||innerHeight)<=600);
+ const apply=()=>root.classList.toggle('cod-compact-touch',isCompactTouch());
+ apply();
+ window.addEventListener('resize',apply,{passive:true});
+ window.addEventListener('orientationchange',()=>setTimeout(apply,80),{passive:true});
+})();
 /* Register the local official-league image cache. */
 if('serviceWorker' in navigator){
  window.addEventListener('load',()=>navigator.serviceWorker.register('/league-badges-sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}),{once:true});
