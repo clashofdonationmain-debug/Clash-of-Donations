@@ -1389,37 +1389,9 @@ body.minus-modal-open { overflow: hidden !important; }
  #page-clan-details .detail-player-table td:nth-child(5),
  #page-clan-details .detail-player-table td:nth-child(7),
  #page-clan-details .detail-player-table td:nth-child(9){color:#efa4dc}
- /* Only show the two metrics selected by the Hourly / Daily / Total tabs */
- #page-clan-details #detailPlayerRows[data-mode="hourly"] td:nth-child(6),
- #page-clan-details #detailPlayerRows[data-mode="hourly"] td:nth-child(7),
- #page-clan-details #detailPlayerRows[data-mode="hourly"] td:nth-child(8),
- #page-clan-details #detailPlayerRows[data-mode="hourly"] td:nth-child(9){display:none!important}
- #page-clan-details #detailPlayerRows[data-mode="daily"] td:nth-child(4),
- #page-clan-details #detailPlayerRows[data-mode="daily"] td:nth-child(5),
- #page-clan-details #detailPlayerRows[data-mode="daily"] td:nth-child(8),
- #page-clan-details #detailPlayerRows[data-mode="daily"] td:nth-child(9){display:none!important}
- #page-clan-details #detailPlayerRows[data-mode="total"] td:nth-child(4),
- #page-clan-details #detailPlayerRows[data-mode="total"] td:nth-child(5),
- #page-clan-details #detailPlayerRows[data-mode="total"] td:nth-child(6),
- #page-clan-details #detailPlayerRows[data-mode="total"] td:nth-child(7){display:none!important}
- #page-clan-details .detail-player-table thead th:nth-child(6),
- #page-clan-details .detail-player-table thead th:nth-child(7),
- #page-clan-details .detail-player-table thead th:nth-child(8),
- #page-clan-details .detail-player-table thead th:nth-child(9){display:none!important}
- #page-clan-details #detailPlayerRows[data-mode="daily"] ~ thead th:nth-child(4),
- #page-clan-details #detailPlayerRows[data-mode="daily"] ~ thead th:nth-child(5){display:none!important}
- #page-clan-details .detail-player-table:has(#detailPlayerRows[data-mode="daily"]) thead th:nth-child(4),
- #page-clan-details .detail-player-table:has(#detailPlayerRows[data-mode="daily"]) thead th:nth-child(5),
- #page-clan-details .detail-player-table:has(#detailPlayerRows[data-mode="total"]) thead th:nth-child(4),
- #page-clan-details .detail-player-table:has(#detailPlayerRows[data-mode="total"]) thead th:nth-child(5),
- #page-clan-details .detail-player-table:has(#detailPlayerRows[data-mode="total"]) thead th:nth-child(6),
- #page-clan-details .detail-player-table:has(#detailPlayerRows[data-mode="total"]) thead th:nth-child(7){display:none!important}
- #page-clan-details .detail-player-table:has(#detailPlayerRows[data-mode="daily"]) thead th:nth-child(6),
- #page-clan-details .detail-player-table:has(#detailPlayerRows[data-mode="daily"]) thead th:nth-child(7){display:table-cell!important}
- #page-clan-details .detail-player-table:has(#detailPlayerRows[data-mode="total"]) thead th:nth-child(8),
- #page-clan-details .detail-player-table:has(#detailPlayerRows[data-mode="total"]) thead th:nth-child(9){display:table-cell!important}
- #page-clan-details .detail-player-table:has(#detailPlayerRows[data-mode="hourly"]) thead th:nth-child(4),
- #page-clan-details .detail-player-table:has(#detailPlayerRows[data-mode="hourly"]) thead th:nth-child(5){display:table-cell!important}
+ /* The current renderer outputs only five cells: rank, XP, player,
+   and the two metrics for the selected tab. Do not hide cells 4/5.
+   The old nine-column rules below were hiding the live metric cells. */
 }
 
 
