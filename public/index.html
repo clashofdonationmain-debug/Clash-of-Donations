@@ -3619,4 +3619,28 @@ html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:firs
 }
 </style>
 
+
+<style id="cod-mobile-rank-all-rows-v156">
+/* v156: compact-touch has a more specific rank rule; override it for every row. */
+html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(1)>b {
+ display:inline-grid!important;
+ box-sizing:border-box!important;
+ place-items:center!important;
+ width:38px!important;min-width:38px!important;max-width:38px!important;
+ height:38px!important;min-height:38px!important;max-height:38px!important;
+ padding:0!important;margin:0 auto!important;
+ border-radius:50%!important;
+ line-height:1!important;font-size:12px!important;font-weight:900!important;
+ font-family:Arial,system-ui,sans-serif!important;
+ font-variant-numeric:tabular-nums!important;
+ writing-mode:horizontal-tb!important;text-orientation:mixed!important;
+ white-space:nowrap!important;letter-spacing:0!important;
+ position:static!important;float:none!important;transform:none!important;
+}
+html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row:nth-child(n+4)>td:nth-child(1)>b {
+ background:#123b55!important;border:1px solid #26779a!important;
+ color:#dff7ff!important;box-shadow:0 1px 4px #0003!important;
+}
+</style>
+
 </body></html>
