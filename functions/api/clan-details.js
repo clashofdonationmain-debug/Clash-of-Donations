@@ -58,6 +58,23 @@ export async function onRequest({request,env}){
    departedRes?.ok?departedRes.json().catch(()=>[]):Promise.resolve([]),
    snapshotRes?.ok?snapshotRes.json().catch(()=>({})):Promise.resolve({})
   ]);
+  // Fetch authoritative member roles from the official-compatible Clash of Clans API proxy.
+  // Roles are display-only and never inferred from donation or leader-name data.
+  let officialRoles=new Map();
+  if(env.COC_API_TOKEN){
+   try{
+    const roleResponse=await fetch("https://cocproxy.royaleapi.dev/v1/clans/"+encodeURIComponent(tag)+"/members?limit=100",{
+     headers:{Authorization:"Bearer "+env.COC_API_TOKEN,Accept:"application/json"},
+     signal:AbortSignal.timeout(9000),cache:"no-store"
+    });
+    if(roleResponse.ok){
+     const rolePayload=await roleResponse.json();
+     if(Array.isArray(rolePayload.items)){
+      officialRoles=new Map(rolePayload.items.map(item=>[clean(item.tag),["leader","coLeader","elder","member"].includes(item.role)?item.role:null]));
+     }
+    }
+   }catch{}
+  }
   const activePlayerTags=new Set(activeMembers.map(m=>clean(m.player_tag)));
   const departed=departedRows[0]||{};
   const minusDonated=Number(departed.donated)||0;
@@ -125,6 +142,7 @@ export async function onRequest({request,env}){
    const dFirst=useFirstDay||!beforeDayIsFresh;
    return {
     player_tag:playerTag,player_name:r.player_name,exp_level:Number(r.exp_level)||0,
+    role:officialRoles.get(playerTag)||null,
     total_donated:Number(r.donations)||0,total_received:Number(r.donations_received)||0,
     hourly_donated:change(r,h,"donations",hourStart,hFirst),
     hourly_received:change(r,h,"donations_received",hourStart,hFirst),
