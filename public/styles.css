@@ -7322,3 +7322,35 @@ html[data-theme="dark"] body #page-clans .table-card.minus-mode .cod-clan-value 
   font-size:clamp(14px,4vw,17px)!important;
  }
 }
+
+
+/* COD v183: desktop-width leaderboard must occupy the complete content card.
+   Prevent desktop/tablet viewport rules from leaving an unused right gutter. */
+html body #page-clans,
+html body #page-clans.active,
+html body #page-clans .table-card,
+html body #page-clans .table-card .cod-clan-grid-scroll,
+html body #page-clans .table-card .cod-clan-grid-head,
+html body #page-clans .table-card .cod-clan-grid-body {
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ box-sizing:border-box!important;
+}
+html body #page-clans .table-card .cod-clan-grid-body>.clan-row {
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ justify-self:stretch!important;
+ box-sizing:border-box!important;
+}
+@media (min-width:761px) {
+ html body #page-clans .table-card .cod-clan-grid-head,
+ html body #page-clans .table-card .cod-clan-grid-body>.clan-row {
+  grid-template-columns:minmax(54px,9fr) minmax(180px,40fr) minmax(100px,17fr) minmax(100px,17fr) minmax(100px,17fr)!important;
+ }
+ html body #page-clans .table-card.minus-mode .cod-clan-grid-head,
+ html body #page-clans .table-card.minus-mode .cod-clan-grid-body>.clan-row {
+  grid-template-columns:minmax(54px,9fr) minmax(180px,40fr) minmax(130px,25.5fr) minmax(130px,25.5fr)!important;
+ }
+}
