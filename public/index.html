@@ -1014,4 +1014,46 @@ html,body{max-width:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 })();
 </script>
 
+<script>
+/* Emergency leaderboard renderer: keeps verified clans visible if the main app renderer fails. */
+window.addEventListener('load', () => {
+  setTimeout(async () => {
+    const body = document.getElementById('clanRows');
+    const status = document.getElementById('clanStatus');
+    if (!body || body.querySelector('tr[data-clan-tag]')) return;
+    try {
+      const response = await fetch('/api/clans', {headers:{Accept:'application/json'}, cache:'no-store'});
+      if (!response.ok) throw new Error('Clan API returned ' + response.status);
+      const payload = await response.json();
+      if (!Array.isArray(payload.clans)) throw new Error('Invalid clan API response');
+      const clans = payload.clans.filter(c => c && c.tag && c.approved !== false)
+        .sort((a,b) => (Number(b.donated)||0) - (Number(a.donated)||0));
+      if (!clans.length) {
+        if (status) status.textContent = payload.error || 'No approved clan data returned by the API';
+        return;
+      }
+      const safe = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+      const number = value => Number(value||0).toLocaleString('en-IN');
+      body.innerHTML = clans.map((c,i) => {
+        const tag = safe(c.tag);
+        const name = safe(c.name || 'Unnamed Clan');
+        const badge = /^https:\/\//.test(c.badge_url||'') ? safe(c.badge_url) : '/clan-badge-fallback.svg';
+        return '<tr class="clan-row" data-clan-tag="'+tag+'" tabindex="0"><td data-label="RANK"><b>'+(i+1)+'</b></td><td data-label="CLAN"><img class="clan-badge" src="'+badge+'" alt="" loading="lazy" decoding="async"><b>'+name+'</b><br><small>'+tag+'</small></td><td data-label="LEADER">'+safe(c.leader||'—')+'</td><td data-label="TOTAL DONATED">'+number(c.donated)+'</td><td data-label="TOTAL RECEIVED">'+number(c.received)+'</td></tr>';
+      }).join('');
+      if (status) status.textContent = 'Showing ' + clans.length + ' verified clans · fallback display';
+      body.querySelectorAll('tr[data-clan-tag]').forEach(row => {
+        const open = () => {
+          if (typeof window.openClanDetails === 'function') window.openClanDetails(row.dataset.clanTag);
+          else location.href = '/clan/' + encodeURIComponent(row.dataset.clanTag);
+        };
+        row.addEventListener('click', open);
+        row.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); }});
+      });
+    } catch (error) {
+      if (status) status.textContent = 'Clan display error: ' + (error.message || 'Could not load verified clans');
+      console.error('COD fallback clan renderer:', error);
+    }
+  }, 2500);
+}, {once:true});
+</script>
 </body></html>
