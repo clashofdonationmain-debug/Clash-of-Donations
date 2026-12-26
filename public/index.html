@@ -3502,4 +3502,55 @@ html[data-theme="light"] body #page-clan-details table.detail-player-table tbody
 }
 </style>
 
+
+<style id="cod-top3-clean-highlight-rank-center-v153">
+/* v153: remove oversized podium row fills; keep subtle medal circles and centered rank digits. */
+html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row:nth-child(1)>td,
+html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row:nth-child(2)>td,
+html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row:nth-child(3)>td {
+ background:var(--cod-clan-row-bg, #102033)!important;
+ border-bottom-color:#294257!important;
+}
+html[data-theme="dark"] body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row:nth-child(1)>td,
+html[data-theme="dark"] body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row:nth-child(2)>td,
+html[data-theme="dark"] body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row:nth-child(3)>td {
+ background:#0d1b2a!important;
+ border-bottom-color:#263e52!important;
+}
+html:not([data-theme="dark"]) body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row:nth-child(1)>td,
+html:not([data-theme="dark"]) body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row:nth-child(2)>td,
+html:not([data-theme="dark"]) body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row:nth-child(3)>td {
+ background:#f7fbff!important;
+ border-bottom-color:#d7e3ed!important;
+}
+html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row:nth-child(1)>td:nth-child(1)>b,
+html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row:nth-child(2)>td:nth-child(1)>b,
+html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row:nth-child(3)>td:nth-child(1)>b {
+ display:inline-grid!important;place-items:center!important;
+ box-sizing:border-box!important;width:38px!important;height:38px!important;
+ min-width:38px!important;max-width:38px!important;min-height:38px!important;
+ margin:0 auto!important;padding:0!important;
+ position:relative!important;top:0!important;transform:none!important;
+ border-radius:50%!important;font-family:Arial,system-ui,sans-serif!important;
+ font-size:13px!important;font-weight:900!important;line-height:1!important;
+ text-align:center!important;vertical-align:middle!important;
+ font-variant-numeric:tabular-nums!important;
+}
+html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row:nth-child(1)>td:nth-child(1)>b {
+ background:linear-gradient(145deg,#f5d77c,#c99a32)!important;
+ border:2px solid #f8e6ad!important;color:#463008!important;
+ box-shadow:0 1px 5px #0002!important;
+}
+html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row:nth-child(2)>td:nth-child(1)>b {
+ background:linear-gradient(145deg,#e8eef3,#9eafbd)!important;
+ border:2px solid #d7e0e7!important;color:#263c4d!important;
+ box-shadow:0 1px 5px #0002!important;
+}
+html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row:nth-child(3)>td:nth-child(1)>b {
+ background:linear-gradient(145deg,#e8b995,#ad704b)!important;
+ border:2px solid #f0d0b8!important;color:#482614!important;
+ box-shadow:0 1px 5px #0002!important;
+}
+</style>
+
 </body></html>
