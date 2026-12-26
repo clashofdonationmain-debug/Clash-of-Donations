@@ -144,21 +144,32 @@ const apiState=document.querySelector('.api-state span'),clanRows=document.getEl
   return '<tr class="clan-row" data-clan-tag="'+esc(c.tag)+'" tabindex="0" role="button" aria-label="Open '+esc(c.name)+' details">'+rankCell+clanCell+leaderCell+'<td data-label="'+esc(receivedFirst?receivedLabel:donatedLabel)+'">'+num(firstValue)+'</td><td data-label="'+esc(receivedFirst?donatedLabel:receivedLabel)+'">'+num(secondValue)+'</td></tr>';
  }).join(''):'<tr><td colspan="5" class="empty">No verified clan records found. Connect the official API to populate this ranking.</td></tr>';
  clanStatus.textContent=list.length?(filtersAutoCleared?'Saved filters cleared · Showing all '+list.length+' verified clans':'Showing '+list.length+' verified clans'):(clans.length?'No clans match the selected filters':'No verified clan data connected');
- // Force the actual DOM table geometry on touch devices. This bypasses legacy
- // responsive card/grid declarations that can otherwise collapse table cells.
+ // Define the leaderboard columns explicitly with a COLGROUP. Cell widths alone
+ // are unreliable when older responsive rules change table-row display modes.
  const clanTable=document.querySelector('#page-clans .table-card .table-scroll table');
  const touchLayout=!!(navigator.maxTouchPoints>0 || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent));
  if(clanTable&&touchLayout){
   const scroll=clanTable.closest('.table-scroll');
+  const card=clanTable.closest('.table-card');
   const widths=minusMode?['7%','38%','25%','30%']:['7%','29%','21%','21.5%','21.5%'];
   const force=(el,prop,value)=>el.style.setProperty(prop,value,'important');
-  if(scroll){force(scroll,'display','block');force(scroll,'width','100%');force(scroll,'max-width','100%');force(scroll,'min-width','0');force(scroll,'overflow-x','hidden');}
-  force(clanTable,'display','table');force(clanTable,'width','100%');force(clanTable,'min-width','0');force(clanTable,'max-width','100%');force(clanTable,'table-layout','fixed');force(clanTable,'border-collapse','collapse');
-  clanTable.querySelectorAll('thead,tbody').forEach(el=>force(el,'display',el.tagName==='THEAD'?'table-header-group':'table-row-group'));
+  [card,scroll].forEach(el=>{if(!el)return;force(el,'display','block');force(el,'box-sizing','border-box');force(el,'width','100%');force(el,'max-width','100%');force(el,'min-width','0');});
+  force(scroll,'overflow-x','hidden');force(scroll,'overflow-y','visible');
+  force(clanTable,'display','table');force(clanTable,'box-sizing','border-box');
+  force(clanTable,'width','100%');force(clanTable,'min-width','0');force(clanTable,'max-width','100%');
+  force(clanTable,'table-layout','fixed');force(clanTable,'border-collapse','collapse');
+  let cols=clanTable.querySelector('colgroup');
+  if(!cols){cols=document.createElement('colgroup');clanTable.insertBefore(cols,clanTable.firstChild);}
+  cols.replaceChildren(...widths.map(width=>{const col=document.createElement('col');col.style.width=width;return col;}));
+  clanTable.querySelectorAll('thead').forEach(el=>force(el,'display','table-header-group'));
+  clanTable.querySelectorAll('tbody').forEach(el=>force(el,'display','table-row-group'));
   clanTable.querySelectorAll('tr').forEach(row=>force(row,'display','table-row'));
-  clanTable.querySelectorAll('th,td').forEach((cell,index)=>{
-   force(cell,'display','table-cell');force(cell,'box-sizing','border-box');force(cell,'min-width','0');force(cell,'max-width','none');force(cell,'position','static');force(cell,'float','none');force(cell,'white-space','normal');force(cell,'overflow','hidden');force(cell,'vertical-align','middle');
-   const col=index%widths.length;force(cell,'width',widths[col]);force(cell,'padding','8px 3px');
+  clanTable.querySelectorAll('th,td').forEach(cell=>{
+   force(cell,'display','table-cell');force(cell,'box-sizing','border-box');
+   force(cell,'min-width','0');force(cell,'max-width','none');
+   force(cell,'position','static');force(cell,'float','none');
+   force(cell,'white-space','normal');force(cell,'overflow','hidden');
+   force(cell,'vertical-align','middle');force(cell,'padding','8px 3px');
   });
  }
 
