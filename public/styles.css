@@ -6481,3 +6481,10 @@ html[data-theme="dark"].cod-compact-touch body #page-clans .table-card:not(.minu
   color:#edf7ff!important;
 }
 
+/* COD: remove the redundant page-title hero only while viewing Clan Details. */
+body.clan-details-open main.wrap > .intro {
+  display:none!important;
+  margin:0!important;
+  padding:0!important;
+  min-height:0!important;
+}
