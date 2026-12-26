@@ -10,19 +10,33 @@ export async function onRequest({ request, env }) {
     return Response.json({ clans: [], configured: false, message: "Supabase secrets are not configured." }, { headers });
   }
   const base = env.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1";
-  const url = base + "/clans?select=tag,name,leader_name,description,category,badge_url,approved,removed_at,tracking_started_at,clan_snapshots(donated,received,captured_at)&clan_snapshots.order=captured_at.desc&clan_snapshots.limit=1&order=name.asc";
+  const dbHeaders = {
+    "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
+    "Authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
+    "Accept": "application/json"
+  };
+  const url = base + "/clans?select=tag,name,leader_name,description,category,badge_url,approved,removed_at,tracking_started_at&order=name.asc";
   try {
-    const upstream = await fetch(url, {
-      headers: {
-        "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
-        "Authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
-        "Accept": "application/json"
-      }, signal: AbortSignal.timeout(8000)
-    });
+    const upstream = await fetch(url, { headers: dbHeaders, signal: AbortSignal.timeout(8000) });
     if (!upstream.ok) {
-      return Response.json({ clans: [], configured: true, error: "Supabase query failed." }, { status: 502, headers });
+      return Response.json({ clans: [], configured: true, error: "Supabase clan query failed." }, { status: 502, headers });
     }
     const rows = await upstream.json();
+    // Fetch only the latest snapshots for the approved clan tags. Avoid embedding the
+    // 42k-row snapshot history into the clans query, which can stall Pages Functions.
+    const activeTags = rows.filter(row => row.approved === true && !row.removed_at).map(row => row.tag);
+    const snapshotByTag = new Map();
+    if (activeTags.length) {
+      const tagFilter = activeTags.map(tag => '"' + String(tag).replace(/"/g, '') + '"').join(",");
+      const snapshotUrl = base + "/clan_snapshots?select=clan_tag,donated,received,captured_at&clan_tag=in.(" + encodeURIComponent(tagFilter) + ")&order=captured_at.desc&limit=5000";
+      const snapshotRes = await fetch(snapshotUrl, { headers: dbHeaders, signal: AbortSignal.timeout(5000) });
+      if (snapshotRes.ok) {
+        const snapshots = await snapshotRes.json();
+        for (const snapshot of snapshots) {
+          if (!snapshotByTag.has(snapshot.clan_tag)) snapshotByTag.set(snapshot.clan_tag, snapshot);
+        }
+      }
+    }
     const approvedTags = rows.filter(row => row.approved === true).map(row => row.tag);
     let departedRows = [];
     if (approvedTags.length) {
@@ -64,9 +78,7 @@ export async function onRequest({ request, env }) {
     const activeRows = rows.filter(row => row.approved === true && !row.removed_at); 
     const banned = rows.filter(row => row.removed_at).map(row => ({tag:row.tag,name:row.name,badge_url:row.badge_url||null,removed_at:row.removed_at}));
     const clans = activeRows.map(row => {
-      const snapshots = Array.isArray(row.clan_snapshots) ? row.clan_snapshots : [];
-      snapshots.sort((a,b) => String(b.captured_at).localeCompare(String(a.captured_at)));
-      const latest = snapshots[0] || {};
+      const latest = snapshotByTag.get(row.tag) || {};
       const minus = minusByClan.get(row.tag) || { donated: 0, player_count: 0 };
       return {
         tag: row.tag,
