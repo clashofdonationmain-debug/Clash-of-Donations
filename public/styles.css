@@ -6580,3 +6580,30 @@ body.clan-details-open main.wrap > section.intro{display:none!important;visibili
  html[data-theme="dark"] body #page-clans .table-card:not(.minus-mode){background:#0e1c2d!important;border-color:#244f70!important;}
  html[data-theme="dark"] body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td{background:#14283d!important;color:#e8f5ff!important;border-color:#285477!important;}
 }
+
+
+/* COD CLAN IDENTITY FLEX AND COLUMN WIDTH HARD FIX v169: override legacy mobile card/grid rules for the current clan identity markup. */
+@media screen and (max-width:760px) {
+ html body #page-clans .table-card:not(.minus-mode) .table-scroll {display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:hidden!important;overflow-y:visible!important;box-sizing:border-box!important;}
+ html body #page-clans .table-card:not(.minus-mode) .table-scroll>table {display:table!important;width:100%!important;max-width:100%!important;min-width:0!important;table-layout:fixed!important;border-collapse:separate!important;border-spacing:0 7px!important;}
+ html body #page-clans .table-card:not(.minus-mode) #clanRows {display:table-row-group!important;width:100%!important;}
+ html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row {display:table-row!important;position:static!important;width:100%!important;height:92px!important;min-height:92px!important;grid-template-columns:none!important;grid-template-areas:none!important;}
+ html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td {display:table-cell!important;position:static!important;float:none!important;box-sizing:border-box!important;min-width:0!important;max-width:none!important;height:92px!important;min-height:92px!important;padding:7px 3px!important;vertical-align:middle!important;overflow:hidden!important;writing-mode:horizontal-tb!important;word-break:normal!important;overflow-wrap:normal!important;}
+ html body #page-clans .table-card:not(.minus-mode) .table-scroll>table>thead>tr>th:nth-child(1),html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(1){width:11%!important;text-align:center!important;}
+ html body #page-clans .table-card:not(.minus-mode) .table-scroll>table>thead>tr>th:nth-child(2),html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(2){width:36%!important;text-align:left!important;}
+ html body #page-clans .table-card:not(.minus-mode) .table-scroll>table>thead>tr>th:nth-child(3),html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(3){width:19%!important;text-align:center!important;}
+ html body #page-clans .table-card:not(.minus-mode) .table-scroll>table>thead>tr>th:nth-child(4),html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(4),
+ html body #page-clans .table-card:not(.minus-mode) .table-scroll>table>thead>tr>th:nth-child(5),html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(5){width:17%!important;text-align:center!important;}
+ html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(2) {overflow:hidden!important;padding:7px 5px!important;white-space:normal!important;}
+ html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(2) .cod-clan-identity {display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;width:100%!important;min-width:0!important;max-width:100%!important;overflow:hidden!important;writing-mode:horizontal-tb!important;}
+ html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(2) .cod-clan-identity>.clan-badge {display:block!important;float:none!important;flex:0 0 42px!important;width:42px!important;height:42px!important;min-width:42px!important;max-width:42px!important;margin:0!important;object-fit:contain!important;}
+ html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(2) .cod-clan-copy {display:flex!important;flex:1 1 0!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:flex-start!important;justify-content:center!important;gap:3px!important;width:auto!important;min-width:0!important;max-width:100%!important;margin:0!important;padding:0!important;overflow:hidden!important;white-space:normal!important;writing-mode:horizontal-tb!important;letter-spacing:normal!important;}
+ html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(2) .cod-clan-copy>b,
+ html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(2) .cod-clan-copy>small {display:block!important;float:none!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;padding:0!important;white-space:normal!important;word-break:normal!important;overflow-wrap:anywhere!important;writing-mode:horizontal-tb!important;letter-spacing:normal!important;}
+ html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(2) .cod-clan-copy>b {font-size:12px!important;line-height:1.25!important;font-weight:900!important;}
+ html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(2) .cod-clan-copy>small {font-size:8px!important;line-height:1.2!important;}
+ html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(3),
+ html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(4),
+ html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(5) {font-size:10px!important;line-height:1.2!important;font-weight:850!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;}
+ html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td::before {display:none!important;content:none!important;}
+}
