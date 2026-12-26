@@ -60,21 +60,27 @@ export async function onRequest({request,env}){
   ]);
   // Use the same official clan endpoint as the scheduled sync. Its memberList
   // contains the authoritative role for every current member.
-  let officialRoles=new Map();
+  let officialRoles=new Map(),roleSourceStatus="unavailable";
   if(env.COC_API_TOKEN){
    try{
     const roleResponse=await fetch("https://cocproxy.royaleapi.dev/v1/clans/"+encodeURIComponent(tag),{
      headers:{Authorization:"Bearer "+env.COC_API_TOKEN,Accept:"application/json"},
-     signal:AbortSignal.timeout(9000),cache:"no-store"
+     signal:AbortSignal.timeout(12000),cache:"no-store"
     });
+    roleSourceStatus="http-"+roleResponse.status;
     if(roleResponse.ok){
      const rolePayload=await roleResponse.json();
      if(Array.isArray(rolePayload.memberList)){
-      officialRoles=new Map(rolePayload.memberList.map(item=>[clean(item.tag),["leader","coLeader","elder","member"].includes(item.role)?item.role:null]));
-     }
+      officialRoles=new Map(rolePayload.memberList.map(item=>{
+       const raw=String(item.role||"").trim().toLowerCase().replace(/[ _-]/g,"");
+       const role=raw==="leader"?"leader":raw==="coleader"?"coLeader":raw==="elder"?"elder":raw==="member"?"member":null;
+       return [clean(item.tag),role];
+      }).filter(([playerTag,role])=>playerTag&&role));
+      roleSourceStatus="ok";
+     }else roleSourceStatus="member-list-missing";
     }
-   }catch{}
-  }
+   }catch(error){roleSourceStatus="request-failed";}
+  }else roleSourceStatus="token-missing";
   const activePlayerTags=new Set(activeMembers.map(m=>clean(m.player_tag)));
   const departed=departedRows[0]||{};
   const minusDonated=Number(departed.donated)||0;
@@ -152,7 +158,7 @@ export async function onRequest({request,env}){
    };
   }).sort((a,b)=>b.total_donated-a.total_donated);
   const updated=players.reduce((v,r)=>!v||new Date(r.captured_at)>new Date(v)?r.captured_at:v,null);
-  const response=json({ok:true,clan:{tag:clan.tag,name:clan.name,leader:clan.leader_name,leader_player_tag:clan.leader_player_tag,description:clan.description,badge_url:clan.badge_url,total_donated:Number(clanLatest.donated)||0,total_received:Number(clanLatest.received)||0,minus_donated:minusDonated,minus_received:minusReceived,member_count:activeMembers.length||Number(clanLatest.member_count)||players.length},players,periods:{hour_start:p.hourly.toISOString(),daily_start:p.daily.toISOString(),timezone:"Asia/Kolkata"},updated_at:updated});
+  const response=json({ok:true,clan:{tag:clan.tag,name:clan.name,leader:clan.leader_name,leader_player_tag:clan.leader_player_tag,description:clan.description,badge_url:clan.badge_url,total_donated:Number(clanLatest.donated)||0,total_received:Number(clanLatest.received)||0,minus_donated:minusDonated,minus_received:minusReceived,member_count:activeMembers.length||Number(clanLatest.member_count)||players.length},players,role_debug:{source:roleSourceStatus,matched:players.filter(player=>player.role).length,received:officialRoles.size},periods:{hour_start:p.hourly.toISOString(),daily_start:p.daily.toISOString(),timezone:"Asia/Kolkata"},updated_at:updated});
   try{await caches.default.put(cacheKey,response.clone());}catch{}
   return response;
  }catch{return json({ok:false,error:"Clan detail service could not reach Supabase"},502);}
