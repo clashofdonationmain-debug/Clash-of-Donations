@@ -2,7 +2,14 @@
 (function(){
  const root=document.documentElement;
  const isCompactTouch=()=>!!(navigator.maxTouchPoints>0 && Math.min(screen.width||innerWidth,screen.height||innerHeight)<=600);
- const apply=()=>root.classList.toggle('cod-compact-touch',isCompactTouch());
+ const apply=()=>{
+  const compact=isCompactTouch();
+  root.classList.toggle('cod-compact-touch',compact);
+  if(compact){
+   let viewport=document.querySelector('meta[name="viewport"]');
+   if(viewport)viewport.setAttribute('content','width=device-width, initial-scale=1');
+  }
+ };
  apply();
  window.addEventListener('resize',apply,{passive:true});
  window.addEventListener('orientationchange',()=>setTimeout(apply,80),{passive:true});
