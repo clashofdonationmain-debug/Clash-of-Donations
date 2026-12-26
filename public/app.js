@@ -402,7 +402,7 @@ async function loadClanDetails(tag,force=false){
  if(cached?.data){
   try{applyClanDetailPayload(cached.data,clean);}catch(error){console.warn('COD cached clan detail invalid',error);cached=null;}
  }
- if(rows&&!cached?.data){rows.dataset.loaded='';rows.innerHTML='<tr><td colspan="9" class="empty">Loading verified clan player snapshots…</td></tr>';}
+ if(rows&&!cached?.data){rows.dataset.loaded='';rows.innerHTML='<tr><td colspan="5" class="empty">Loading verified clan player snapshots…</td></tr>';}
  const status=document.getElementById('detailPlayerStatus');
  if(status)status.textContent=cached?.data?'Showing saved verified clan data · Checking for updates…':'Loading clan details…';
  const task=(async()=>{
@@ -427,7 +427,7 @@ async function loadClanDetails(tag,force=false){
     try{applyClanDetailPayload(cached.data,clean);}catch{}
     if(status)status.textContent='Showing saved verified data · Live refresh failed: '+(error?.message||'Please retry.');
    }else{
-    if(rows)rows.innerHTML='<tr><td colspan="9" class="empty">'+esc(error?.message||'Could not load verified clan players.')+'</td></tr>';
+    if(rows)rows.innerHTML='<tr><td colspan="5" class="empty">'+esc(error?.message||'Could not load verified clan players.')+'</td></tr>';
     if(status)status.textContent=error?.name==='TimeoutError'||error?.name==='AbortError'?'Clan data request timed out. Tap Retry or reopen the clan.':'Verified clan data unavailable · '+(error?.message||'Please retry.');
     document.getElementById('detailDescription').textContent='Clan description could not be loaded. Please retry.';
    }
