@@ -7354,3 +7354,52 @@ html body #page-clans .table-card .cod-clan-grid-body>.clan-row {
   grid-template-columns:minmax(54px,9fr) minmax(180px,40fr) minmax(130px,25.5fr) minmax(130px,25.5fr)!important;
  }
 }
+
+ 
+/* COD v184: desktop-site mode — stretch the complete leaderboard to the card width.
+   Keep this override desktop-only so the approved mobile layout is unchanged. */
+@media screen and (min-width:761px) {
+ html body #page-clans,
+ html body #page-clans.active,
+ html body #page-clans > .table-card,
+ html body #page-clans > .table-card .cod-clan-grid-scroll,
+ html body #page-clans > .table-card .cod-clan-grid-head,
+ html body #page-clans > .table-card .cod-clan-grid-body {
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  box-sizing:border-box!important;
+ }
+ html body #page-clans > .table-card .cod-clan-grid-head {
+  display:grid!important;
+  grid-template-columns:minmax(54px,9fr) minmax(240px,40fr) minmax(130px,17fr) minmax(130px,17fr) minmax(130px,17fr)!important;
+  align-items:stretch!important;
+ }
+ html body #page-clans > .table-card .cod-clan-grid-body {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  justify-items:stretch!important;
+  align-items:stretch!important;
+  padding-left:0!important;
+  padding-right:0!important;
+ }
+ html body #page-clans > .table-card .cod-clan-grid-body > .clan-row {
+  display:grid!important;
+  grid-template-columns:minmax(54px,9fr) minmax(240px,40fr) minmax(130px,17fr) minmax(130px,17fr) minmax(130px,17fr)!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  justify-self:stretch!important;
+  align-self:stretch!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  box-sizing:border-box!important;
+ }
+ html body #page-clans > .table-card.minus-mode .cod-clan-grid-head,
+ html body #page-clans > .table-card.minus-mode .cod-clan-grid-body > .clan-row {
+  grid-template-columns:minmax(54px,9fr) minmax(240px,40fr) minmax(160px,25.5fr) minmax(160px,25.5fr)!important;
+ }
+}
