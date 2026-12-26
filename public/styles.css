@@ -7364,7 +7364,6 @@ html body #page-clans .table-card .cod-clan-grid-body>.clan-row {
 /* COD v185: page navigation guard — a clan detail route must replace the
    leaderboard page, never appear underneath it, in either color theme. */
 html body.clan-details-open #page-clans,
-html body.clan-details-open #page-minus-panel,
 html body.clan-details-open #page-players,
 html body.clan-details-open #page-levels,
 html body.clan-details-open #page-player-details,
@@ -7374,6 +7373,9 @@ html body.clan-details-open #page-tools {
  display:none!important;
 }
 html body.clan-details-open #page-clan-details.active {
+ display:block!important;
+}
+html body.clan-details-open #page-minus-panel.active {
  display:block!important;
 }
 html body:not(.clan-details-open) #page-clan-details {
@@ -7784,3 +7786,5 @@ html body #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body>.clan-
   display:grid!important;width:100%!important;max-width:100%!important;min-width:0!important;
   grid-template-columns:minmax(0,9fr) minmax(0,40fr) minmax(0,18fr) minmax(0,33fr)!important;
 }
+\n\n/* COD v199: show the Minus Donation detail page when the shared detail-route class is active. */
+html body.clan-details-open #page-minus-panel.active{display:block!important;visibility:visible!important;opacity:1!important;}
