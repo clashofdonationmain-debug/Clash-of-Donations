@@ -3911,4 +3911,73 @@ html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-
 }
 </style>
 
+
+<style id="cod-mobile-clan-table-compact-alignment-v160">
+/* COD MOBILE CLAN TABLE COMPACT ALIGNMENT v160: five columns fit viewport; keep rank and clan badge fully inside their own cells. */
+@media (max-width: 760px) and (pointer: coarse) {
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) .table-scroll {
+  display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  overflow-x:hidden!important;overflow-y:visible!important;padding:0!important;
+ }
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) .table-scroll>table {
+  display:table!important;width:100%!important;min-width:0!important;max-width:100%!important;
+  table-layout:fixed!important;border-collapse:collapse!important;border-spacing:0!important;
+ }
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) .table-scroll>table>thead>tr>th,
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td {
+  box-sizing:border-box!important;min-width:0!important;max-width:none!important;
+  overflow:hidden!important;padding:8px 2px!important;vertical-align:middle!important;
+ }
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) .table-scroll>table>thead>tr>th:nth-child(1),
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(1) {width:11%!important;text-align:center!important;}
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) .table-scroll>table>thead>tr>th:nth-child(2),
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(2) {width:29%!important;text-align:left!important;}
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) .table-scroll>table>thead>tr>th:nth-child(3),
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(3) {width:20%!important;text-align:center!important;}
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) .table-scroll>table>thead>tr>th:nth-child(4),
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(4),
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) .table-scroll>table>thead>tr>th:nth-child(5),
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(5) {width:20%!important;text-align:center!important;}
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row {height:88px!important;}
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td {height:88px!important;min-height:88px!important;line-height:1.25!important;}
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(1) {padding-left:3px!important;padding-right:3px!important;overflow:visible!important;}
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(1)>b {
+  display:inline-grid!important;place-items:center!important;box-sizing:border-box!important;
+  width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;
+  max-width:38px!important;max-height:38px!important;margin:0 auto!important;padding:0!important;
+  font-size:11px!important;line-height:1!important;transform:none!important;
+ }
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(2) {padding-left:4px!important;padding-right:3px!important;}
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(2) .clan-badge {
+  display:block!important;float:left!important;box-sizing:border-box!important;
+  width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;
+  margin:0 4px 3px 0!important;object-fit:contain!important;
+ }
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(2)>b,
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(2)>.minus-clan-open {
+  display:block!important;width:auto!important;max-width:100%!important;margin:0!important;
+  font-size:11px!important;line-height:1.2!important;font-weight:800!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;
+ }
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(2)>small {
+  display:block!important;clear:both!important;margin:3px 0 0!important;
+  font-size:8px!important;line-height:1.15!important;white-space:normal!important;overflow-wrap:anywhere!important;
+ }
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(3) {
+  font-size:10px!important;line-height:1.2!important;font-weight:700!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;text-align:center!important;
+ }
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(4),
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(5) {
+  font-size:10px!important;line-height:1.15!important;font-weight:800!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;text-align:center!important;
+  font-variant-numeric:tabular-nums!important;
+ }
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) .table-scroll>table>thead>tr>th {
+  font-size:8px!important;line-height:1.15!important;padding:8px 1px!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;text-align:center!important;
+ }
+}
+</style>
+
 </body></html>
