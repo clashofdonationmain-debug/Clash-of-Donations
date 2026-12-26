@@ -7657,3 +7657,14 @@ html body #page-clan-details #detailPlayerRows[data-mode] > tr > td:nth-child(5)
   font-size:12px!important;font-weight:900!important;
  }
 }
+
+/* Rank cell is deliberately plain; the only visible badge is the numbered span. */
+html body #page-clan-details table.detail-player-table tbody > tr > td.cod-pb-rank::before,
+html body #page-clan-details table.detail-player-table tbody > tr > td.cod-pb-rank::after{
+ content:none!important;display:none!important;width:0!important;height:0!important;
+ border:0!important;background:none!important;box-shadow:none!important;
+}
+html body #page-clan-details table.detail-player-table tbody > tr > td.cod-pb-rank{
+ border:0!important;border-radius:0!important;outline:0!important;
+ box-shadow:none!important;background:transparent!important;
+}
