@@ -6961,3 +6961,50 @@ html body #page-clans .table-card .cod-clan-grid-body>.clan-row>div {
   grid-template-columns:minmax(70px,.7fr) minmax(220px,2.5fr) minmax(130px,1.2fr) minmax(130px,1fr) minmax(130px,1fr)!important;
  }
 }
+
+
+/* COD v175: make header a single horizontal flex row; do not let legacy
+   grid/table rules stack the five headings vertically. */
+html body #page-clans .table-card .cod-clan-grid-head {
+ display:flex!important;
+ flex-direction:row!important;
+ flex-wrap:nowrap!important;
+ align-items:stretch!important;
+ justify-content:stretch!important;
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ height:auto!important;
+ min-height:46px!important;
+ overflow:hidden!important;
+}
+html body #page-clans .table-card .cod-clan-grid-head>div {
+ display:flex!important;
+ flex:0 0 auto!important;
+ flex-direction:row!important;
+ align-items:center!important;
+ justify-content:center!important;
+ box-sizing:border-box!important;
+ width:auto!important;
+ min-width:0!important;
+ max-width:none!important;
+ min-height:46px!important;
+ height:auto!important;
+ margin:0!important;
+ padding:6px 2px!important;
+ font-family:Inter,system-ui,Arial,sans-serif!important;
+ font-size:clamp(7px,1.55vw,10px)!important;
+ font-weight:900!important;
+ line-height:1.15!important;
+ letter-spacing:0!important;
+ text-align:center!important;
+ white-space:normal!important;
+ overflow-wrap:anywhere!important;
+ word-break:normal!important;
+ writing-mode:horizontal-tb!important;
+}
+html body #page-clans .table-card .cod-clan-grid-head>div:nth-child(1){flex-basis:9%!important;}
+html body #page-clans .table-card .cod-clan-grid-head>div:nth-child(2){flex-basis:40%!important;}
+html body #page-clans .table-card .cod-clan-grid-head>div:nth-child(3){flex-basis:17%!important;}
+html body #page-clans .table-card .cod-clan-grid-head>div:nth-child(4){flex-basis:17%!important;}
+html body #page-clans .table-card .cod-clan-grid-head>div:nth-child(5){flex-basis:17%!important;}
