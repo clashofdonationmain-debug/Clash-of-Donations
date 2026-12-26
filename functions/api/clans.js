@@ -17,7 +17,7 @@ export async function onRequest({ request, env }) {
         "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
         "Authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
         "Accept": "application/json"
-      }, signal: AbortSignal.timeout(10000)
+      }, signal: AbortSignal.timeout(8000)
     });
     if (!upstream.ok) {
       return Response.json({ clans: [], configured: true, error: "Supabase query failed." }, { status: 502, headers });
@@ -39,7 +39,7 @@ export async function onRequest({ request, env }) {
             "Content-Type": "application/json",
             "Accept": "application/json"
           },
-          body: JSON.stringify({ p_clan_tags: approvedTags }), signal: AbortSignal.timeout(10000)
+          body: JSON.stringify({ p_clan_tags: approvedTags }), signal: AbortSignal.timeout(4000)
         });
         // A minus-donation aggregation failure must never hide the verified clan leaderboard.
         // Keep the clan list available and temporarily show zero minus totals until the RPC recovers.
@@ -110,7 +110,7 @@ export async function onRequest({ request, env }) {
           const baselineAt=firstWindow?trackingStart:windowStart;
           const cacheUrl=base+"/cod_daily_clan_totals_cache?select=daily_donated,daily_received,calculated_at,window_start&clan_tag=eq."+encodeURIComponent(clan.tag)+"&window_start=eq."+encodeURIComponent(baselineAt.toISOString())+"&limit=1";
           try{
-            const response=await fetch(cacheUrl,{headers:cacheHeaders,cache:"no-store",signal:AbortSignal.timeout(8000)});
+            const response=await fetch(cacheUrl,{headers:cacheHeaders,cache:"no-store",signal:AbortSignal.timeout(2500)});
             if(!response.ok)return {clan,trackingStart,firstWindow,baselineAt,cached:null};
             const rows=await response.json();
             return {clan,trackingStart,firstWindow,baselineAt,cached:rows[0]||null};
@@ -135,7 +135,7 @@ export async function onRequest({ request, env }) {
           }));
           const batchResponse=await fetch(base+"/rpc/cod_daily_clan_totals_batch",{
             method:"POST",headers:{...cacheHeaders,"Content-Type":"application/json"},
-            body:JSON.stringify({p_items:batchItems}),signal:AbortSignal.timeout(10000)
+            body:JSON.stringify({p_items:batchItems}),signal:AbortSignal.timeout(4000)
           });
           let batchRows=[];
           if(batchResponse.ok){
@@ -159,12 +159,11 @@ export async function onRequest({ request, env }) {
             }
           }
           if(cacheWrites.length){
-            try{
-              await fetch(base+"/cod_daily_clan_totals_cache?on_conflict=clan_tag,window_start",{
-                method:"POST",headers:{...cacheHeaders,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},
-                body:JSON.stringify(cacheWrites)
-              });
-            }catch{}
+            // Cache persistence is best-effort: never hold up the leaderboard response for it.
+            fetch(base+"/cod_daily_clan_totals_cache?on_conflict=clan_tag,window_start",{
+              method:"POST",headers:{...cacheHeaders,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},
+              body:JSON.stringify(cacheWrites),signal:AbortSignal.timeout(2000)
+            }).catch(()=>{});
           }
         }
         for (const total of totals) {
