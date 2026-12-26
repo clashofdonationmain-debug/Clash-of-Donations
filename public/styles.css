@@ -5822,3 +5822,21 @@ html.cod-compact-touch #page-clan-details .detail-player-table td.empty{grid-col
 :root[data-theme="dark"] html.cod-compact-touch #page-clan-details .detail-player-table tbody tr td{color:#dceeff!important}
 :root[data-theme="dark"] html.cod-compact-touch #page-clan-details .detail-player-table .player-profile-link{color:#f0f5fc!important}
 :root[data-theme="dark"] html.cod-compact-touch #page-clan-details .detail-player-table tbody tr td:nth-child(n+4){background:#0b1928!important;color:#dceeff!important}
+
+/* v112 dark theme counterpart for the compact mobile cards. */
+html[data-theme="dark"].cod-compact-touch #page-clans .table-card .table-scroll tbody tr.clan-row{background:linear-gradient(145deg,#12243a,#0c1725)!important;border-color:#29445f!important;color:#edf7ff!important}
+html[data-theme="dark"].cod-compact-touch #page-clans .table-card .table-scroll tbody tr.clan-row td{color:#dcecff!important}
+html[data-theme="dark"].cod-compact-touch #page-clans .table-card .table-scroll tbody tr.clan-row td:nth-child(1){background:#0c3451!important;color:#aee7ff!important}
+html[data-theme="dark"].cod-compact-touch #page-clans .table-card .table-scroll tbody tr.clan-row td:nth-child(2) b{color:#f0f8ff!important}
+html[data-theme="dark"].cod-compact-touch #page-clans .table-card .table-scroll tbody tr.clan-row td:nth-child(2) small{color:#8fb0cb!important}
+html[data-theme="dark"].cod-compact-touch #page-clans .table-card .table-scroll tbody tr.clan-row td:nth-child(3){border-color:#243b53!important;color:#c6d9eb!important}
+html[data-theme="dark"].cod-compact-touch #page-clans .table-card .table-scroll tbody tr.clan-row td:nth-child(3):before,html[data-theme="dark"].cod-compact-touch #page-clans .table-card .table-scroll tbody tr.clan-row td:nth-child(n+4):before{color:#70bfe9!important}
+html[data-theme="dark"].cod-compact-touch #page-clans .table-card .table-scroll tbody tr.clan-row td:nth-child(n+4){color:#e9f6ff!important}
+html[data-theme="dark"].cod-compact-touch #page-clans .table-card.minus-mode .table-scroll tbody tr.clan-row td:nth-child(4){background:#351b20!important;color:#ffb4a9!important}
+html[data-theme="dark"].cod-compact-touch #page-clans .table-card.minus-mode .table-scroll tbody tr.clan-row td:nth-child(4):before{color:#ffb4a9!important}
+html[data-theme="dark"].cod-compact-touch #page-clan-details .detail-player-table tbody tr{background:linear-gradient(110deg,#13263a,#0d1a29 72%)!important;border-color:#294760!important;color:#edf7ff!important}
+html[data-theme="dark"].cod-compact-touch #page-clan-details .detail-player-table tbody tr td{color:#dceeff!important}
+html[data-theme="dark"].cod-compact-touch #page-clan-details .detail-player-table .player-profile-link{color:#f0f5fc!important}
+html[data-theme="dark"].cod-compact-touch #page-clan-details .detail-player-table tbody tr td:nth-child(1){background:#0c3451!important;color:#aee7ff!important}
+html[data-theme="dark"].cod-compact-touch #page-clan-details .detail-player-table tbody tr td:nth-child(n+4){background:#0b1928!important;color:#dceeff!important}
+html[data-theme="dark"].cod-compact-touch #page-clan-details .detail-player-table tbody tr td:nth-child(4):before,html[data-theme="dark"].cod-compact-touch #page-clan-details .detail-player-table tbody tr td:nth-child(5):before{color:#70bfe9!important}
