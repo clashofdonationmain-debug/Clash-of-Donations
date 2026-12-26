@@ -3462,4 +3462,44 @@ html[data-theme="light"] body #page-clan-details table.detail-player-table tbody
  }
 }
 </style>
+
+<style id="cod-rank-xp-spacing-v152">
+/* v152: reserve real grid width for both circular badges; prevent rank/XP overlap. */
+@media (max-width:760px), (pointer:coarse) and (hover:none) and (orientation:portrait) {
+ html.cod-mobile-breakdown body #page-clan-details table.detail-player-table>tbody>tr.cod-player-breakdown-row {
+  grid-template-columns:44px 48px minmax(100px,1.25fr) minmax(0,1fr) minmax(0,1fr)!important;
+  column-gap:8px!important;
+  align-items:center!important;
+ }
+ html.cod-mobile-breakdown body #page-clan-details table.detail-player-table>tbody>tr.cod-player-breakdown-row>.cod-pb-rank {
+  width:44px!important;min-width:44px!important;max-width:44px!important;
+  justify-self:center!important;align-self:center!important;
+ }
+ html.cod-mobile-breakdown body #page-clan-details table.detail-player-table>tbody>tr.cod-player-breakdown-row>.cod-pb-xp {
+  width:48px!important;min-width:48px!important;max-width:48px!important;
+  justify-self:center!important;align-self:center!important;
+ }
+ html.cod-mobile-breakdown body #page-clan-details table.detail-player-table .player-rank-text {
+  width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;
+  flex:0 0 38px!important;
+ }
+ html.cod-mobile-breakdown body #page-clan-details table.detail-player-table .xp-level-badge {
+  width:40px!important;height:40px!important;min-width:40px!important;max-width:40px!important;
+  flex:0 0 40px!important;
+ }
+}
+@media (max-width:380px) {
+ html.cod-mobile-breakdown body #page-clan-details table.detail-player-table>tbody>tr.cod-player-breakdown-row {
+  grid-template-columns:36px 42px minmax(76px,1.1fr) minmax(0,1fr) minmax(0,1fr)!important;
+  column-gap:5px!important;padding:6px!important;
+ }
+ html.cod-mobile-breakdown body #page-clan-details table.detail-player-table>tbody>tr.cod-player-breakdown-row>.cod-pb-rank {
+  width:36px!important;min-width:36px!important;max-width:36px!important;
+ }
+ html.cod-mobile-breakdown body #page-clan-details table.detail-player-table>tbody>tr.cod-player-breakdown-row>.cod-pb-xp {
+  width:42px!important;min-width:42px!important;max-width:42px!important;
+ }
+}
+</style>
+
 </body></html>
