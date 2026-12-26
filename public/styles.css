@@ -7668,3 +7668,55 @@ html body #page-clan-details table.detail-player-table tbody > tr > td.cod-pb-ra
  border:0!important;border-radius:0!important;outline:0!important;
  box-shadow:none!important;background:transparent!important;
 }
+
+
+/* COD v193: Android Chrome "Desktop site" readability.
+   Desktop-site mode keeps a wide CSS viewport on a phone, so normal desktop
+   text is visually reduced when the page is fitted to the handset. Enlarge
+   text only for touch devices using the wide desktop viewport; regular mobile
+   layout and desktop mouse/trackpad layouts remain unchanged. */
+@media screen and (min-width:761px) and (pointer:coarse) and (hover:none) {
+  html body {
+    -webkit-text-size-adjust: 175%!important;
+    text-size-adjust: 175%!important;
+  }
+  html body #page-clans .table-card .cod-clan-grid-head,
+  html body #page-clans .table-card .cod-clan-grid-head *,
+  html body #page-clans .table-card .cod-clan-grid-body>.clan-row,
+  html body #page-clans .table-card .cod-clan-grid-body>.clan-row * {
+    line-height:1.35!important;
+  }
+  html body #page-clans .table-card .cod-clan-grid-scroll {
+    overflow-x:auto!important;
+    -webkit-overflow-scrolling:touch;
+  }
+  html body #page-clans .table-card .cod-clan-grid-head,
+  html body #page-clans .table-card .cod-clan-grid-body>.clan-row {
+    min-width:900px!important;
+  }
+  html body #page-clans .table-card .cod-clan-grid-body>.clan-row>div {
+    overflow-wrap:anywhere!important;
+  }
+  html body #page-clans .table-card .cod-clan-leader,
+  html body #page-clans .table-card .cod-clan-value,
+  html body #page-clans .table-card .cod-clan-copy>b {
+    font-size:18px!important;
+  }
+  html body #page-clans .table-card .cod-clan-copy>small {
+    font-size:14px!important;
+  }
+  html body #page-clans .table-card .cod-clan-grid-head>div {
+    font-size:13px!important;
+    white-space:normal!important;
+  }
+  html body #page-clan-details .clan-profile-head h2,
+  html body #page-clan-details .table-title h2 {
+    font-size:24px!important;
+  }
+  html body #page-clan-details .clan-profile-head p,
+  html body #page-clan-details .clan-description,
+  html body #page-clan-details .clan-profile-meta b,
+  html body #page-clan-details .detail-stat b {
+    font-size:17px!important;
+  }
+}
