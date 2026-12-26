@@ -6269,3 +6269,30 @@ html[data-theme="dark"].cod-compact-touch #page-clan-details .detail-player-tabl
     text-align: center !important;
   }
 }
+
+
+/* v117 — rank number is the badge; the table cell itself must stay transparent. */
+@media screen and (max-width:760px), (pointer:coarse) and (hover:none) and (orientation:portrait) {
+  html body #page-clans .table-card .table-scroll tbody tr.clan-row > td:nth-child(1) {
+    box-sizing:border-box!important;
+    width:auto!important;min-width:0!important;max-width:none!important;
+    height:auto!important;min-height:0!important;max-height:none!important;
+    padding:7px 4px!important;
+    border:0!important;border-radius:0!important;
+    background:transparent!important;box-shadow:none!important;
+    overflow:visible!important;
+    align-self:center!important;justify-self:center!important;
+    text-align:center!important;
+  }
+  html body #page-clans .table-card .table-scroll tbody tr.clan-row > td:nth-child(1) > b {
+    display:inline-grid!important;
+    box-sizing:border-box!important;
+    place-items:center!important;
+    width:34px!important;min-width:34px!important;max-width:34px!important;
+    height:34px!important;min-height:34px!important;max-height:34px!important;
+    margin:0 auto!important;padding:0!important;
+    border:1px solid #2675a8!important;border-radius:50%!important;
+    background:#0c3451!important;color:#aee7ff!important;
+    font-size:12px!important;font-weight:900!important;line-height:1!important;
+  }
+}
