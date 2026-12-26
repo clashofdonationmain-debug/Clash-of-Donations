@@ -1,7 +1,12 @@
 /* Detect a real phone even when Chrome requests the desktop-site layout. */
 (function(){
  const root=document.documentElement;
- const isCompactTouch=()=>!!(navigator.maxTouchPoints>0 && Math.min(screen.width||innerWidth,screen.height||innerHeight)<=600);
+ const isCompactTouch=()=>{
+  const platform=String(navigator.userAgentData?.platform||navigator.platform||'');
+  const mobileUA=/Android|iPhone|iPod|Mobile/i.test(navigator.userAgent)||/Android/i.test(platform)||/arm|Android/i.test(platform);
+  const portraitScreen=(screen.height||innerHeight)>(screen.width||innerWidth);
+  return navigator.maxTouchPoints>0 && (mobileUA || (portraitScreen && (window.devicePixelRatio||1)>=1.5 && Math.min(screen.width||innerWidth,screen.height||innerHeight)<=1100));
+ };
  const apply=()=>{
   const compact=isCompactTouch();
   root.classList.toggle('cod-compact-touch',compact);
