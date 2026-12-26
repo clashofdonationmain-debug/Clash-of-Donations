@@ -1,4 +1,4 @@
-const CACHE_NAME = "cod-pwa-shell-v11";
+const CACHE_NAME = "cod-pwa-shell-v12";
 const OFFLINE_URL = "/offline.html";
 
 self.addEventListener("install", (event) => {
