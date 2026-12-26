@@ -661,7 +661,7 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
  if(!switcher)return;
  const head=document.querySelector('#page-clans thead tr');
  const currentMetric=document.getElementById('codMetricCurrent');
- const table=document.querySelector('#page-clans .table-card');
+ const table=document.querySelector('#page-clans #clanRows')?.closest('.table-card');
  const labels={
   daily_donated:'Daily Donation',
   donated:'Total Donation',
