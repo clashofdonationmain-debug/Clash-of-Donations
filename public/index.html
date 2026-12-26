@@ -3553,4 +3553,38 @@ html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row:nth-chi
 }
 </style>
 
+
+<style id="cod-rank-medal-no-clan-logo-overlap-v154">
+/* v154: isolate the top-three rank medallion in its own column, away from clan crest. */
+@media(max-width:760px), (pointer:coarse) and (hover:none) {
+ html body #page-clans .table-card:not(.minus-mode) .table-scroll>table {
+  table-layout:fixed!important;
+ }
+ html body #page-clans .table-card:not(.minus-mode) .table-scroll>table>thead>tr>th:nth-child(1),
+ html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(1) {
+  width:58px!important;min-width:58px!important;max-width:58px!important;
+  padding-left:7px!important;padding-right:7px!important;
+  text-align:center!important;overflow:visible!important;
+ }
+ html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(1)>b {
+  display:inline-grid!important;place-items:center!important;
+  position:static!important;float:none!important;transform:none!important;
+  width:36px!important;height:36px!important;min-width:36px!important;
+  max-width:36px!important;min-height:36px!important;margin:0!important;
+  padding:0!important;line-height:1!important;vertical-align:middle!important;
+  z-index:1!important;
+ }
+ html body #page-clans .table-card:not(.minus-mode) .table-scroll>table>thead>tr>th:nth-child(2),
+ html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(2) {
+  padding-left:12px!important;text-align:left!important;
+ }
+ html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(2) .clan-badge {
+  position:static!important;float:none!important;display:inline-block!important;
+  width:34px!important;height:34px!important;min-width:34px!important;
+  max-width:34px!important;object-fit:contain!important;
+  margin:0 9px 0 0!important;vertical-align:middle!important;
+ }
+}
+</style>
+
 </body></html>
