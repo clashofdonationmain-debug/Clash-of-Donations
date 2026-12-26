@@ -5840,3 +5840,69 @@ html[data-theme="dark"].cod-compact-touch #page-clan-details .detail-player-tabl
 html[data-theme="dark"].cod-compact-touch #page-clan-details .detail-player-table tbody tr td:nth-child(1){background:#0c3451!important;color:#aee7ff!important}
 html[data-theme="dark"].cod-compact-touch #page-clan-details .detail-player-table tbody tr td:nth-child(n+4){background:#0b1928!important;color:#dceeff!important}
 html[data-theme="dark"].cod-compact-touch #page-clan-details .detail-player-table tbody tr td:nth-child(4):before,html[data-theme="dark"].cod-compact-touch #page-clan-details .detail-player-table tbody tr td:nth-child(5):before{color:#70bfe9!important}
+
+/* v112 FINAL: the current live player renderer emits FIVE cells, not nine.
+   Use a five-column responsive table so all selected donation values remain visible. */
+@media(max-width:760px),(pointer:coarse) and (hover:none) and (orientation:portrait){
+ html.cod-compact-touch #page-clan-details .table-card:has(.detail-player-table){width:100%!important;max-width:100%!important;min-width:0!important;overflow:hidden!important}
+ html.cod-compact-touch #page-clan-details .table-card:has(.detail-player-table) .table-scroll{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:hidden!important;overflow-y:visible!important}
+ html.cod-compact-touch #page-clan-details .detail-player-table{display:table!important;width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;border-spacing:0!important}
+ html.cod-compact-touch #page-clan-details .detail-player-table thead{display:table-header-group!important}
+ html.cod-compact-touch #page-clan-details .detail-player-table tbody{display:table-row-group!important;width:100%!important;padding:0!important}
+ html.cod-compact-touch #page-clan-details .detail-player-table tbody tr{display:table-row!important;width:100%!important;min-width:0!important;height:auto!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+ html.cod-compact-touch #page-clan-details .detail-player-table th,
+ html.cod-compact-touch #page-clan-details .detail-player-table tbody tr td{display:table-cell!important;position:static!important;float:none!important;box-sizing:border-box!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;padding:8px 2px!important;border:0!important;border-bottom:1px solid #d4e1e9!important;border-radius:0!important;background:transparent!important;overflow:hidden!important;visibility:visible!important;opacity:1!important;white-space:normal!important;overflow-wrap:anywhere!important;vertical-align:middle!important}
+ html.cod-compact-touch #page-clan-details .detail-player-table th:before,
+ html.cod-compact-touch #page-clan-details .detail-player-table tbody tr td:before{display:none!important;content:none!important}
+ html.cod-compact-touch #page-clan-details .detail-player-table th:nth-child(1),
+ html.cod-compact-touch #page-clan-details .detail-player-table tbody tr td:nth-child(1){width:8%!important;text-align:center!important}
+ html.cod-compact-touch #page-clan-details .detail-player-table th:nth-child(2),
+ html.cod-compact-touch #page-clan-details .detail-player-table tbody tr td:nth-child(2){width:11%!important;text-align:center!important}
+ html.cod-compact-touch #page-clan-details .detail-player-table th:nth-child(3),
+ html.cod-compact-touch #page-clan-details .detail-player-table tbody tr td:nth-child(3){width:29%!important;text-align:left!important}
+ html.cod-compact-touch #page-clan-details .detail-player-table th:nth-child(4),
+ html.cod-compact-touch #page-clan-details .detail-player-table tbody tr td:nth-child(4){width:26%!important;display:table-cell!important;text-align:center!important}
+ html.cod-compact-touch #page-clan-details .detail-player-table th:nth-child(5),
+ html.cod-compact-touch #page-clan-details .detail-player-table tbody tr td:nth-child(5){width:26%!important;display:table-cell!important;text-align:center!important}
+ html.cod-compact-touch #page-clan-details .detail-player-table .donation-value{display:block!important;width:100%!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;overflow:visible!important;font-size:10px!important;letter-spacing:-.035em!important;font-variant-numeric:tabular-nums!important;color:#174b70!important}
+ html.cod-compact-touch #page-clan-details .detail-player-table .player-profile-link{display:block!important;width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;font-size:10px!important;line-height:1.2!important;white-space:normal!important;overflow-wrap:anywhere!important;text-align:left!important;color:#174b70!important}
+ html.cod-compact-touch #page-clan-details .detail-player-table tbody tr td:nth-child(3) small{display:block!important;margin-top:2px!important;font-size:7px!important;overflow-wrap:anywhere!important;color:#6c879b!important}
+ html.cod-compact-touch #page-clan-details .detail-player-table .xp-level-badge{display:inline-grid!important;width:28px!important;height:28px!important;min-width:28px!important;font-size:9px!important}
+ html.cod-compact-touch #page-clan-details .detail-player-table thead th{font-size:7px!important;line-height:1.15!important;padding:7px 1px!important;white-space:normal!important;overflow-wrap:anywhere!important}
+ html.cod-compact-touch #page-clan-details .detail-player-table tbody tr td:nth-child(n+4){font-size:10px!important;font-weight:850!important;color:#174b70!important}
+ html.cod-compact-touch #page-clan-details .detail-player-table td.empty{display:table-cell!important;text-align:center!important}
+ html[data-theme="dark"].cod-compact-touch #page-clan-details .detail-player-table tbody tr td{color:#dceeff!important;border-bottom-color:#29445e!important}
+ html[data-theme="dark"].cod-compact-touch #page-clan-details .detail-player-table .donation-value{color:#e5f4ff!important}
+ html[data-theme="dark"].cod-compact-touch #page-clan-details .detail-player-table .player-profile-link{color:#f0f5fc!important}
+
+ /* Clan leaderboard: constrain the actual table/card to the phone width. */
+ html.cod-compact-touch #page-clans .table-card{width:100%!important;max-width:100%!important;min-width:0!important;overflow:hidden!important}
+ html.cod-compact-touch #page-clans .table-card .table-scroll{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:hidden!important;overflow-y:visible!important}
+ html.cod-compact-touch #page-clans .table-card .table-scroll table{display:table!important;width:100%!important;max-width:100%!important;min-width:0!important;table-layout:fixed!important;border-collapse:collapse!important}
+ html.cod-compact-touch #page-clans .table-card .table-scroll thead{display:table-header-group!important}
+ html.cod-compact-touch #page-clans .table-card .table-scroll tbody{display:table-row-group!important;width:100%!important}
+ html.cod-compact-touch #page-clans .table-card .table-scroll tbody tr.clan-row{display:table-row!important;width:100%!important;min-width:0!important;height:auto!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+ html.cod-compact-touch #page-clans .table-card .table-scroll tbody tr.clan-row td,
+ html.cod-compact-touch #page-clans .table-card .table-scroll thead th{display:table-cell!important;position:static!important;float:none!important;box-sizing:border-box!important;width:auto!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;padding:8px 3px!important;border:0!important;border-bottom:1px solid #d4e1e9!important;background:transparent!important;overflow:hidden!important;white-space:normal!important;overflow-wrap:anywhere!important;vertical-align:middle!important}
+ html.cod-compact-touch #page-clans .table-card .table-scroll tbody tr.clan-row td:nth-child(1),
+ html.cod-compact-touch #page-clans .table-card .table-scroll thead th:nth-child(1){width:8%!important;text-align:center!important}
+ html.cod-compact-touch #page-clans .table-card .table-scroll tbody tr.clan-row td:nth-child(2),
+ html.cod-compact-touch #page-clans .table-card .table-scroll thead th:nth-child(2){width:32%!important;text-align:left!important}
+ html.cod-compact-touch #page-clans .table-card .table-scroll tbody tr.clan-row td:nth-child(3),
+ html.cod-compact-touch #page-clans .table-card .table-scroll thead th:nth-child(3){width:22%!important;text-align:left!important}
+ html.cod-compact-touch #page-clans .table-card .table-scroll tbody tr.clan-row td:nth-child(4),
+ html.cod-compact-touch #page-clans .table-card .table-scroll thead th:nth-child(4){width:19%!important;text-align:center!important}
+ html.cod-compact-touch #page-clans .table-card .table-scroll tbody tr.clan-row td:nth-child(5),
+ html.cod-compact-touch #page-clans .table-card .table-scroll thead th:nth-child(5){width:19%!important;text-align:center!important}
+ html.cod-compact-touch #page-clans .table-card .table-scroll tbody tr.clan-row td:nth-child(2) .clan-badge{width:28px!important;height:28px!important;max-width:28px!important;float:left!important;margin:0 4px 2px 0!important}
+ html.cod-compact-touch #page-clans .table-card .table-scroll tbody tr.clan-row td:nth-child(2) b{font-size:10px!important;line-height:1.2!important}
+ html.cod-compact-touch #page-clans .table-card .table-scroll tbody tr.clan-row td:nth-child(2) small{font-size:7px!important}
+ html.cod-compact-touch #page-clans .table-card .table-scroll tbody tr.clan-row td:nth-child(3){font-size:9px!important}
+ html.cod-compact-touch #page-clans .table-card .table-scroll tbody tr.clan-row td:nth-child(n+4){font-size:9px!important;font-weight:800!important;font-variant-numeric:tabular-nums!important}
+ html.cod-compact-touch #page-clans .table-card .table-scroll tbody tr.clan-row td:before{display:none!important;content:none!important}
+ html.cod-compact-touch #page-clans .table-card.minus-mode .table-scroll tbody tr.clan-row td:nth-child(5){display:none!important}
+ html.cod-compact-touch #page-clans .table-card.minus-mode .table-scroll tbody tr.clan-row td:nth-child(4){width:38%!important;color:#b42318!important;font-weight:900!important}
+ html.cod-compact-touch #page-clans .table-card.minus-mode .table-scroll tbody tr.clan-row td:nth-child(1){width:8%!important}
+ html.cod-compact-touch #page-clans .table-card.minus-mode .table-scroll tbody tr.clan-row td:nth-child(2){width:34%!important}
+ html.cod-compact-touch #page-clans .table-card.minus-mode .table-scroll tbody tr.clan-row td:nth-child(3){width:20%!important}
+}
