@@ -3426,4 +3426,40 @@ html[data-theme="light"] body #page-clan-details table.detail-player-table tbody
  text-shadow:none!important;
 }
 </style>
+
+<style id="cod-single-rank-badge-v150">
+@media(max-width:760px){
+ html body #page-clan-details table.detail-player-table tbody>tr>td.cod-pb-rank{
+  display:grid!important;place-items:center!important;
+  grid-column:1!important;grid-row:1!important;
+  box-sizing:border-box!important;width:42px!important;min-width:42px!important;
+  min-height:42px!important;margin:0!important;padding:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;overflow:visible!important;
+ }
+ html body #page-clan-details table.detail-player-table tbody>tr>td.cod-pb-rank::before,
+ html body #page-clan-details table.detail-player-table tbody>tr>td.cod-pb-rank::after{
+  display:none!important;content:none!important;
+ }
+ html body #page-clan-details table.detail-player-table .player-rank,
+ html body #page-clan-details table.detail-player-table .player-rank-text{
+  display:grid!important;place-items:center!important;
+  box-sizing:border-box!important;width:38px!important;height:38px!important;
+  min-width:38px!important;max-width:38px!important;
+  min-height:38px!important;max-height:38px!important;
+  margin:0!important;padding:0!important;border-radius:50%!important;
+  border:2px solid #75c9ed!important;background:#0b3b55!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+  font:900 12px/1 Arial,system-ui,sans-serif!important;
+  letter-spacing:0!important;text-align:center!important;text-indent:0!important;
+  white-space:nowrap!important;opacity:1!important;visibility:visible!important;
+  text-shadow:0 1px 2px #001b2b!important;box-shadow:0 1px 4px #00334d33!important;
+ }
+ html[data-theme="light"] body #page-clan-details table.detail-player-table .player-rank-text{
+  background:#dcecf6!important;border-color:#9bbdd2!important;
+  color:#164766!important;-webkit-text-fill-color:#164766!important;
+  text-shadow:none!important;
+ }
+}
+</style>
 </body></html>
