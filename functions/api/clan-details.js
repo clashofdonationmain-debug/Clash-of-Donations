@@ -73,7 +73,7 @@ export async function onRequest({request,env}){
      if(Array.isArray(rolePayload.memberList)){
       officialRoles=new Map(rolePayload.memberList.map(item=>{
        const raw=String(item.role||"").trim().toLowerCase().replace(/[ _-]/g,"");
-       const role=raw==="leader"?"leader":raw==="coleader"?"coLeader":raw==="elder"?"elder":raw==="member"?"member":null;
+       const role=raw==="leader"?"leader":raw==="coleader"?"coLeader":raw==="admin"||raw==="elder"?"elder":raw==="member"?"member":null;
        return [clean(item.tag),role];
       }).filter(([playerTag,role])=>playerTag&&role));
       roleSourceStatus="ok";
