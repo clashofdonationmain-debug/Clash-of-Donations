@@ -512,6 +512,30 @@
 #page-clan-details #detailPlayerRows .xp-level-badge,#page-clan-details #detailPlayerRows .player-rank{font-size:10px!important;line-height:1.1!important}
 
 </style>
+<style>
+
+/* Corrective reset for the clan-player grid: remove inherited table cell widths/heights. */
+#page-clan-details .table-scroll{overflow-x:hidden!important}
+#page-clan-details table.detail-player-table{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;border:0!important;border-spacing:0!important;table-layout:fixed!important}
+#page-clan-details table.detail-player-table thead,
+#page-clan-details table.detail-player-table tbody{display:block!important;width:100%!important;min-width:0!important}
+#page-clan-details table.detail-player-table thead tr,
+#page-clan-details table.detail-player-table tbody tr{display:grid!important;grid-template-columns:minmax(0,9fr) minmax(0,13fr) minmax(0,32fr) minmax(0,23fr) minmax(0,23fr)!important;column-gap:0!important;row-gap:0!important;width:100%!important;min-width:0!important;height:88px!important;min-height:88px!important;max-height:88px!important;margin:0!important;padding:0!important;box-sizing:border-box!important;align-items:stretch!important}
+#page-clan-details table.detail-player-table thead tr{height:38px!important;min-height:38px!important;max-height:38px!important}
+#page-clan-details table.detail-player-table thead th,
+#page-clan-details table.detail-player-table tbody td{display:flex!important;position:static!important;float:none!important;box-sizing:border-box!important;width:auto!important;min-width:0!important;max-width:none!important;height:100%!important;min-height:0!important;max-height:none!important;margin:0!important;padding:5px 3px!important;overflow:hidden!important;align-items:center!important;justify-content:center!important;border-radius:0!important}
+#page-clan-details table.detail-player-table tbody td:nth-child(3){display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;padding:5px 6px!important}
+#page-clan-details table.detail-player-table tbody td:nth-child(4),
+#page-clan-details table.detail-player-table tbody td:nth-child(5){width:auto!important;min-width:0!important;max-width:none!important}
+#page-clan-details #detailPlayerRows .donation-value{display:block!important;width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;text-align:center!important;font-size:clamp(12px,3.1vw,15px)!important;font-weight:900!important;line-height:1.15!important;white-space:nowrap!important}
+#page-clan-details #detailPlayerRows .player-profile-link{width:100%!important;max-width:100%!important;min-width:0!important;font-size:clamp(10px,2.7vw,13px)!important;line-height:1.15!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#page-clan-details #detailPlayerRows td:nth-child(3)>small{display:block!important;max-width:100%!important;margin:2px 0!important;font-size:8px!important;line-height:1.1!important;white-space:nowrap!important}
+#page-clan-details #detailPlayerRows .cod-role-badge{margin:2px 0 0!important;padding:2px 5px!important;font-size:8px!important;line-height:1.1!important}
+#page-clan-details #detailPlayerRows .xp-level-badge,
+#page-clan-details #detailPlayerRows .player-rank{font-size:10px!important;line-height:1.1!important}
+#page-clan-details table.detail-player-table thead th{font-size:clamp(7px,1.9vw,9px)!important;line-height:1.1!important;white-space:normal!important;text-align:center!important}
+
+</style>
 </head>
 <body>
 <header class="site-header"><div class="header-main"><a class="logo" href="#clans" aria-label="Clash of Donations home"><img src="/cod-logo.svg?v=20261226-unified-cod-mark" alt="COD — Clash of Donations" width="94" height="36" decoding="async"></a><nav class="main-nav" id="mainNav" aria-label="Main navigation"><button class="nav-link active" data-page="clans"><span class="nav-icon" aria-hidden="true"><svg class="cod-ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V8l4-3 5 3v12"/><path d="M12 20V4l5-2 4 2v16"/><path d="M7 11h1M7 14h1M16 8h1M16 12h1M16 16h1"/></svg></span><span>Clans</span></button><button class="nav-link" data-page="players"><span class="nav-icon" aria-hidden="true"><svg class="cod-ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2"/><path d="M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 4v2"/></svg></span><span>Players</span></button><button class="nav-link" data-page="levels"><span class="nav-icon" aria-hidden="true"><svg class="cod-ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V13M10 20V8M16 20V4M22 20V10"/></svg></span><span>Level</span></button><button class="nav-link" data-page="seasons"><span class="nav-icon" aria-hidden="true"><svg class="cod-ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 15l2 2 5-5"/></svg></span><span>Seasons</span></button></nav><button class="hamburger" id="navToggle" aria-label="Open menu" aria-expanded="false">☰</button></div><div class="quick-pop" id="quickPop" aria-label="More options"><button data-page="player-details">Player Details</button><button data-page="tools">Donation XP Calculator</button><button type="button" id="aboutUsOpen">About Us</button><a class="quick-menu-download" href="/download">Download COD App ↓</a><button class="theme-menu-item" type="button" id="themeToggle">Switch theme ☀</button></div></header>
@@ -644,7 +668,7 @@
 })();
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js?v=20261225-shared-layout-v74",{scope:"/",updateViaCache:"none"}).catch(()=>{}));}</script>
-<script src="/app.js?v=20261226-grid-player-layout-v93" defer></script>
+<script src="/app.js?v=20261226-grid-player-layout-fix-v94" defer></script>
 <style id="profile-max-level-final">
 /* Keep the max-level state above all general profile card styles. */
 .profile-item.is-maxed,
