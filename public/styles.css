@@ -6895,3 +6895,69 @@ html[data-theme="light"] #page-clans .cod-clan-grid-head {background:#e8f2fa;col
 html[data-theme="light"] #page-clans .cod-clan-grid-body>.clan-row {background:#f8fbff;color:#102b43;border-color:#bfd5e7;}
 html[data-theme="light"] #page-clans .cod-clan-grid-body>.clan-row:nth-child(even) {background:#eef6fc;}
 html[data-theme="light"] #page-clans .cod-clan-grid-body>.clan-row>div {border-color:#c9d9e7;}
+
+
+/* COD v174: force the new DIV header and rows to use the same grid.
+   Higher-specificity legacy table rules must not affect these containers. */
+html body #page-clans .table-card .cod-clan-grid-head {
+ display:grid!important;
+ grid-template-columns:9% 40% 17% 17% 17%!important;
+ grid-auto-flow:row!important;
+ align-items:stretch!important;
+ width:100%!important;
+ min-width:0!important;
+ max-width:100%!important;
+ height:auto!important;
+ min-height:48px!important;
+ box-sizing:border-box!important;
+}
+html body #page-clans .table-card .cod-clan-grid-head>div {
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ width:auto!important;
+ min-width:0!important;
+ max-width:none!important;
+ min-height:48px!important;
+ height:auto!important;
+ padding:7px 3px!important;
+ margin:0!important;
+ box-sizing:border-box!important;
+ color:inherit!important;
+ font-family:Inter,system-ui,Arial,sans-serif!important;
+ font-size:clamp(7px,1.5vw,10px)!important;
+ font-weight:850!important;
+ line-height:1.2!important;
+ letter-spacing:0!important;
+ text-align:center!important;
+ white-space:normal!important;
+ overflow-wrap:anywhere!important;
+ word-break:normal!important;
+ writing-mode:horizontal-tb!important;
+}
+html body #page-clans .table-card .cod-clan-grid-body>.clan-row {
+ display:grid!important;
+ grid-template-columns:9% 40% 17% 17% 17%!important;
+ grid-auto-flow:row!important;
+ align-items:stretch!important;
+ width:100%!important;
+ min-width:0!important;
+ max-width:100%!important;
+ box-sizing:border-box!important;
+}
+html body #page-clans .table-card .cod-clan-grid-body>.clan-row>div {
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ min-width:0!important;
+ max-width:100%!important;
+ width:auto!important;
+ box-sizing:border-box!important;
+ writing-mode:horizontal-tb!important;
+}
+@media(min-width:761px) {
+ html body #page-clans .table-card .cod-clan-grid-head,
+ html body #page-clans .table-card .cod-clan-grid-body>.clan-row {
+  grid-template-columns:minmax(70px,.7fr) minmax(220px,2.5fr) minmax(130px,1.2fr) minmax(130px,1fr) minmax(130px,1fr)!important;
+ }
+}
