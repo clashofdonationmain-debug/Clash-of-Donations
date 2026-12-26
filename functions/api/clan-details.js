@@ -58,19 +58,19 @@ export async function onRequest({request,env}){
    departedRes?.ok?departedRes.json().catch(()=>[]):Promise.resolve([]),
    snapshotRes?.ok?snapshotRes.json().catch(()=>({})):Promise.resolve({})
   ]);
-  // Fetch authoritative member roles from the official-compatible Clash of Clans API proxy.
-  // Roles are display-only and never inferred from donation or leader-name data.
+  // Use the same official clan endpoint as the scheduled sync. Its memberList
+  // contains the authoritative role for every current member.
   let officialRoles=new Map();
   if(env.COC_API_TOKEN){
    try{
-    const roleResponse=await fetch("https://cocproxy.royaleapi.dev/v1/clans/"+encodeURIComponent(tag)+"/members?limit=100",{
+    const roleResponse=await fetch("https://cocproxy.royaleapi.dev/v1/clans/"+encodeURIComponent(tag),{
      headers:{Authorization:"Bearer "+env.COC_API_TOKEN,Accept:"application/json"},
      signal:AbortSignal.timeout(9000),cache:"no-store"
     });
     if(roleResponse.ok){
      const rolePayload=await roleResponse.json();
-     if(Array.isArray(rolePayload.items)){
-      officialRoles=new Map(rolePayload.items.map(item=>[clean(item.tag),["leader","coLeader","elder","member"].includes(item.role)?item.role:null]));
+     if(Array.isArray(rolePayload.memberList)){
+      officialRoles=new Map(rolePayload.memberList.map(item=>[clean(item.tag),["leader","coLeader","elder","member"].includes(item.role)?item.role:null]));
      }
     }
    }catch{}
