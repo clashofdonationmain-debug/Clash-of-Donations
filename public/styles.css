@@ -6498,3 +6498,7 @@ body.clan-details-open main.wrap > section.intro{display:none!important;margin:0
 main.wrap:has(#page-clan-details.active) > section.intro,
 body:has(#page-clan-details.active) main.wrap > section.intro,
 body.clan-details-open main.wrap > section.intro{display:none!important;visibility:hidden!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;}
+
+
+/* Hide the player-count / roles / update-note line below Clan Details player cards. */
+#page-clan-details .table-bottom:has(#detailPlayerStatus){display:none!important;}
