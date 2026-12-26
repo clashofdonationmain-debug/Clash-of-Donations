@@ -7008,3 +7008,93 @@ html body #page-clans .table-card .cod-clan-grid-head>div:nth-child(2){flex-basi
 html body #page-clans .table-card .cod-clan-grid-head>div:nth-child(3){flex-basis:17%!important;}
 html body #page-clans .table-card .cod-clan-grid-head>div:nth-child(4){flex-basis:17%!important;}
 html body #page-clans .table-card .cod-clan-grid-head>div:nth-child(5){flex-basis:17%!important;}
+
+
+/* COD v176: one shared five-column grid for heading and every clan row.
+   Applies equally to normal, daily, received and minus-donation modes. */
+html body #page-clans .table-card .cod-clan-grid-scroll {
+ display:block!important;
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ box-sizing:border-box!important;
+ overflow-x:hidden!important;
+}
+html body #page-clans .table-card .cod-clan-grid-head {
+ display:grid!important;
+ grid-template-columns:minmax(0,9fr) minmax(0,40fr) minmax(0,17fr) minmax(0,17fr) minmax(0,17fr)!important;
+ grid-auto-flow:row!important;
+ gap:0!important;
+ align-items:stretch!important;
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ box-sizing:border-box!important;
+ overflow:hidden!important;
+}
+html body #page-clans .table-card .cod-clan-grid-head>div {
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ box-sizing:border-box!important;
+ width:auto!important;
+ min-width:0!important;
+ max-width:none!important;
+ min-height:46px!important;
+ margin:0!important;
+ padding:6px 2px!important;
+ border-right:1px solid #34536b!important;
+ font-size:clamp(7px,1.55vw,10px)!important;
+ font-weight:900!important;
+ line-height:1.15!important;
+ letter-spacing:0!important;
+ text-align:center!important;
+ white-space:normal!important;
+ overflow-wrap:anywhere!important;
+ word-break:normal!important;
+ writing-mode:horizontal-tb!important;
+}
+html body #page-clans .table-card .cod-clan-grid-head>div:last-child {border-right:0!important;}
+html body #page-clans .table-card .cod-clan-grid-body {
+ display:block!important;
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ box-sizing:border-box!important;
+ padding:6px 0!important;
+}
+html body #page-clans .table-card .cod-clan-grid-body>.clan-row {
+ display:grid!important;
+ grid-template-columns:minmax(0,9fr) minmax(0,40fr) minmax(0,17fr) minmax(0,17fr) minmax(0,17fr)!important;
+ grid-auto-flow:row!important;
+ gap:0!important;
+ align-items:stretch!important;
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ min-height:88px!important;
+ height:auto!important;
+ margin:0 0 7px!important;
+ padding:0!important;
+ box-sizing:border-box!important;
+}
+html body #page-clans .table-card .cod-clan-grid-body>.clan-row>div {
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ box-sizing:border-box!important;
+ width:auto!important;
+ min-width:0!important;
+ max-width:none!important;
+ min-height:88px!important;
+ margin:0!important;
+ padding:7px 3px!important;
+ overflow:hidden!important;
+ white-space:normal!important;
+ overflow-wrap:anywhere!important;
+ writing-mode:horizontal-tb!important;
+}
+html body #page-clans .table-card .cod-clan-grid-body>.clan-row>div:nth-child(2) {justify-content:flex-start!important;}
+html[data-theme="light"] body #page-clans .table-card .cod-clan-grid-head {background:#e8f2fa!important;color:#27415a!important;border-color:#c5d8e8!important;}
+html[data-theme="light"] body #page-clans .table-card .cod-clan-grid-body>.clan-row {background:#f8fbff!important;color:#102b43!important;border-color:#bfd5e7!important;}
+html[data-theme="light"] body #page-clans .table-card .cod-clan-grid-body>.clan-row>div {border-color:#c9d9e7!important;}
