@@ -7774,3 +7774,13 @@ html body #page-clans .table-card.minus-mode #clanRows>.clan-row>div {
   min-width:0!important;max-width:100%!important;width:auto!important;
   box-sizing:border-box!important;
 }
+
+/* COD v196: force the live four-column Minus Donation grid to stretch after every render. */
+html body #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body {
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+}
+html body #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body>.clan-row {
+  display:grid!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  grid-template-columns:minmax(0,9fr) minmax(0,40fr) minmax(0,18fr) minmax(0,33fr)!important;
+}
