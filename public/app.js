@@ -704,6 +704,32 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
  tabs.addEventListener('click',e=>{const btn=e.target.closest('button[data-metric]');if(btn)applyMetric(btn.dataset.metric)});
  switcher.addEventListener('change',()=>applyMetric(switcher.value));
  applyMetric(metric,false);
+ function syncMinusGridWidth(){
+  const scroll=document.querySelector('#page-clans .cod-clan-grid-scroll');
+  const header=document.getElementById('clanGridHeader');
+  const rows=document.getElementById('clanRows');
+  const card=rows?.closest('.table-card');
+  if(!card||!rows)return;
+  const isMinus=card.classList.contains('minus-mode');
+  if(!isMinus)return;
+  const fullWidth=(el)=>{if(!el)return;el.style.setProperty('width','100%','important');el.style.setProperty('max-width','100%','important');el.style.setProperty('min-width','0','important');el.style.setProperty('box-sizing','border-box','important');};
+  fullWidth(scroll);fullWidth(header);fullWidth(rows);
+  rows.style.setProperty('display','flex','important');
+  rows.style.setProperty('flex-direction','column','important');
+  rows.style.setProperty('align-items','stretch','important');
+  rows.style.setProperty('justify-content','flex-start','important');
+  const columns='minmax(0,9fr) minmax(0,40fr) minmax(0,18fr) minmax(0,33fr)';
+  if(header){header.style.setProperty('display','grid','important');header.style.setProperty('grid-template-columns',columns,'important');const unused=header.lastElementChild;if(unused)unused.style.setProperty('display','none','important');}
+  rows.querySelectorAll(':scope > .clan-row').forEach(row=>{
+   fullWidth(row);
+   row.style.setProperty('display','grid','important');
+   row.style.setProperty('grid-template-columns',columns,'important');
+   row.style.setProperty('align-self','stretch','important');
+   row.style.setProperty('flex','0 0 auto','important');
+   row.style.setProperty('margin-left','0','important');
+   row.style.setProperty('margin-right','0','important');
+  });
+ }
  const oldRender=renderClans;
  renderClans=function(){
   oldRender();
@@ -712,12 +738,14 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
   table?.classList.toggle('minus-mode',minusMode);
   const header=document.getElementById('clanGridHeader');
   if(header){const receivedFirst=metric==='received'||metric==='daily_received';const donatedLabel=daily?'DAILY DONATED':'TOTAL DONATED';const receivedLabel=daily?'DAILY RECEIVED':'TOTAL RECEIVED';header.innerHTML='<div>RANK</div><div>CLAN DETAILS</div><div>LEADER NAME</div><div id="clanMetricDonated">'+(minusMode?'MINUS DONATION':(receivedFirst?receivedLabel:donatedLabel))+'</div><div id="clanMetricReceived">'+(minusMode?'':(receivedFirst?donatedLabel:receivedLabel))+'</div>';}
+  syncMinusGridWidth();
   tabs.querySelectorAll('button[data-metric]').forEach(btn=>{
    const active=btn.dataset.metric===metric;
    btn.classList.toggle('active',active);
    btn.setAttribute('aria-pressed',String(active));
   });
  };
+ syncMinusGridWidth();
 })();
 /* COD season countdown: use the configured backend season boundary (28th, 10:30 AM IST). */
 (function initCodSeasonClock(){
