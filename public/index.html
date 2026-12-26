@@ -2670,4 +2670,77 @@ html.cod-mobile-breakdown body #page-clan-details table.detail-player-table>tbod
 }
 </style>
 
+
+<style id="cod-mobile-compact-right-donations-v134">
+/* v134: compact player cards; identity left, donation metrics stacked on right. */
+html.cod-mobile-breakdown body #page-clan-details table.detail-player-table>tbody>tr.cod-player-breakdown-row {
+ display:grid!important;
+ grid-template-columns:30px 40px minmax(0,1fr) minmax(128px,44%)!important;
+ grid-template-rows:minmax(48px,1fr) minmax(48px,1fr)!important;
+ grid-template-areas:
+   "rank xp player donated"
+   "rank xp player received"!important;
+ column-gap:5px!important;row-gap:5px!important;
+ align-items:stretch!important;justify-items:stretch!important;
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ height:auto!important;min-height:0!important;
+ margin:0!important;padding:9px!important;box-sizing:border-box!important;
+ overflow:hidden!important;border-radius:14px!important;
+}
+html.cod-mobile-breakdown body #page-clan-details table.detail-player-table>tbody>tr.cod-player-breakdown-row::after {
+ display:none!important;content:none!important;
+}
+html.cod-mobile-breakdown body #page-clan-details table.detail-player-table>tbody>tr.cod-player-breakdown-row>.cod-pb-rank {
+ grid-area:rank!important;align-self:center!important;justify-self:center!important;
+ width:30px!important;min-width:30px!important;max-width:30px!important;
+}
+html.cod-mobile-breakdown body #page-clan-details table.detail-player-table>tbody>tr.cod-player-breakdown-row>.cod-pb-xp {
+ grid-area:xp!important;align-self:center!important;justify-self:center!important;
+ width:40px!important;min-width:40px!important;max-width:40px!important;
+}
+html.cod-mobile-breakdown body #page-clan-details table.detail-player-table>tbody>tr.cod-player-breakdown-row>.cod-pb-player {
+ grid-area:player!important;align-items:flex-start!important;justify-content:center!important;
+ width:auto!important;min-width:0!important;max-width:100%!important;
+ border-left:1px solid #294257!important;padding:5px 7px!important;
+}
+html.cod-mobile-breakdown body #page-clan-details table.detail-player-table>tbody>tr.cod-player-breakdown-row>.cod-pb-donated {
+ grid-area:donated!important;align-self:stretch!important;justify-self:stretch!important;
+ width:auto!important;min-width:0!important;max-width:100%!important;
+ min-height:48px!important;padding:5px 5px!important;
+}
+html.cod-mobile-breakdown body #page-clan-details table.detail-player-table>tbody>tr.cod-player-breakdown-row>.cod-pb-received {
+ grid-area:received!important;align-self:stretch!important;justify-self:stretch!important;
+ width:auto!important;min-width:0!important;max-width:100%!important;
+ min-height:48px!important;padding:5px 5px!important;
+}
+html.cod-mobile-breakdown body #page-clan-details table.detail-player-table .cod-pb-donated::before,
+html.cod-mobile-breakdown body #page-clan-details table.detail-player-table .cod-pb-received::before {
+ margin:0 0 3px!important;font-size:8px!important;line-height:1.1!important;
+}
+html.cod-mobile-breakdown body #page-clan-details table.detail-player-table .donation-value {
+ font-size:clamp(11px,3vw,15px)!important;line-height:1.15!important;
+}
+html.cod-mobile-breakdown body #page-clan-details table.detail-player-table .player-profile-link {
+ font-size:clamp(11px,3vw,14px)!important;line-height:1.2!important;
+}
+html.cod-mobile-breakdown body #page-clan-details table.detail-player-table .cod-pb-player>small {
+ font-size:8px!important;margin-top:3px!important;
+}
+html.cod-mobile-breakdown body #page-clan-details table.detail-player-table .cod-role-badge {
+ margin-top:4px!important;padding:2px 6px!important;font-size:7px!important;
+}
+@media screen and (max-width:380px) {
+ html.cod-mobile-breakdown body #page-clan-details table.detail-player-table>tbody>tr.cod-player-breakdown-row {
+   grid-template-columns:27px 36px minmax(0,1fr) minmax(116px,43%)!important;
+   column-gap:3px!important;row-gap:4px!important;padding:7px!important;
+ }
+ html.cod-mobile-breakdown body #page-clan-details table.detail-player-table>tbody>tr.cod-player-breakdown-row>.cod-pb-rank {
+   width:27px!important;min-width:27px!important;max-width:27px!important;
+ }
+ html.cod-mobile-breakdown body #page-clan-details table.detail-player-table>tbody>tr.cod-player-breakdown-row>.cod-pb-xp {
+   width:36px!important;min-width:36px!important;max-width:36px!important;
+ }
+}
+</style>
+
 </body></html>
