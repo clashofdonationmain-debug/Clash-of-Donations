@@ -6492,3 +6492,9 @@ body.clan-details-open main.wrap > .intro {
 
 /* Hide only the global Clan Leaderboard title header while a clan detail page is open. Applies to light and dark themes. */
 body.clan-details-open main.wrap > section.intro{display:none!important;margin:0!important;padding:0!important;min-height:0!important;height:0!important;}
+
+
+/* Robustly hide the shared page-title hero whenever Clan Details is the active page. */
+main.wrap:has(#page-clan-details.active) > section.intro,
+body:has(#page-clan-details.active) main.wrap > section.intro,
+body.clan-details-open main.wrap > section.intro{display:none!important;visibility:hidden!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;}
