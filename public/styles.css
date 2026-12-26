@@ -5592,3 +5592,57 @@ html.cod-compact-touch #page-clan-details .detail-player-table tbody td:nth-chil
  white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;
  overflow:hidden!important;text-overflow:ellipsis!important;
 }
+
+
+/* v95: final mobile/Chrome Desktop-site safeguard for the global clan table.
+   Previous responsive rules used card/grid rows and the cached stylesheet URL
+   prevented the latest native-table correction from reaching existing browsers. */
+html.cod-compact-touch #page-clans .table-card .table-scroll{
+ display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
+ overflow-x:hidden!important;overflow-y:visible!important;
+}
+html.cod-compact-touch #page-clans .table-card .table-scroll table{
+ display:table!important;width:100%!important;min-width:0!important;max-width:100%!important;
+ table-layout:fixed!important;border-collapse:collapse!important;
+}
+html.cod-compact-touch #page-clans .table-card .table-scroll thead{display:table-header-group!important}
+html.cod-compact-touch #page-clans .table-card .table-scroll tbody{display:table-row-group!important;width:100%!important}
+html.cod-compact-touch #page-clans .table-card .table-scroll tbody tr.clan-row{
+ display:table-row!important;width:auto!important;min-width:0!important;height:auto!important;
+ padding:0!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;
+}
+html.cod-compact-touch #page-clans .table-card .table-scroll th,
+html.cod-compact-touch #page-clans .table-card .table-scroll tbody tr.clan-row td{
+ display:table-cell!important;box-sizing:border-box!important;position:static!important;float:none!important;
+ min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;
+ padding:9px 3px!important;border:0!important;border-bottom:1px solid #29415a!important;
+ vertical-align:middle!important;overflow:hidden!important;
+ white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;
+ text-overflow:clip!important;
+}
+html.cod-compact-touch #page-clans .table-card .table-scroll tbody tr.clan-row td:before{display:none!important;content:none!important}
+html.cod-compact-touch #page-clans .table-card .table-scroll th:nth-child(1),
+html.cod-compact-touch #page-clans .table-card .table-scroll tbody tr.clan-row td:nth-child(1){width:7%!important;text-align:center!important}
+html.cod-compact-touch #page-clans .table-card .table-scroll th:nth-child(2),
+html.cod-compact-touch #page-clans .table-card .table-scroll tbody tr.clan-row td:nth-child(2){width:29%!important;text-align:left!important}
+html.cod-compact-touch #page-clans .table-card .table-scroll th:nth-child(3),
+html.cod-compact-touch #page-clans .table-card .table-scroll tbody tr.clan-row td:nth-child(3){width:21%!important;text-align:left!important}
+html.cod-compact-touch #page-clans .table-card .table-scroll th:nth-child(4),
+html.cod-compact-touch #page-clans .table-card .table-scroll tbody tr.clan-row td:nth-child(4){width:21.5%!important;text-align:right!important}
+html.cod-compact-touch #page-clans .table-card .table-scroll th:nth-child(5),
+html.cod-compact-touch #page-clans .table-card .table-scroll tbody tr.clan-row td:nth-child(5){width:21.5%!important;text-align:right!important}
+html.cod-compact-touch #page-clans .table-card.minus-mode .table-scroll th:nth-child(2),
+html.cod-compact-touch #page-clans .table-card.minus-mode .table-scroll tbody tr.clan-row td:nth-child(2){width:38%!important}
+html.cod-compact-touch #page-clans .table-card.minus-mode .table-scroll th:nth-child(3),
+html.cod-compact-touch #page-clans .table-card.minus-mode .table-scroll tbody tr.clan-row td:nth-child(3){width:25%!important}
+html.cod-compact-touch #page-clans .table-card.minus-mode .table-scroll th:nth-child(4),
+html.cod-compact-touch #page-clans .table-card.minus-mode .table-scroll tbody tr.clan-row td:nth-child(4){width:30%!important}
+html.cod-compact-touch #page-clans .table-card .table-scroll tbody tr.clan-row td:nth-child(2) .clan-badge{
+ display:inline-block!important;width:34px!important;height:34px!important;max-width:34px!important;
+ object-fit:contain!important;vertical-align:middle!important;margin:0 5px 3px 0!important;
+}
+html.cod-compact-touch #page-clans .table-card .table-scroll tbody tr.clan-row td:nth-child(2) b,
+html.cod-compact-touch #page-clans .table-card .table-scroll tbody tr.clan-row td:nth-child(2) small{
+ display:block!important;max-width:100%!important;overflow-wrap:anywhere!important;
+}
