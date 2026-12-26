@@ -7622,18 +7622,38 @@ html body #page-clan-details #detailPlayerRows[data-mode] > tr > td:nth-child(5)
 }
 
 
-/* Remove the redundant empty circle below each player rank in the clan detail list.
-   Keep the numbered rank badge only. */
-@media (max-width:760px), (pointer:coarse) and (hover:none) and (orientation:portrait){
- html body #page-clan-details .detail-player-table td.cod-pb-rank::before,
- html body #page-clan-details .detail-player-table td.cod-pb-rank::after{
+/* Final rank-column cleanup: only the numbered rank badge is visible.
+   The empty circle was the rank table cell's own circular background. */
+@media screen and (max-width:760px), (pointer:coarse) and (hover:none) and (orientation:portrait){
+ html body #page-clan-details table.detail-player-table tbody > tr > td.cod-pb-rank,
+ html body #page-clan-details table.detail-player-table tbody > tr > td:nth-child(1){
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:42px!important;
+  min-width:42px!important;
+  height:42px!important;
+  min-height:42px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  gap:0!important;
+ }
+ html body #page-clan-details table.detail-player-table tbody > tr > td.cod-pb-rank::before,
+ html body #page-clan-details table.detail-player-table tbody > tr > td.cod-pb-rank::after,
+ html body #page-clan-details table.detail-player-table tbody > tr > td:nth-child(1)::before,
+ html body #page-clan-details table.detail-player-table tbody > tr > td:nth-child(1)::after{
   content:none!important;display:none!important;
  }
- html body #page-clan-details .detail-player-table td.cod-pb-rank > :not(.player-rank-text){
-  display:none!important;
- }
- html body #page-clan-details .detail-player-table td.cod-pb-rank{
-  align-items:center!important;justify-content:center!important;
-  gap:0!important;min-height:40px!important;
+ html body #page-clan-details table.detail-player-table tbody > tr > td:nth-child(1) .player-rank-text{
+  display:grid!important;place-items:center!important;
+  box-sizing:border-box!important;width:38px!important;height:38px!important;
+  min-width:38px!important;min-height:38px!important;
+  border:2px solid #75c9ed!important;border-radius:50%!important;
+  background:#0b3b55!important;color:#fff!important;
+  font-size:12px!important;font-weight:900!important;
  }
 }
