@@ -2650,4 +2650,24 @@ html.cod-mobile-breakdown body #page-clan-details table.detail-player-table tbod
 }
 </style>
 
+
+<style id="cod-mobile-rank-xp-cleanup-v133">
+/* v133: keep rank and XP badges clean; remove the dark rectangular cell backplates. */
+html.cod-mobile-breakdown body #page-clan-details table.detail-player-table>tbody>tr.cod-player-breakdown-row>.cod-pb-rank,
+html.cod-mobile-breakdown body #page-clan-details table.detail-player-table>tbody>tr.cod-player-breakdown-row>.cod-pb-xp {
+ background:transparent!important;background-color:transparent!important;
+ background-image:none!important;box-shadow:none!important;border:0!important;
+ border-radius:0!important;outline:0!important;
+ min-height:0!important;height:auto!important;max-height:none!important;
+ padding:0!important;overflow:visible!important;
+}
+html.cod-mobile-breakdown body #page-clan-details table.detail-player-table>tbody>tr.cod-player-breakdown-row>.cod-pb-rank .player-rank {
+ background:#103b55!important;border:1px solid #32708e!important;
+ box-shadow:0 2px 6px #00101d55!important;
+}
+html.cod-mobile-breakdown body #page-clan-details table.detail-player-table>tbody>tr.cod-player-breakdown-row>.cod-pb-xp .xp-level-badge {
+ box-shadow:0 3px 8px #00101d55!important;
+}
+</style>
+
 </body></html>
