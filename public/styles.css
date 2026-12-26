@@ -7788,3 +7788,42 @@ html body #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body>.clan-
 }
 \n\n/* COD v199: show the Minus Donation detail page when the shared detail-route class is active. */
 html body.clan-details-open #page-minus-panel.active{display:block!important;visibility:visible!important;opacity:1!important;}
+
+/* COD v200: compact normal-mode clan rows on mobile; leave Minus Donation sizing untouched. */
+@media screen and (max-width:760px), (pointer:coarse) and (hover:none) and (orientation:portrait){
+ html body #page-clans .table-card:not(.minus-mode) .cod-clan-grid-body>.clan-row{
+  min-height:76px!important;
+  margin-bottom:5px!important;
+ }
+ html body #page-clans .table-card:not(.minus-mode) .cod-clan-grid-body>.clan-row>div{
+  min-height:76px!important;
+  padding:6px 3px!important;
+ }
+ html body #page-clans .table-card:not(.minus-mode) .cod-clan-rank b{
+  width:clamp(30px,8vw,36px)!important;
+  height:clamp(30px,8vw,36px)!important;
+  min-width:clamp(30px,8vw,36px)!important;
+  font-size:12px!important;
+ }
+ html body #page-clans .table-card:not(.minus-mode) .cod-clan-identity{gap:6px!important;}
+ html body #page-clans .table-card:not(.minus-mode) .cod-clan-identity>.clan-badge{
+  flex:0 0 clamp(36px,10vw,42px)!important;
+  width:clamp(36px,10vw,42px)!important;
+  height:clamp(36px,10vw,42px)!important;
+  min-width:clamp(36px,10vw,42px)!important;
+  max-width:clamp(36px,10vw,42px)!important;
+ }
+ html body #page-clans .table-card:not(.minus-mode) .cod-clan-copy>b{
+  font-size:clamp(11px,3vw,12px)!important;
+  line-height:1.2!important;
+ }
+ html body #page-clans .table-card:not(.minus-mode) .cod-clan-copy>small{
+  font-size:clamp(8px,2.3vw,9px)!important;
+  line-height:1.15!important;
+ }
+ html body #page-clans .table-card:not(.minus-mode) .cod-clan-leader,
+ html body #page-clans .table-card:not(.minus-mode) .cod-clan-value{
+  font-size:clamp(10px,2.6vw,11px)!important;
+  line-height:1.2!important;
+ }
+}
