@@ -326,7 +326,7 @@ function renderClanDetailPlayers(data){
  });
  rows.innerHTML=ranked.length?ranked.map((p,i)=>'<tr><td data-label="RANK"><b class="player-rank">#'+(i+1)+'</b></td><td data-label="XP LEVEL"><span class="xp-level-badge">'+esc(p.exp_level??'—')+'</span></td><td data-label="PLAYER"><button type="button" class="player-profile-link" data-player-tag="'+esc(p.player_tag||'')+'">'+esc(p.player_name||'Unknown player')+'</button><br><small>'+esc(p.player_tag||'')+'</small><br>'+({leader:'<span class="cod-role-badge cod-role-leader">LEADER</span>',coLeader:'<span class="cod-role-badge cod-role-coleader">CO-LEADER</span>',elder:'<span class="cod-role-badge cod-role-elder">ELDER</span>',member:'<span class="cod-role-badge cod-role-member">MEMBER</span>'}[p.role]||'')+'</td><td data-label="'+labels[0]+'"><span class="donation-value">'+val(p[fields[0]])+'</span></td><td data-label="'+labels[1]+'"><span class="donation-value">'+val(p[fields[1]])+'</span></td></tr>').join(''):'<tr><td colspan="5" class="empty">No verified player snapshots have been collected for this clan yet.</td></tr>';
  const status=document.getElementById('detailPlayerStatus');
- if(status)status.textContent=players.length+' verified players · Updated '+timeLabel(data?.updated_at||data?.clan?.captured_at||null)+' · — means a reliable period baseline is not available';
+ if(status){const roleInfo=data?.role_debug;status.textContent=players.length+' verified players · Roles '+(roleInfo?roleInfo.matched+'/'+players.length+' ('+roleInfo.source+')':'not reported')+' · Updated '+timeLabel(data?.updated_at||data?.clan?.captured_at||null)+' · — means a reliable period baseline is not available';}
  const note=document.getElementById('detailPeriodNote');
  if(note)note.textContent='Hourly reset every hour · Daily reset 10:30 AM IST · — = baseline unavailable';
 }
@@ -357,7 +357,7 @@ async function loadClanDetails(tag,force=false){
  activeDetailTag=clean;
  detailBusy=true;
  const rows=document.getElementById('detailPlayerRows');
- const cacheKey='cod:clan-detail:v5:'+clean;
+ const cacheKey='cod:clan-detail:v6:'+clean;
  let cached=detailCache.get(clean)||null;
  if(!cached){
   try{const saved=JSON.parse(localStorage.getItem(cacheKey)||'null');if(saved?.data?.clan&&Array.isArray(saved.data.players)&&saved.data.players.length>0)cached=saved;}catch{}
@@ -371,7 +371,7 @@ async function loadClanDetails(tag,force=false){
  const task=(async()=>{
   try{
    if(!force&&cached?.data&&Array.isArray(cached.data.players)&&cached.data.players.length>0&&Date.now()-cached.at<90000)return;
-   const response=await fetch('/api/clan-details?tag='+encodeURIComponent(clean)+'&build=20261226-v5',{cache:'default',headers:{Accept:'application/json'},signal:AbortSignal.timeout(18000)});
+   const response=await fetch('/api/clan-details?tag='+encodeURIComponent(clean)+'&build=20261226-v6',{cache:'default',headers:{Accept:'application/json'},signal:AbortSignal.timeout(18000)});
    const contentType=response.headers.get('content-type')||'';
    if(!contentType.toLowerCase().includes('application/json'))throw Error('Clan details returned a non-JSON response ('+response.status+').');
    const raw=await response.json();
