@@ -95,85 +95,90 @@ export async function onRequest({ request, env }) {
       return out;
     };
     const indiaTime = (parts,hour,minute) => new Date(Date.UTC(parts.year,parts.month-1,parts.day,hour,minute)-330*60000);
-    if (clans.length) {
-      const now = new Date();
-      const today = indiaParts(now);
-      const todayReset = indiaTime(today,10,30);
-      const windowStart = now >= todayReset ? todayReset : new Date(todayReset.getTime()-86400000);
-      const recentStart = new Date(now.getTime()-15*60000);
-      const trackedClans=clans.filter(c=>c.tracking_started_at && Number.isFinite(new Date(c.tracking_started_at).getTime()));
-      const cacheHeaders={apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,Accept:"application/json"};
-      const work=await Promise.all(trackedClans.map(async clan=>{
-        const trackingStart=new Date(clan.tracking_started_at);
-        const firstWindow=trackingStart>windowStart;
-        const baselineAt=firstWindow?trackingStart:windowStart;
-        const cacheUrl=base+"/cod_daily_clan_totals_cache?select=daily_donated,daily_received,calculated_at,window_start&clan_tag=eq."+encodeURIComponent(clan.tag)+"&window_start=eq."+encodeURIComponent(baselineAt.toISOString())+"&limit=1";
-        try{
-          const response=await fetch(cacheUrl,{headers:cacheHeaders,cache:"no-store",signal:AbortSignal.timeout(8000)});
-          if(!response.ok)return {clan,trackingStart,firstWindow,baselineAt,cached:null};
-          const rows=await response.json();
-          return {clan,trackingStart,firstWindow,baselineAt,cached:rows[0]||null};
-        }catch{return {clan,trackingStart,firstWindow,baselineAt,cached:null};}
-      }));
-      const totals=[];
-      const pending=work.filter(item=>{
-        const age=item.cached?.calculated_at?Date.now()-new Date(item.cached.calculated_at).getTime():Infinity;
-        if(item.cached&&age>=0&&age<=15000&&Number.isFinite(Number(item.cached.daily_donated))&&Number.isFinite(Number(item.cached.daily_received))){
-          totals.push({tag:item.clan.tag,donated:Number(item.cached.daily_donated),received:Number(item.cached.daily_received),complete:true,stale:false});
-          return false;
-        }
-        return true;
-      });
-      if(pending.length){
-        const batchItems=pending.map(item=>({
-          tag:item.clan.tag,p_clan_tag:item.clan.tag,
-          p_tracking_started_at:item.trackingStart.toISOString(),
-          p_window_start:item.baselineAt.toISOString(),
-          p_recent_after:recentStart.toISOString(),
-          p_first_window:item.firstWindow
+    try {
+      if (clans.length) {
+        const now = new Date();
+        const today = indiaParts(now);
+        const todayReset = indiaTime(today,10,30);
+        const windowStart = now >= todayReset ? todayReset : new Date(todayReset.getTime()-86400000);
+        const recentStart = new Date(now.getTime()-15*60000);
+        const trackedClans=clans.filter(c=>c.tracking_started_at && Number.isFinite(new Date(c.tracking_started_at).getTime()));
+        const cacheHeaders={apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,Accept:"application/json"};
+        const work=await Promise.all(trackedClans.map(async clan=>{
+          const trackingStart=new Date(clan.tracking_started_at);
+          const firstWindow=trackingStart>windowStart;
+          const baselineAt=firstWindow?trackingStart:windowStart;
+          const cacheUrl=base+"/cod_daily_clan_totals_cache?select=daily_donated,daily_received,calculated_at,window_start&clan_tag=eq."+encodeURIComponent(clan.tag)+"&window_start=eq."+encodeURIComponent(baselineAt.toISOString())+"&limit=1";
+          try{
+            const response=await fetch(cacheUrl,{headers:cacheHeaders,cache:"no-store",signal:AbortSignal.timeout(8000)});
+            if(!response.ok)return {clan,trackingStart,firstWindow,baselineAt,cached:null};
+            const rows=await response.json();
+            return {clan,trackingStart,firstWindow,baselineAt,cached:rows[0]||null};
+          }catch{return {clan,trackingStart,firstWindow,baselineAt,cached:null};}
         }));
-        const batchResponse=await fetch(base+"/rpc/cod_daily_clan_totals_batch",{
-          method:"POST",headers:{...cacheHeaders,"Content-Type":"application/json"},
-          body:JSON.stringify({p_items:batchItems}),signal:AbortSignal.timeout(10000)
+        const totals=[];
+        const pending=work.filter(item=>{
+          const age=item.cached?.calculated_at?Date.now()-new Date(item.cached.calculated_at).getTime():Infinity;
+          if(item.cached&&age>=0&&age<=15000&&Number.isFinite(Number(item.cached.daily_donated))&&Number.isFinite(Number(item.cached.daily_received))){
+            totals.push({tag:item.clan.tag,donated:Number(item.cached.daily_donated),received:Number(item.cached.daily_received),complete:true,stale:false});
+            return false;
+          }
+          return true;
         });
-        let batchRows=[];
-        if(batchResponse.ok){
-          const payload=await batchResponse.json();
-          batchRows=Array.isArray(payload)?payload:[];
-        }
-        const byTag=new Map(batchRows.map(row=>[String(row.tag||"").toUpperCase(),row]));
-        const cacheWrites=[];
-        for(const item of pending){
-          const result=byTag.get(String(item.clan.tag).toUpperCase());
-          if(result?.complete===true&&Number.isFinite(Number(result.daily_donated))&&Number.isFinite(Number(result.daily_received))){
-            const donated=Number(result.daily_donated),received=Number(result.daily_received);
-            totals.push({tag:item.clan.tag,donated,received,complete:true,stale:false});
-            cacheWrites.push({clan_tag:item.clan.tag,window_start:item.baselineAt.toISOString(),daily_donated:donated,daily_received:received,calculated_at:now.toISOString()});
-          }else{
-            const cached=item.cached;
-            const age=cached?.calculated_at?Date.now()-new Date(cached.calculated_at).getTime():Infinity;
-            if(cached&&age>=0&&age<=30000&&Number.isFinite(Number(cached.daily_donated))&&Number.isFinite(Number(cached.daily_received))){
-              totals.push({tag:item.clan.tag,donated:Number(cached.daily_donated),received:Number(cached.daily_received),complete:true,stale:true});
-            }else totals.push({tag:item.clan.tag,complete:false});
+        if(pending.length){
+          const batchItems=pending.map(item=>({
+            tag:item.clan.tag,p_clan_tag:item.clan.tag,
+            p_tracking_started_at:item.trackingStart.toISOString(),
+            p_window_start:item.baselineAt.toISOString(),
+            p_recent_after:recentStart.toISOString(),
+            p_first_window:item.firstWindow
+          }));
+          const batchResponse=await fetch(base+"/rpc/cod_daily_clan_totals_batch",{
+            method:"POST",headers:{...cacheHeaders,"Content-Type":"application/json"},
+            body:JSON.stringify({p_items:batchItems}),signal:AbortSignal.timeout(10000)
+          });
+          let batchRows=[];
+          if(batchResponse.ok){
+            const payload=await batchResponse.json();
+            batchRows=Array.isArray(payload)?payload:[];
+          }
+          const byTag=new Map(batchRows.map(row=>[String(row.tag||"").toUpperCase(),row]));
+          const cacheWrites=[];
+          for(const item of pending){
+            const result=byTag.get(String(item.clan.tag).toUpperCase());
+            if(result?.complete===true&&Number.isFinite(Number(result.daily_donated))&&Number.isFinite(Number(result.daily_received))){
+              const donated=Number(result.daily_donated),received=Number(result.daily_received);
+              totals.push({tag:item.clan.tag,donated,received,complete:true,stale:false});
+              cacheWrites.push({clan_tag:item.clan.tag,window_start:item.baselineAt.toISOString(),daily_donated:donated,daily_received:received,calculated_at:now.toISOString()});
+            }else{
+              const cached=item.cached;
+              const age=cached?.calculated_at?Date.now()-new Date(cached.calculated_at).getTime():Infinity;
+              if(cached&&age>=0&&age<=30000&&Number.isFinite(Number(cached.daily_donated))&&Number.isFinite(Number(cached.daily_received))){
+                totals.push({tag:item.clan.tag,donated:Number(cached.daily_donated),received:Number(cached.daily_received),complete:true,stale:true});
+              }else totals.push({tag:item.clan.tag,complete:false});
+            }
+          }
+          if(cacheWrites.length){
+            try{
+              await fetch(base+"/cod_daily_clan_totals_cache?on_conflict=clan_tag,window_start",{
+                method:"POST",headers:{...cacheHeaders,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},
+                body:JSON.stringify(cacheWrites)
+              });
+            }catch{}
           }
         }
-        if(cacheWrites.length){
-          try{
-            await fetch(base+"/cod_daily_clan_totals_cache?on_conflict=clan_tag,window_start",{
-              method:"POST",headers:{...cacheHeaders,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},
-              body:JSON.stringify(cacheWrites)
-            });
-          }catch{}
+        for (const total of totals) {
+          const clan=clans.find(c=>c.tag===total.tag);
+          if (clan && total.complete) {
+            clan.daily_donated=total.donated;
+            clan.daily_received=total.received;
+            clan.daily_is_stale=total.stale===true;
+          }
         }
       }
-      for (const total of totals) {
-        const clan=clans.find(c=>c.tag===total.tag);
-        if (clan && total.complete) {
-          clan.daily_donated=total.donated;
-          clan.daily_received=total.received;
-          clan.daily_is_stale=total.stale===true;
-        }
-      }
+  
+    } catch {
+      // Daily totals are supplemental; never let their failure hide verified clans.
     }
     const payload = { clans, banned, configured: true };
     return Response.json(payload, { headers });
