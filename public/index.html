@@ -329,6 +329,40 @@
  :root[data-theme="light"] #page-clans .control-right{width:auto!important}
 }
 </style>
+<style>
+
+/* Readability fix: leaderboard numbers and single-line clan/leader labels. */
+#page-clans .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#page-clans .table-scroll table{width:100%;table-layout:fixed;border-collapse:collapse}
+#page-clans .table-scroll th,#page-clans .table-scroll td{vertical-align:middle}
+#page-clans .table-scroll th:nth-child(1),#page-clans .table-scroll td:nth-child(1){width:9%;white-space:nowrap}
+#page-clans .table-scroll th:nth-child(2),#page-clans .table-scroll td:nth-child(2){width:34%}
+#page-clans .table-scroll th:nth-child(3),#page-clans .table-scroll td:nth-child(3){width:27%}
+#page-clans .table-scroll th:nth-child(4),#page-clans .table-scroll td:nth-child(4),
+#page-clans .table-scroll th:nth-child(5),#page-clans .table-scroll td:nth-child(5){width:15%;text-align:center}
+#page-clans .table-scroll td:nth-child(2) .clan-name,
+#page-clans .table-scroll td:nth-child(3) .leader-name{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:normal;line-height:1.35}
+#page-clans .table-scroll td:nth-child(4),#page-clans .table-scroll td:nth-child(5){font-size:clamp(11px,2.8vw,14px)!important;font-weight:850!important;letter-spacing:-.02em;color:#eaf7ff!important;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 0 8px #38bfff35}
+#page-clans .table-scroll td:nth-child(4) .cod-minus-value{color:#ff9aaa!important}
+.cod-minus-value,.minus-panel-total b{font-size:clamp(14px,3.5vw,19px)!important;font-weight:900!important;color:#ff9aaa!important;font-variant-numeric:tabular-nums;letter-spacing:0;white-space:nowrap;text-shadow:0 0 10px #ff718b35}
+#page-minus-panel .minus-player-table{table-layout:fixed;width:100%}
+#page-minus-panel .minus-player-table th:nth-child(1){width:27%}
+#page-minus-panel .minus-player-table th:nth-child(2){width:22%}
+#page-minus-panel .minus-player-table th:nth-child(3){width:16%}
+#page-minus-panel .minus-player-table th:nth-child(4){width:35%}
+#page-minus-panel .minus-player-table td{font-size:12px!important;vertical-align:middle}
+#page-minus-panel .minus-player-table td:nth-child(3){font-size:clamp(14px,3.5vw,18px)!important;font-weight:900!important;color:#ff9aaa!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+#page-minus-panel .minus-player-table .minus-player-name{display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.35;font-size:13px;font-weight:750;color:#eaf7ff}
+#page-minus-panel .minus-player-table .minus-player-tag{display:block;white-space:nowrap;font-size:10px;color:#91abc1}
+@media(max-width:760px){
+ #page-clans .table-scroll th{font-size:8px!important;padding:10px 3px!important}
+ #page-clans .table-scroll td{padding:12px 3px!important}
+ #page-clans .table-scroll td:nth-child(2) .clan-name,#page-clans .table-scroll td:nth-child(3) .leader-name{font-size:11px!important}
+ #page-minus-panel .minus-player-table th,#page-minus-panel .minus-player-table td{padding:9px 4px!important;font-size:10px!important}
+ #page-minus-panel .minus-player-table td:nth-child(3){font-size:14px!important}
+}
+
+</style>
 </head>
 <body>
 <header class="site-header"><div class="header-main"><a class="logo" href="#clans" aria-label="Clash of Donations home"><img src="/cod-logo.svg?v=20261226-unified-cod-mark" alt="COD — Clash of Donations" width="94" height="36" decoding="async"></a><nav class="main-nav" id="mainNav" aria-label="Main navigation"><button class="nav-link active" data-page="clans"><span class="nav-icon" aria-hidden="true"><svg class="cod-ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V8l4-3 5 3v12"/><path d="M12 20V4l5-2 4 2v16"/><path d="M7 11h1M7 14h1M16 8h1M16 12h1M16 16h1"/></svg></span><span>Clans</span></button><button class="nav-link" data-page="players"><span class="nav-icon" aria-hidden="true"><svg class="cod-ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2"/><path d="M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 4v2"/></svg></span><span>Players</span></button><button class="nav-link" data-page="levels"><span class="nav-icon" aria-hidden="true"><svg class="cod-ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V13M10 20V8M16 20V4M22 20V10"/></svg></span><span>Level</span></button><button class="nav-link" data-page="seasons"><span class="nav-icon" aria-hidden="true"><svg class="cod-ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 15l2 2 5-5"/></svg></span><span>Seasons</span></button></nav><button class="hamburger" id="navToggle" aria-label="Open menu" aria-expanded="false">☰</button></div><div class="quick-pop" id="quickPop" aria-label="More options"><button data-page="player-details">Player Details</button><button data-page="tools">Donation XP Calculator</button><button type="button" id="aboutUsOpen">About Us</button><a class="quick-menu-download" href="/download">Download COD App ↓</a><button class="theme-menu-item" type="button" id="themeToggle">Switch theme ☀</button></div></header>
