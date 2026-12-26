@@ -291,7 +291,7 @@ async function loadMinusPanel(tag){
 }
 document.getElementById('minusPanelBack')?.addEventListener('click',()=>showPage('clans'));
 document.getElementById('minusPanelRows')?.addEventListener('click',e=>{const player=e.target.closest('[data-player-tag]');if(player)openPlayerProfile(player.dataset.playerTag);});
-function openClanDetails(tag){const clean=String(tag||'').trim().replace(/^#/,'').toUpperCase();if(!clean)return;location.href='/clan/'+encodeURIComponent(clean)}
+function openClanDetails(tag){const clean=String(tag||'').trim().replace(/^#/,'').toUpperCase();if(!clean)return;showPage('clan-details',{tag:clean});activeDetailTag=clean;loadClanDetails(clean,true)}
 function openPlayerProfile(tag){const current=document.querySelector('.page.active');if(current&&current.id!=='page-player-details')playerReturnPage=current.id.replace('page-','');const input=document.getElementById('profileTagSearch');if(input)input.value=tag||'';showPage('player-details',{tag});if(tag)loadPlayerProfile(tag);}
 async function restoreRouteDetails(name,tag,sectionId=''){
  if(name==='clan-details'&&tag){activeDetailTag=tag;detailCache.delete(tag);loadClanDetails(tag,true);return;}
