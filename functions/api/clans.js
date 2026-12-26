@@ -41,9 +41,16 @@ export async function onRequest({ request, env }) {
           },
           body: JSON.stringify({ p_clan_tags: approvedTags }), signal: AbortSignal.timeout(10000)
         });
-        if (!departedRes.ok) return Response.json({ clans: [], configured: true, error: "Could not load departed donation totals." }, { status: 502, headers });
-        departedRows = await departedRes.json();
-        departedCache = { rows: departedRows, tagsKey, expiresAt: Date.now() + 90000 };
+        // A minus-donation aggregation failure must never hide the verified clan leaderboard.
+        // Keep the clan list available and temporarily show zero minus totals until the RPC recovers.
+        if (departedRes.ok) {
+          const payload = await departedRes.json();
+          departedRows = Array.isArray(payload) ? payload : [];
+          departedCache = { rows: departedRows, tagsKey, expiresAt: Date.now() + 30000 };
+        } else {
+          departedRows = [];
+          departedCache = { rows: [], tagsKey, expiresAt: Date.now() + 10000 };
+        }
       }
     }
     const minusByClan = new Map();
