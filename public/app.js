@@ -711,7 +711,7 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
   const minusMode=metric==='minus_donated';
   table?.classList.toggle('minus-mode',minusMode);
   const header=document.getElementById('clanGridHeader');
-  if(header){const receivedFirst=metric==='received'||metric==='daily_received';const donatedLabel=daily?'DAILY DONATED':'TOTAL DONATED';const receivedLabel=daily?'DAILY RECEIVED':'TOTAL RECEIVED';header.innerHTML='<th>RANK</th><th>CLAN DETAILS</th><th>LEADER NAME</th><th id="clanMetricDonated">'+(minusMode?'MINUS DONATION':(receivedFirst?receivedLabel:donatedLabel))+'</th><th id="clanMetricReceived">'+(minusMode?'':(receivedFirst?donatedLabel:receivedLabel))+'</th>';}
+  if(header){const receivedFirst=metric==='received'||metric==='daily_received';const donatedLabel=daily?'DAILY DONATED':'TOTAL DONATED';const receivedLabel=daily?'DAILY RECEIVED':'TOTAL RECEIVED';header.innerHTML='<div>RANK</div><div>CLAN DETAILS</div><div>LEADER NAME</div><div id="clanMetricDonated">'+(minusMode?'MINUS DONATION':(receivedFirst?receivedLabel:donatedLabel))+'</div><div id="clanMetricReceived">'+(minusMode?'':(receivedFirst?donatedLabel:receivedLabel))+'</div>';}
   tabs.querySelectorAll('button[data-metric]').forEach(btn=>{
    const active=btn.dataset.metric===metric;
    btn.classList.toggle('active',active);
