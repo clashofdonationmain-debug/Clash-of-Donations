@@ -763,6 +763,137 @@
 :root[data-theme="light"] #page-clan-details #detailPlayerRows .donation-value{color:#123e5e!important;text-shadow:none!important}
 </style>
 
+
+<style id="cod-player-breakdown-grid-v125">
+/* v125: final mobile-only 5-cell player card layout.
+   This is intentionally after all legacy inline styles so old v109 table rules cannot override it. */
+@media screen and (max-width:760px), (pointer:coarse) and (hover:none) and (orientation:portrait) {
+  html body #page-clan-details .table-card:has(table.detail-player-table) {
+    box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;
+    overflow:hidden!important;padding:10px!important;
+  }
+  html body #page-clan-details .table-card:has(table.detail-player-table) .table-scroll {
+    display:block!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+    min-width:0!important;overflow:visible!important;
+  }
+  html body #page-clan-details table.detail-player-table {
+    display:block!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+    min-width:0!important;table-layout:fixed!important;border:0!important;border-collapse:separate!important;
+    border-spacing:0!important;overflow:visible!important;
+  }
+  html body #page-clan-details table.detail-player-table thead {display:none!important}
+  html body #page-clan-details table.detail-player-table tbody {
+    display:flex!important;flex-direction:column!important;gap:10px!important;
+    box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+    min-width:0!important;padding:0!important;
+  }
+  html body #page-clan-details table.detail-player-table tbody>tr {
+    display:grid!important;
+    grid-template-columns:38px 48px repeat(4,minmax(0,1fr))!important;
+    grid-template-rows:auto auto!important;
+    grid-template-areas:"rank xp player player player player" "donated donated donated received received received"!important;
+    align-items:center!important;justify-items:stretch!important;gap:8px!important;
+    box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;
+    height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;
+    padding:10px!important;overflow:hidden!important;border:1px solid #294760!important;
+    border-radius:13px!important;background:linear-gradient(110deg,#13263a,#0d1a29 72%)!important;
+    box-shadow:0 2px 8px #0002!important;
+  }
+  html body #page-clan-details table.detail-player-table tbody>tr>td {
+    display:flex!important;position:static!important;float:none!important;grid-area:auto!important;
+    flex-direction:column!important;align-items:center!important;justify-content:center!important;
+    box-sizing:border-box!important;width:auto!important;min-width:0!important;max-width:100%!important;
+    height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;
+    padding:7px 5px!important;overflow:hidden!important;border:0!important;border-radius:8px!important;
+    background:#0b1928!important;color:#dceeff!important;text-align:center!important;
+    white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;
+    writing-mode:horizontal-tb!important;text-orientation:mixed!important;
+  }
+  html body #page-clan-details table.detail-player-table tbody>tr>td:nth-child(1) {
+    grid-area:rank!important;display:grid!important;place-items:center!important;
+    width:38px!important;min-height:36px!important;padding:0!important;
+    background:transparent!important;
+  }
+  html body #page-clan-details table.detail-player-table tbody>tr>td:nth-child(1) .player-rank {
+    display:grid!important;place-items:center!important;width:34px!important;height:34px!important;
+    border:1px solid #2675a8!important;border-radius:9px!important;background:#0c3451!important;
+    color:#aee7ff!important;font-size:10px!important;font-weight:900!important;
+  }
+  html body #page-clan-details table.detail-player-table tbody>tr>td:nth-child(2) {
+    grid-area:xp!important;display:grid!important;place-items:center!important;padding:0!important;
+    background:transparent!important;
+  }
+  html body #page-clan-details table.detail-player-table .xp-level-badge {
+    display:grid!important;place-items:center!important;position:static!important;
+    box-sizing:border-box!important;width:40px!important;height:40px!important;min-width:40px!important;
+    max-width:40px!important;margin:0!important;font-size:10px!important;transform:none!important;
+  }
+  html body #page-clan-details table.detail-player-table tbody>tr>td:nth-child(3) {
+    grid-area:player!important;display:flex!important;flex-direction:column!important;
+    align-items:flex-start!important;justify-content:center!important;min-width:0!important;
+    min-height:48px!important;padding:5px 8px!important;background:transparent!important;text-align:left!important;
+  }
+  html body #page-clan-details table.detail-player-table .player-profile-link {
+    display:block!important;position:static!important;box-sizing:border-box!important;
+    width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;
+    margin:0!important;padding:0!important;border:0!important;background:transparent!important;
+    color:#f0f5fc!important;font-size:13px!important;font-weight:900!important;line-height:1.3!important;
+    text-align:left!important;white-space:normal!important;overflow:visible!important;
+    text-overflow:clip!important;overflow-wrap:anywhere!important;word-break:normal!important;
+  }
+  html body #page-clan-details table.detail-player-table tbody>tr>td:nth-child(3)>small {
+    display:block!important;max-width:100%!important;margin:3px 0 0!important;color:#91abc0!important;
+    font-size:8px!important;line-height:1.25!important;white-space:normal!important;overflow-wrap:anywhere!important;
+  }
+  html body #page-clan-details table.detail-player-table .cod-role-badge {
+    display:inline-flex!important;width:auto!important;max-width:100%!important;margin:5px 0 0!important;
+    padding:3px 7px!important;font-size:9px!important;line-height:1.25!important;white-space:nowrap!important;
+  }
+  html body #page-clan-details table.detail-player-table tbody>tr>td:nth-child(4) {
+    grid-area:donated!important;display:flex!important;min-width:0!important;min-height:66px!important;
+    background:#102b40!important;
+  }
+  html body #page-clan-details table.detail-player-table tbody>tr>td:nth-child(5) {
+    grid-area:received!important;display:flex!important;min-width:0!important;min-height:66px!important;
+    background:#102b40!important;
+  }
+  html body #page-clan-details table.detail-player-table tbody>tr>td:nth-child(4)::before,
+  html body #page-clan-details table.detail-player-table tbody>tr>td:nth-child(5)::before {
+    content:attr(data-label)!important;display:block!important;width:100%!important;max-width:100%!important;
+    margin:0 0 6px!important;color:#70bfe9!important;font-size:8px!important;font-weight:900!important;
+    line-height:1.25!important;letter-spacing:.02em!important;text-align:center!important;
+    white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important;
+    writing-mode:horizontal-tb!important;
+  }
+  html body #page-clan-details table.detail-player-table .donation-value {
+    display:block!important;width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;
+    color:#e5f4ff!important;font-size:clamp(12px,3.5vw,15px)!important;font-weight:950!important;
+    line-height:1.3!important;letter-spacing:0!important;text-align:center!important;
+    font-variant-numeric:tabular-nums!important;white-space:normal!important;overflow-wrap:anywhere!important;
+  }
+  html body #page-clan-details table.detail-player-table tbody>tr>td.empty {
+    display:block!important;grid-column:1/-1!important;width:100%!important;text-align:center!important;
+  }
+  :root[data-theme="light"] html body #page-clan-details table.detail-player-table tbody>tr {
+    background:#fff!important;border-color:#d2e0eb!important;
+  }
+  :root[data-theme="light"] html body #page-clan-details table.detail-player-table tbody>tr>td {
+    background:#f2f7fc!important;color:#20384d!important;
+  }
+  :root[data-theme="light"] html body #page-clan-details table.detail-player-table tbody>tr>td:nth-child(3) {
+    background:transparent!important;
+  }
+  :root[data-theme="light"] html body #page-clan-details table.detail-player-table .player-profile-link,
+  :root[data-theme="light"] html body #page-clan-details table.detail-player-table .donation-value {
+    color:#123e5e!important;text-shadow:none!important;
+  }
+  :root[data-theme="light"] html body #page-clan-details table.detail-player-table tbody>tr>td:nth-child(4),
+  :root[data-theme="light"] html body #page-clan-details table.detail-player-table tbody>tr>td:nth-child(5) {
+    background:#eaf4fb!important;
+  }
+}
+</style>
+
 </head>
 <body>
 <header class="site-header"><div class="header-main"><a class="logo" href="#clans" aria-label="Clash of Donations home"><img src="/cod-logo.svg?v=20261226-unified-cod-mark" alt="COD — Clash of Donations" width="94" height="36" decoding="async"></a><nav class="main-nav" id="mainNav" aria-label="Main navigation"><button class="nav-link active" data-page="clans"><span class="nav-icon" aria-hidden="true"><svg class="cod-ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V8l4-3 5 3v12"/><path d="M12 20V4l5-2 4 2v16"/><path d="M7 11h1M7 14h1M16 8h1M16 12h1M16 16h1"/></svg></span><span>Clans</span></button><button class="nav-link" data-page="players"><span class="nav-icon" aria-hidden="true"><svg class="cod-ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2"/><path d="M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 4v2"/></svg></span><span>Players</span></button><button class="nav-link" data-page="levels"><span class="nav-icon" aria-hidden="true"><svg class="cod-ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V13M10 20V8M16 20V4M22 20V10"/></svg></span><span>Level</span></button><button class="nav-link" data-page="seasons"><span class="nav-icon" aria-hidden="true"><svg class="cod-ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 15l2 2 5-5"/></svg></span><span>Seasons</span></button></nav><button class="hamburger" id="navToggle" aria-label="Open menu" aria-expanded="false">☰</button></div><div class="quick-pop" id="quickPop" aria-label="More options"><button data-page="player-details">Player Details</button><button data-page="tools">Donation XP Calculator</button><button type="button" id="aboutUsOpen">About Us</button><a class="quick-menu-download" href="/download">Download COD App ↓</a><button class="theme-menu-item" type="button" id="themeToggle">Switch theme ☀</button></div></header>
