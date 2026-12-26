@@ -7410,3 +7410,102 @@ html body:not(.clan-details-open) #page-clan-details {
 html body:not(.clan-details-open) #page-minus-panel:not(.active) {
  display:none!important;
 }
+
+
+/* COD v186: Android/phone desktop-site mode — make the live DIV leaderboard
+   rows stretch to the full card width (the old grid container shrink-wrapped them). */
+html.cod-compact-touch body #page-clans .table-card .cod-clan-grid-scroll,
+html.cod-compact-touch body #page-clans .table-card #clanRows {
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:stretch!important;
+ justify-content:flex-start!important;
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ box-sizing:border-box!important;
+}
+html.cod-compact-touch body #page-clans .table-card #clanRows>.clan-row {
+ display:grid!important;
+ flex:0 0 100%!important;
+ align-self:stretch!important;
+ justify-self:stretch!important;
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ grid-template-columns:minmax(0,9fr) minmax(0,40fr) minmax(0,17fr) minmax(0,17fr) minmax(0,17fr)!important;
+ box-sizing:border-box!important;
+}
+html.cod-compact-touch body #page-clans .table-card.minus-mode #clanRows>.clan-row {
+ grid-template-columns:minmax(0,9fr) minmax(0,40fr) minmax(0,25.5fr) minmax(0,25.5fr)!important;
+}
+html.cod-compact-touch body #page-clans .table-card .cod-clan-grid-head {
+ display:grid!important;
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ grid-template-columns:minmax(0,9fr) minmax(0,40fr) minmax(0,17fr) minmax(0,17fr) minmax(0,17fr)!important;
+ box-sizing:border-box!important;
+}
+html.cod-compact-touch body #page-clans .table-card.minus-mode .cod-clan-grid-head {
+ grid-template-columns:minmax(0,9fr) minmax(0,40fr) minmax(0,25.5fr) minmax(0,25.5fr)!important;
+}
+html.cod-compact-touch body #page-clans .table-card #clanRows>.clan-row>div {
+ min-width:0!important;
+ max-width:100%!important;
+ box-sizing:border-box!important;
+}
+html.cod-compact-touch body #page-clans .table-card .cod-clan-leader,
+html.cod-compact-touch body #page-clans .table-card .cod-clan-value {
+ font-size:clamp(11px,2.8vw,14px)!important;
+ line-height:1.3!important;
+ font-weight:850!important;
+}
+
+/* COD v186: improve readability of clan details in Android desktop-site mode. */
+html.cod-compact-touch body #page-clan-details .clan-profile-card {
+ padding:16px!important;
+}
+html.cod-compact-touch body #page-clan-details .clan-profile-head .eyebrow,
+html.cod-compact-touch body #page-clan-details .table-title .eyebrow {
+ font-size:10px!important;
+ line-height:1.3!important;
+}
+html.cod-compact-touch body #page-clan-details .clan-profile-head h2 {
+ font-size:clamp(17px,4.5vw,22px)!important;
+ line-height:1.25!important;
+}
+html.cod-compact-touch body #page-clan-details .clan-profile-head p,
+html.cod-compact-touch body #page-clan-details .clan-description {
+ font-size:clamp(11px,3vw,14px)!important;
+ line-height:1.45!important;
+}
+html.cod-compact-touch body #page-clan-details .clan-profile-meta small,
+html.cod-compact-touch body #page-clan-details .detail-stat small {
+ font-size:9px!important;
+ line-height:1.3!important;
+}
+html.cod-compact-touch body #page-clan-details .clan-profile-meta b {
+ font-size:clamp(11px,3vw,14px)!important;
+ line-height:1.35!important;
+}
+html.cod-compact-touch body #page-clan-details .detail-stat b {
+ font-size:clamp(14px,3.8vw,18px)!important;
+ line-height:1.3!important;
+}
+html.cod-compact-touch body #page-clan-details .table-title h2 {
+ font-size:clamp(16px,4vw,20px)!important;
+ line-height:1.3!important;
+}
+html.cod-compact-touch body #page-clan-details #detailPeriodNote {
+ font-size:clamp(10px,2.8vw,13px)!important;
+ line-height:1.4!important;
+}
+html.cod-compact-touch body #page-clan-details .player-rank-tab {
+ min-height:38px!important;
+ font-size:clamp(11px,3vw,14px)!important;
+ font-weight:800!important;
+}
+html.cod-compact-touch body #page-clan-details table.detail-player-table .donation-value {
+ font-size:clamp(14px,3.8vw,18px)!important;
+}
