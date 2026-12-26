@@ -148,7 +148,7 @@ export async function onRequest({request,env}){
    const dFirst=useFirstDay||!beforeDayIsFresh;
    return {
     player_tag:playerTag,player_name:r.player_name,exp_level:Number(r.exp_level)||0,
-    role:officialRoles.get(playerTag)||null,
+    role:officialRoles.get(playerTag)||(clean(clan.leader_player_tag)===playerTag?"leader":"member"),
     total_donated:Number(r.donations)||0,total_received:Number(r.donations_received)||0,
     hourly_donated:change(r,h,"donations",hourStart,hFirst),
     hourly_received:change(r,h,"donations_received",hourStart,hFirst),
