@@ -711,8 +711,29 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
   const card=rows?.closest('.table-card');
   if(!card||!rows)return;
   const isMinus=card.classList.contains('minus-mode');
-  if(!isMinus)return;
   const fullWidth=(el)=>{if(!el)return;el.style.setProperty('width','100%','important');el.style.setProperty('max-width','100%','important');el.style.setProperty('min-width','0','important');el.style.setProperty('box-sizing','border-box','important');};
+  if(!isMinus){
+   /* Restore the standard five-column leaderboard after leaving Minus Donation. */
+   if(header){
+    header.style.removeProperty('grid-template-columns');
+    header.style.removeProperty('display');
+    const last=header.lastElementChild;
+    if(last)last.style.removeProperty('display');
+   }
+   rows.style.removeProperty('display');
+   rows.style.removeProperty('flex-direction');
+   rows.style.removeProperty('align-items');
+   rows.style.removeProperty('justify-content');
+   rows.querySelectorAll(':scope > .clan-row').forEach(row=>{
+    row.style.removeProperty('grid-template-columns');
+    row.style.removeProperty('display');
+    row.style.removeProperty('align-self');
+    row.style.removeProperty('flex');
+    row.style.removeProperty('margin-left');
+    row.style.removeProperty('margin-right');
+   });
+   return;
+  }
   fullWidth(scroll);fullWidth(header);fullWidth(rows);
   rows.style.setProperty('display','flex','important');
   rows.style.setProperty('flex-direction','column','important');
