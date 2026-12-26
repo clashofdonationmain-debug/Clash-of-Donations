@@ -5264,7 +5264,9 @@ html.cod-compact-touch #page-clan-details .detail-player-table tbody tr{
  min-height:0!important;padding:12px 8px!important;
 }
 html.cod-compact-touch #page-clan-details .detail-player-table tbody tr td{
- min-width:0!important;max-width:100%!important;overflow:visible!important;white-space:normal!important;
+ display:block!important;box-sizing:border-box!important;
+ min-width:0!important;max-width:100%!important;width:auto!important;
+ overflow:visible!important;white-space:normal!important;
 }
 html.cod-compact-touch #page-clan-details .detail-player-table tbody tr td:nth-child(1){grid-column:1!important;grid-row:1!important}
 html.cod-compact-touch #page-clan-details .detail-player-table tbody tr td:nth-child(2){grid-column:2!important;grid-row:1!important}
@@ -5288,3 +5290,16 @@ html.cod-compact-touch #page-clan-details .detail-player-table .xp-level-badge{
  width:38px!important;height:38px!important;min-width:38px!important;
 }
 html.cod-compact-touch .top-nav,html.cod-compact-touch .main-nav{max-width:100%!important}
+
+
+/* Keep phone navigation and page containers readable when desktop-site mode widens the viewport. */
+html.cod-compact-touch body{min-width:0!important;width:100%!important}
+html.cod-compact-touch .app-shell,
+html.cod-compact-touch main,
+html.cod-compact-touch .page,
+html.cod-compact-touch .page.active{max-width:100%!important;min-width:0!important}
+html.cod-compact-touch .detail-player-table tbody tr td:nth-child(1),
+html.cod-compact-touch .detail-player-table tbody tr td:nth-child(2),
+html.cod-compact-touch .detail-player-table tbody tr td:nth-child(3),
+html.cod-compact-touch .detail-player-table tbody tr td:nth-child(4),
+html.cod-compact-touch .detail-player-table tbody tr td:nth-child(5){align-self:stretch!important}
