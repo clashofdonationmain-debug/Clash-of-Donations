@@ -1041,14 +1041,8 @@ window.addEventListener('load', () => {
         return '<tr class="clan-row" data-clan-tag="'+tag+'" tabindex="0"><td data-label="RANK"><b>'+(i+1)+'</b></td><td data-label="CLAN"><img class="clan-badge" src="'+badge+'" alt="" loading="lazy" decoding="async"><b>'+name+'</b><br><small>'+tag+'</small></td><td data-label="LEADER">'+safe(c.leader||'—')+'</td><td data-label="TOTAL DONATED">'+number(c.donated)+'</td><td data-label="TOTAL RECEIVED">'+number(c.received)+'</td></tr>';
       }).join('');
       if (status) status.textContent = 'Showing ' + clans.length + ' verified clans · fallback display';
-      body.querySelectorAll('tr[data-clan-tag]').forEach(row => {
-        const open = () => {
-          if (typeof window.openClanDetails === 'function') window.openClanDetails(row.dataset.clanTag);
-          else location.href = '/clan/' + encodeURIComponent(row.dataset.clanTag);
-        };
-        row.addEventListener('click', open);
-        row.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); }});
-      });
+      /* The main app owns row clicks through delegated event handling.
+         Do not navigate to /clan/:tag here: that bypasses the in-app details page. */
     } catch (error) {
       if (status) status.textContent = 'Clan display error: ' + (error.message || 'Could not load verified clans');
       console.error('COD fallback clan renderer:', error);
