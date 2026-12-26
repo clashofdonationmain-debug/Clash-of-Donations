@@ -3829,4 +3829,86 @@ html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-
 }
 </style>
 
+
+<style id="cod-mobile-clan-table-fit-width-v159">
+/* COD MOBILE CLAN TABLE FIT-WIDTH NO HORIZONTAL SCROLL v159: override the previous fixed-pixel minimum widths; fit all five columns to the phone viewport. */
+@media (max-width: 1000px), (pointer: coarse) and (hover: none) {
+ html.cod-compact-touch body main.wrap #page-clans .table-card:not(.minus-mode) .table-scroll {
+   display: block !important;
+   width: 100% !important;
+   max-width: 100% !important;
+   min-width: 0 !important;
+   overflow-x: hidden !important;
+   overflow-y: visible !important;
+   touch-action: pan-y !important;
+ }
+ html.cod-compact-touch body main.wrap #page-clans .table-card:not(.minus-mode) .table-scroll > table {
+   display: table !important;
+   width: 100% !important;
+   min-width: 0 !important;
+   max-width: 100% !important;
+   table-layout: fixed !important;
+   border-collapse: collapse !important;
+ }
+ html.cod-compact-touch body main.wrap #page-clans .table-card:not(.minus-mode) .table-scroll > table > thead > tr > th,
+ html.cod-compact-touch body main.wrap #page-clans .table-card:not(.minus-mode) #clanRows > tr.clan-row > td {
+   box-sizing: border-box !important;
+   min-width: 0 !important;
+   max-width: none !important;
+   padding: 10px 2px !important;
+   overflow: hidden !important;
+   white-space: normal !important;
+   overflow-wrap: anywhere !important;
+   vertical-align: middle !important;
+ }
+ html.cod-compact-touch body main.wrap #page-clans .table-card:not(.minus-mode) .table-scroll > table > thead > tr > th:nth-child(1),
+ html.cod-compact-touch body main.wrap #page-clans .table-card:not(.minus-mode) #clanRows > tr.clan-row > td:nth-child(1) { width: 9% !important; text-align: center !important; }
+ html.cod-compact-touch body main.wrap #page-clans .table-card:not(.minus-mode) .table-scroll > table > thead > tr > th:nth-child(2),
+ html.cod-compact-touch body main.wrap #page-clans .table-card:not(.minus-mode) #clanRows > tr.clan-row > td:nth-child(2) { width: 31% !important; text-align: left !important; }
+ html.cod-compact-touch body main.wrap #page-clans .table-card:not(.minus-mode) .table-scroll > table > thead > tr > th:nth-child(3),
+ html.cod-compact-touch body main.wrap #page-clans .table-card:not(.minus-mode) #clanRows > tr.clan-row > td:nth-child(3) { width: 20% !important; text-align: left !important; }
+ html.cod-compact-touch body main.wrap #page-clans .table-card:not(.minus-mode) .table-scroll > table > thead > tr > th:nth-child(4),
+ html.cod-compact-touch body main.wrap #page-clans .table-card:not(.minus-mode) #clanRows > tr.clan-row > td:nth-child(4),
+ html.cod-compact-touch body main.wrap #page-clans .table-card:not(.minus-mode) .table-scroll > table > thead > tr > th:nth-child(5),
+ html.cod-compact-touch body main.wrap #page-clans .table-card:not(.minus-mode) #clanRows > tr.clan-row > td:nth-child(5) { width: 20% !important; text-align: center !important; }
+ html.cod-compact-touch body main.wrap #page-clans .table-card:not(.minus-mode) #clanRows > tr.clan-row { height: 88px !important; }
+ html.cod-compact-touch body main.wrap #page-clans .table-card:not(.minus-mode) #clanRows > tr.clan-row > td { height: 88px !important; min-height: 88px !important; padding: 8px 2px !important; }
+ html.cod-compact-touch body main.wrap #page-clans .table-card:not(.minus-mode) #clanRows > tr.clan-row > td:nth-child(1) > b {
+   display: inline-grid !important; place-items: center !important;
+   width: 36px !important; height: 36px !important; min-width: 36px !important; min-height: 36px !important;
+   font-size: 10px !important; margin: 0 auto !important;
+ }
+ html.cod-compact-touch body main.wrap #page-clans .table-card:not(.minus-mode) #clanRows > tr.clan-row > td:nth-child(2) .clan-badge {
+   display: block !important; float: left !important;
+   width: 36px !important; height: 36px !important; max-width: 36px !important;
+   margin: 0 4px 3px 0 !important; object-fit: contain !important;
+ }
+ html.cod-compact-touch body main.wrap #page-clans .table-card:not(.minus-mode) #clanRows > tr.clan-row > td:nth-child(2) > b,
+ html.cod-compact-touch body main.wrap #page-clans .table-card:not(.minus-mode) #clanRows > tr.clan-row > td:nth-child(2) > .minus-clan-open {
+   display: block !important; width: auto !important; max-width: 100% !important;
+   font-size: 11px !important; line-height: 1.25 !important;
+   white-space: normal !important; overflow-wrap: anywhere !important;
+ }
+ html.cod-compact-touch body main.wrap #page-clans .table-card:not(.minus-mode) #clanRows > tr.clan-row > td:nth-child(2) > small {
+   display: block !important; margin: 3px 0 0 0 !important;
+   clear: both !important; font-size: 8px !important; line-height: 1.2 !important;
+   white-space: normal !important; overflow-wrap: anywhere !important;
+ }
+ html.cod-compact-touch body main.wrap #page-clans .table-card:not(.minus-mode) #clanRows > tr.clan-row > td:nth-child(3) {
+   font-size: 10px !important; line-height: 1.25 !important;
+   white-space: normal !important; overflow-wrap: anywhere !important;
+ }
+ html.cod-compact-touch body main.wrap #page-clans .table-card:not(.minus-mode) #clanRows > tr.clan-row > td:nth-child(4),
+ html.cod-compact-touch body main.wrap #page-clans .table-card:not(.minus-mode) #clanRows > tr.clan-row > td:nth-child(5) {
+   font-size: 10px !important; line-height: 1.2 !important;
+   white-space: normal !important; overflow-wrap: anywhere !important;
+   font-variant-numeric: tabular-nums !important;
+ }
+ html.cod-compact-touch body main.wrap #page-clans .table-card:not(.minus-mode) .table-scroll > table > thead > tr > th {
+   font-size: 8px !important; line-height: 1.2 !important; padding: 8px 1px !important;
+   white-space: normal !important; overflow-wrap: anywhere !important;
+ }
+}
+</style>
+
 </body></html>
