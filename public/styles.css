@@ -6532,3 +6532,17 @@ body.clan-details-open main.wrap > section.intro{display:none!important;visibili
  html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(3){font-size:12px!important;line-height:1.4!important;}
  html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(4),html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(5){font-size:12px!important;line-height:1.4!important;}
 }
+
+
+/* v156: override higher-specificity compact-touch rules for clearly larger clan rows. */
+@media (max-width:1000px), (pointer:coarse) and (hover:none){
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row{height:100px!important;}
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td{padding:20px 5px!important;min-height:100px!important;line-height:1.45!important;vertical-align:middle!important;}
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(1)>b{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;font-size:13px!important;}
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(2){font-size:15px!important;line-height:1.4!important;}
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(2) .clan-badge{width:48px!important;height:48px!important;max-width:48px!important;margin:0 8px 5px 0!important;}
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(2)>b,html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(2)>.minus-clan-open{font-size:15px!important;line-height:1.35!important;}
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(2)>small{margin-left:56px!important;font-size:10px!important;line-height:1.3!important;}
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(3){font-size:13px!important;line-height:1.4!important;}
+ html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(4),html.cod-compact-touch body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(5){font-size:13px!important;line-height:1.4!important;}
+}
