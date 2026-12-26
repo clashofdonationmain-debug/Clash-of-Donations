@@ -6839,3 +6839,59 @@ body.clan-details-open main.wrap > section.intro{display:none!important;visibili
  html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td:nth-child(5) {font-size:10px!important;line-height:1.2!important;font-weight:850!important;text-align:center!important;font-variant-numeric:tabular-nums!important;}
  html body #page-clans .table-card:not(.minus-mode) #clanRows>tr.clan-row>td::before {display:none!important;content:none!important;}
 }
+
+
+/* COD STRUCTURAL CLAN GRID v173 — div-based rows, no table auto-layout. */
+#page-clans .cod-clan-grid-scroll {display:block;width:100%;max-width:100%;min-width:0;overflow-x:hidden;overflow-y:visible;}
+#page-clans .cod-clan-grid-head,
+#page-clans .cod-clan-grid-body>.clan-row {
+ display:grid;grid-template-columns:minmax(70px,.7fr) minmax(220px,2.5fr) minmax(130px,1.2fr) minmax(130px,1fr) minmax(130px,1fr);
+ align-items:stretch;width:100%;min-width:0;box-sizing:border-box;
+}
+#page-clans .cod-clan-grid-head {background:#1b2a3d;color:#9eb3ca;border:1px solid #30445d;border-radius:10px 10px 0 0;}
+#page-clans .cod-clan-grid-head>div {display:flex;align-items:center;justify-content:center;min-width:0;padding:12px 5px;font-size:9px;line-height:1.2;letter-spacing:.06em;text-align:center;overflow-wrap:anywhere;}
+#page-clans .cod-clan-grid-body {display:grid;gap:7px;padding:7px 0;}
+#page-clans .cod-clan-grid-body>.clan-row {min-height:88px;border:1px solid #29445b;border-radius:13px;background:#122236;color:#eaf5ff;cursor:pointer;overflow:hidden;}
+#page-clans .cod-clan-grid-body>.clan-row:nth-child(even) {background:#162a40;}
+#page-clans .cod-clan-grid-body>.clan-row:hover,
+#page-clans .cod-clan-grid-body>.clan-row:focus {outline:1px solid #168bdb;background:#19344d;}
+#page-clans .cod-clan-grid-body>.clan-row>div {display:flex;align-items:center;justify-content:center;min-width:0;max-width:100%;padding:8px 5px;border-right:1px solid #29445b;box-sizing:border-box;overflow:hidden;}
+#page-clans .cod-clan-grid-body>.clan-row>div:last-child {border-right:0;}
+#page-clans .cod-clan-rank b {display:grid;place-items:center;width:42px;height:42px;min-width:0;max-width:100%;border-radius:50%;font-size:14px;font-weight:900;background:#0b354d;color:#eaf7ff;border:2px solid #2c7898;}
+#page-clans .cod-clan-row:nth-child(1) .cod-clan-rank b {background:#f5d56c;color:#17202a;border-color:#d7a52c;}
+#page-clans .cod-clan-row:nth-child(2) .cod-clan-rank b {background:#dbe5ed;color:#263748;border-color:#9aabba;}
+#page-clans .cod-clan-row:nth-child(3) .cod-clan-rank b {background:#d9a27c;color:#342117;border-color:#ad704b;}
+#page-clans .cod-clan-cell {justify-content:flex-start!important;text-align:left;}
+#page-clans .cod-clan-identity {display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:9px;width:100%;min-width:0;max-width:100%;}
+#page-clans .cod-clan-identity>.clan-badge {display:block;flex:0 0 48px;width:48px;height:48px;min-width:48px;max-width:48px;margin:0;object-fit:contain;}
+#page-clans .cod-clan-copy {display:flex;flex:1 1 0;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-width:0;max-width:100%;width:auto;margin:0;padding:0;border:0;background:transparent;color:inherit;text-align:left;text-decoration:none;white-space:normal;overflow-wrap:anywhere;writing-mode:horizontal-tb;}
+#page-clans .cod-clan-copy>b {display:block;width:100%;min-width:0;max-width:100%;font-size:13px;line-height:1.25;font-weight:900;white-space:normal;overflow-wrap:anywhere;word-break:normal;}
+#page-clans .cod-clan-copy>small {display:block;width:100%;min-width:0;max-width:100%;font-size:9px;line-height:1.2;color:#91a8c1;white-space:normal;overflow-wrap:anywhere;}
+#page-clans .cod-clan-leader,#page-clans .cod-clan-value {font-size:12px;line-height:1.25;font-weight:850;text-align:center;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;}
+#page-clans .cod-clan-value-empty {opacity:.45;}
+#page-clans .cod-clan-grid-body>.empty {display:block;width:100%;padding:30px 12px;text-align:center;color:#91a6bf;font-size:11px;}
+#page-clans .cod-banned-row {opacity:.8;}
+@media(max-width:760px) {
+ #page-clans .cod-clan-grid-head,
+ #page-clans .cod-clan-grid-body>.clan-row {grid-template-columns:9% 40% 17% 17% 17%;width:100%;min-width:0;}
+ #page-clans .cod-clan-grid-head>div {padding:8px 2px;font-size:7px;letter-spacing:0;line-height:1.15;overflow-wrap:anywhere;}
+ #page-clans .cod-clan-grid-body {gap:7px;padding:6px 0;}
+ #page-clans .cod-clan-grid-body>.clan-row {min-height:88px;}
+ #page-clans .cod-clan-grid-body>.clan-row>div {padding:6px 2px;}
+ #page-clans .cod-clan-rank b {width:clamp(27px,7vw,40px);height:clamp(27px,7vw,40px);font-size:12px;}
+ #page-clans .cod-clan-identity {gap:5px;}
+ #page-clans .cod-clan-identity>.clan-badge {flex:0 0 clamp(30px,8vw,40px);width:clamp(30px,8vw,40px);height:clamp(30px,8vw,40px);min-width:clamp(30px,8vw,40px);max-width:clamp(30px,8vw,40px);}
+ #page-clans .cod-clan-copy>b {font-size:11px;line-height:1.2;}
+ #page-clans .cod-clan-copy>small {font-size:7px;line-height:1.15;}
+ #page-clans .cod-clan-leader,#page-clans .cod-clan-value {font-size:9px;line-height:1.2;padding-left:1px!important;padding-right:1px!important;}
+}
+@media(prefers-color-scheme:light) {
+ html:not([data-theme="dark"]) #page-clans .cod-clan-grid-head {background:#e8f2fa;color:#27415a;border-color:#c5d8e8;}
+ html:not([data-theme="dark"]) #page-clans .cod-clan-grid-body>.clan-row {background:#f8fbff;color:#102b43;border-color:#bfd5e7;}
+ html:not([data-theme="dark"]) #page-clans .cod-clan-grid-body>.clan-row:nth-child(even) {background:#eef6fc;}
+ html:not([data-theme="dark"]) #page-clans .cod-clan-grid-body>.clan-row>div {border-color:#c9d9e7;}
+}
+html[data-theme="light"] #page-clans .cod-clan-grid-head {background:#e8f2fa;color:#27415a;border-color:#c5d8e8;}
+html[data-theme="light"] #page-clans .cod-clan-grid-body>.clan-row {background:#f8fbff;color:#102b43;border-color:#bfd5e7;}
+html[data-theme="light"] #page-clans .cod-clan-grid-body>.clan-row:nth-child(even) {background:#eef6fc;}
+html[data-theme="light"] #page-clans .cod-clan-grid-body>.clan-row>div {border-color:#c9d9e7;}
