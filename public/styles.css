@@ -7280,3 +7280,45 @@ html body #page-clans .table-card.minus-mode .cod-clan-grid-body>.clan-row{box-s
   grid-template-columns:minmax(0,9fr) minmax(0,40fr) minmax(0,25.5fr) minmax(0,25.5fr)!important;
  }
 }
+
+
+/* COD v182: make Minus Donation figures clearly readable on mobile. */
+html body #page-clans .table-card.minus-mode .cod-clan-value.cod-minus-value {
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ min-width:0!important;
+ padding:8px 3px!important;
+}
+html body #page-clans .table-card.minus-mode .cod-clan-value .cod-minus-pill {
+ display:inline-flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ min-width:clamp(66px,18vw,88px)!important;
+ min-height:34px!important;
+ padding:7px 8px!important;
+ box-sizing:border-box!important;
+ border-radius:999px!important;
+ font-family:Inter,system-ui,Arial,sans-serif!important;
+ font-size:clamp(13px,3.8vw,16px)!important;
+ line-height:1.15!important;
+ font-weight:900!important;
+ letter-spacing:0!important;
+ white-space:nowrap!important;
+ font-variant-numeric:tabular-nums!important;
+ color:#9f2348!important;
+ background:#ffe5ed!important;
+ text-shadow:none!important;
+}
+html[data-theme="dark"] body #page-clans .table-card.minus-mode .cod-clan-value .cod-minus-pill {
+ color:#ff9bb8!important;
+ background:#542238!important;
+}
+@media screen and (max-width:760px) {
+ html body #page-clans .table-card.minus-mode .cod-clan-value .cod-minus-pill {
+  min-width:clamp(70px,19vw,92px)!important;
+  min-height:38px!important;
+  padding:8px 9px!important;
+  font-size:clamp(14px,4vw,17px)!important;
+ }
+}
