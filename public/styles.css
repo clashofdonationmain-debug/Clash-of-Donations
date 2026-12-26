@@ -7744,3 +7744,33 @@ html body #page-clan-details table.detail-player-table tbody > tr > td.cod-pb-ra
     grid-template-columns:minmax(0,9fr) minmax(0,40fr) minmax(0,25.5fr) minmax(0,25.5fr)!important;
   }
 }
+
+/* COD v195: Minus Donation is rendered with four DIV cells, not a five-cell table.
+   Remove the unused fifth header track and give the four live columns the full row width. */
+html body #page-clans .table-card.minus-mode .cod-clan-grid-scroll {
+  display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  overflow-x:hidden!important;box-sizing:border-box!important;
+}
+html body #page-clans .table-card.minus-mode #clanGridHeader,
+html body #page-clans .table-card.minus-mode #clanRows>.clan-row {
+  display:grid!important;
+  grid-template-columns:minmax(0,9fr) minmax(0,40fr) minmax(0,18fr) minmax(0,33fr)!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  box-sizing:border-box!important;
+}
+html body #page-clans .table-card.minus-mode #clanGridHeader>div:last-child {
+  display:none!important;
+}
+html body #page-clans .table-card.minus-mode #clanRows {
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  box-sizing:border-box!important;
+}
+html body #page-clans .table-card.minus-mode #clanRows>.clan-row {
+  justify-self:stretch!important;align-self:stretch!important;flex:0 0 auto!important;
+  margin-left:0!important;margin-right:0!important;
+}
+html body #page-clans .table-card.minus-mode #clanRows>.clan-row>div {
+  min-width:0!important;max-width:100%!important;width:auto!important;
+  box-sizing:border-box!important;
+}
