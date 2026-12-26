@@ -1057,37 +1057,32 @@ window.addEventListener('load', () => {
 }, {once:true});
 </script>
 <style id="cod-mobile-leaderboard-five-column-fix">
-/* The metric attribute is attached to the TABLE element by app.js. */
+/* Keep the five-column clan leaderboard readable on narrow phone screens.
+   The table intentionally scrolls horizontally instead of squeezing cells into slivers. */
 @media (max-width:760px), (pointer:coarse) and (hover:none) and (orientation:portrait) {
- #page-clans .table-scroll{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:hidden!important;overflow-y:visible!important}
- #page-clans .table-card[data-leaderboard-metric] .table-scroll table{display:table!important;width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important;border-collapse:collapse!important}
+ #page-clans .table-card[data-leaderboard-metric]{width:100%!important;min-width:0!important;max-width:100%!important}
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;overflow-x:auto!important;overflow-y:visible!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-x pan-y!important}
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll table{display:table!important;width:620px!important;min-width:620px!important;max-width:none!important;table-layout:fixed!important;border-collapse:collapse!important}
  #page-clans .table-card[data-leaderboard-metric] .table-scroll table thead{display:table-header-group!important}
  #page-clans .table-card[data-leaderboard-metric] .table-scroll table tbody{display:table-row-group!important;width:100%!important;padding:0!important}
  #page-clans .table-card[data-leaderboard-metric] .table-scroll table tr.clan-row{display:table-row!important;width:auto!important;height:auto!important;padding:0!important;border:0!important}
  #page-clans .table-card[data-leaderboard-metric] .table-scroll table th,
- #page-clans .table-card[data-leaderboard-metric] .table-scroll table td{display:table-cell!important;box-sizing:border-box!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;padding:9px 3px!important;border-bottom:1px solid #29415a!important;font-size:8px!important;line-height:1.25!important;white-space:normal!important;overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:anywhere!important;vertical-align:middle!important}
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll table td{display:table-cell!important;box-sizing:border-box!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;padding:10px 7px!important;border-bottom:1px solid #29415a!important;font-size:10px!important;line-height:1.3!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;vertical-align:middle!important}
  #page-clans .table-card[data-leaderboard-metric] .table-scroll table th:nth-child(1),
- #page-clans .table-card[data-leaderboard-metric] .table-scroll table td:nth-child(1){width:8%!important;text-align:center!important}
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll table td:nth-child(1){width:48px!important;text-align:center!important}
  #page-clans .table-card[data-leaderboard-metric] .table-scroll table th:nth-child(2),
- #page-clans .table-card[data-leaderboard-metric] .table-scroll table td:nth-child(2){width:30%!important;text-align:left!important}
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll table td:nth-child(2){width:190px!important;text-align:left!important}
  #page-clans .table-card[data-leaderboard-metric] .table-scroll table th:nth-child(3),
- #page-clans .table-card[data-leaderboard-metric] .table-scroll table td:nth-child(3){width:20%!important;text-align:left!important}
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll table td:nth-child(3){width:130px!important;text-align:left!important}
  #page-clans .table-card[data-leaderboard-metric] .table-scroll table th:nth-child(4),
- #page-clans .table-card[data-leaderboard-metric] .table-scroll table td:nth-child(4){width:21%!important;text-align:right!important}
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll table td:nth-child(4){width:126px!important;text-align:right!important}
  #page-clans .table-card[data-leaderboard-metric] .table-scroll table th:nth-child(5),
- #page-clans .table-card[data-leaderboard-metric] .table-scroll table td:nth-child(5){width:21%!important;text-align:right!important}
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll table td:nth-child(5){width:126px!important;text-align:right!important}
  #page-clans .table-card[data-leaderboard-metric] .table-scroll table td::before{display:none!important;content:none!important}
- #page-clans .table-card[data-leaderboard-metric] .table-scroll table td:nth-child(2) .clan-badge{width:20px!important;height:20px!important;max-width:20px!important;object-fit:contain!important;vertical-align:middle!important;margin-right:3px!important}
- #page-clans .table-card[data-leaderboard-metric] .table-scroll table td:nth-child(2) b{font-size:8px!important;line-height:1.2!important}
- #page-clans .table-card[data-leaderboard-metric] .table-scroll table td:nth-child(2) small{display:block!important;font-size:7px!important;white-space:nowrap!important}
- #page-clans .table-card.minus-mode .table-scroll table th:nth-child(1),
- #page-clans .table-card.minus-mode .table-scroll table td:nth-child(1){width:8%!important}
- #page-clans .table-card.minus-mode .table-scroll table th:nth-child(2),
- #page-clans .table-card.minus-mode .table-scroll table td:nth-child(2){width:34%!important}
- #page-clans .table-card.minus-mode .table-scroll table th:nth-child(3),
- #page-clans .table-card.minus-mode .table-scroll table td:nth-child(3){width:28%!important}
- #page-clans .table-card.minus-mode .table-scroll table th:nth-child(4),
- #page-clans .table-card.minus-mode .table-scroll table td:nth-child(4){width:30%!important}
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll table td:nth-child(2) .clan-badge{width:27px!important;height:27px!important;max-width:27px!important;object-fit:contain!important;vertical-align:middle!important;margin-right:6px!important}
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll table td:nth-child(2) b{font-size:10px!important;line-height:1.2!important}
+ #page-clans .table-card[data-leaderboard-metric] .table-scroll table td:nth-child(2) small{display:block!important;margin-left:34px!important;font-size:8px!important;white-space:nowrap!important}
+ #page-clans .table-card.minus-mode .table-scroll table{width:620px!important;min-width:620px!important}
 }
 </style>
 </body></html>
