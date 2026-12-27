@@ -96,7 +96,14 @@ export async function onRequest({request,env}){
   // Keep them visible using the latest successful roster row; period deltas remain unknown until a baseline exists.
   for(const member of activeMembers){
    const playerTag=clean(member.player_tag);
-   if(!playerTag||current.has(playerTag))continue;
+   if(!playerTag)continue;
+   const existing=current.get(playerTag);
+   if(existing){
+    // Snapshot rows provide the freshest counters; current-member rows provide the season baseline.
+    existing.donations_at_join=member.donations_at_join;
+    existing.received_at_join=member.received_at_join;
+    continue;
+   }
    current.set(playerTag,{
     clan_tag:tag,player_tag:playerTag,player_name:member.player_name,
     exp_level:member.exp_level,donations:member.donations,
