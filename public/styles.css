@@ -7902,3 +7902,35 @@ html body #page-clans .table-card:not(.minus-mode) .cod-clan-leader {
     grid-template-columns:minmax(0,8fr) minmax(0,34fr) minmax(0,24fr) minmax(0,17fr) minmax(0,17fr)!important;
   }
 }
+
+
+/* COD v204: widen Leader Name in BOTH normal and Minus Donation leaderboard modes. */
+html body #page-clans .table-card .cod-clan-grid-head,
+html body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row {
+  grid-template-columns:minmax(0,8fr) minmax(0,32fr) minmax(0,26fr) minmax(0,17fr) minmax(0,17fr)!important;
+}
+html body #page-clans .table-card.minus-mode .cod-clan-grid-head,
+html body #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body>.clan-row {
+  grid-template-columns:minmax(0,8fr) minmax(0,32fr) minmax(0,26fr) minmax(0,34fr)!important;
+}
+html body #page-clans .table-card .cod-clan-leader {
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  min-width:0!important;max-width:100%!important;box-sizing:border-box!important;
+  padding:6px 5px!important;text-align:center!important;
+  white-space:normal!important;word-break:normal!important;overflow-wrap:break-word!important;
+  line-height:1.25!important;letter-spacing:normal!important;
+}
+@media screen and (max-width:760px), (pointer:coarse) and (hover:none) and (orientation:portrait) {
+ html body #page-clans .table-card .cod-clan-grid-head,
+ html body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row {
+   grid-template-columns:minmax(0,8fr) minmax(0,32fr) minmax(0,26fr) minmax(0,17fr) minmax(0,17fr)!important;
+ }
+ html body #page-clans .table-card.minus-mode .cod-clan-grid-head,
+ html body #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body>.clan-row {
+   grid-template-columns:minmax(0,8fr) minmax(0,32fr) minmax(0,26fr) minmax(0,34fr)!important;
+ }
+ html body #page-clans .table-card .cod-clan-leader {
+   font-size:clamp(10px,2.7vw,12px)!important;
+   padding:5px 3px!important;line-height:1.2!important;letter-spacing:normal!important;
+ }
+}
