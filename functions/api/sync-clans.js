@@ -249,11 +249,35 @@ export async function onRequest({ request, env }) {
             if(!freezeCheck.ok){await recordResult({tag:item.tag,ok:false,error:"Could not check whether this clan's season snapshot is already frozen.",http_status:freezeCheck.status});continue;}
             const alreadyFrozen=(await freezeCheck.json()).length>0;
             if(!alreadyFrozen){
+              // Require a complete current roster baseline before freezing. Failed reads are retried by the next minute's scheduled sync.
+              const [baselineRes,seasonTotalsRes]=await Promise.all([
+                fetch(base+"/cod_current_members?select=player_tag,donations_at_join,received_at_join&clan_tag=eq."+encodeURIComponent(item.tag),{headers:dbHeaders,signal:AbortSignal.timeout(8000)}),
+                fetch(base+"/rpc/cod_season_clan_totals",{method:"POST",headers:{...dbHeaders,"Content-Type":"application/json"},body:"{}",signal:AbortSignal.timeout(8000)})
+              ]);
+              if(!baselineRes.ok){await recordResult({tag:item.tag,ok:false,error:"Could not load season baselines for the final player snapshot.",http_status:baselineRes.status});continue;}
+              if(!seasonTotalsRes.ok){await recordResult({tag:item.tag,ok:false,error:"Could not calculate final season clan totals.",http_status:seasonTotalsRes.status});continue;}
+              const baselineRows=await baselineRes.json();
+              const baselineByTag=new Map(baselineRows.map(row=>[cleanTag(row.player_tag),row]));
+              if(item.playerRows.some(member=>!baselineByTag.has(cleanTag(member.player_tag)))){
+                await recordResult({tag:item.tag,ok:false,error:"Final season snapshot is waiting for a complete player baseline."});continue;
+              }
+              const totalsRows=await seasonTotalsRes.json();
+              const seasonTotal=Array.isArray(totalsRows)?totalsRows.find(row=>cleanTag(row.clan_tag)===item.tag):null;
+              if(!seasonTotal){await recordResult({tag:item.tag,ok:false,error:"Final season clan total is missing; retrying."});continue;}
               const frozenAt=new Date().toISOString();
-              const summaryRows=item.playerRows.map(member=>({season_key:currentSeasonKey,clan_tag:item.tag,player_tag:member.player_tag,player_name:member.player_name,exp_level:member.exp_level,town_hall_level:member.town_hall_level,donations:member.donations,donations_received:member.donations_received,captured_at:frozenAt}));
+              const summaryRows=item.playerRows.map(member=>{
+                const baseline=baselineByTag.get(cleanTag(member.player_tag));
+                const donated=Number(member.donations)||0,received=Number(member.donations_received)||0;
+                const joinedDonated=Number(baseline.donations_at_join),joinedReceived=Number(baseline.received_at_join);
+                return {season_key:currentSeasonKey,clan_tag:item.tag,player_tag:member.player_tag,player_name:member.player_name,
+                  exp_level:member.exp_level,town_hall_level:member.town_hall_level,
+                  donations:Number.isFinite(joinedDonated)?(donated>=joinedDonated?donated-joinedDonated:donated):donated,
+                  donations_received:Number.isFinite(joinedReceived)?(received>=joinedReceived?received-joinedReceived:received):received,
+                  captured_at:frozenAt};
+              });
               const summarySave=await fetch(base+"/cod_season_player_latest?on_conflict=season_key,clan_tag,player_tag",{method:"POST",headers:{...dbHeaders,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(summaryRows)});
               if(!summarySave.ok){await recordResult({tag:item.tag,ok:false,error:"Final season player snapshot could not be saved.",http_status:summarySave.status,detail:(await summarySave.text()).slice(0,800)});continue;}
-              const finalClanSave=await fetch(base+"/cod_season_clan_latest?on_conflict=season_key,clan_tag",{method:"POST",headers:{...dbHeaders,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({clan_tag:item.tag,season_key:currentSeasonKey,clan_rank:null,clan_name:String(item.clan.name||""),leader_name:String(item.leader?.name||""),badge_url:item.clan.badgeUrls?.medium||item.clan.badgeUrls?.small||null,donated:item.donated,received:item.received,member_count:item.memberCount,captured_at:frozenAt})});
+              const finalClanSave=await fetch(base+"/cod_season_clan_latest?on_conflict=season_key,clan_tag",{method:"POST",headers:{...dbHeaders,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({clan_tag:item.tag,season_key:currentSeasonKey,clan_rank:null,clan_name:String(item.clan.name||""),leader_name:String(item.leader?.name||""),badge_url:item.clan.badgeUrls?.medium||item.clan.badgeUrls?.small||null,donated:Number(seasonTotal.donated)||0,received:Number(seasonTotal.received)||0,member_count:item.memberCount,captured_at:frozenAt})});
               if(!finalClanSave.ok){await recordResult({tag:item.tag,ok:false,error:"Final season player data saved, but final clan snapshot failed.",http_status:finalClanSave.status,detail:(await finalClanSave.text()).slice(0,800)});continue;}
               const freezeMark=await fetch(base+"/cod_season_freeze_status?on_conflict=season_key,clan_tag",{method:"POST",headers:{...dbHeaders,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({season_key:currentSeasonKey,clan_tag:item.tag,frozen_at:frozenAt,player_count:summaryRows.length,ok:true})});
               if(!freezeMark.ok){await recordResult({tag:item.tag,ok:false,error:"Final season data saved, but freeze status could not be recorded.",http_status:freezeMark.status,detail:(await freezeMark.text()).slice(0,800)});continue;}
