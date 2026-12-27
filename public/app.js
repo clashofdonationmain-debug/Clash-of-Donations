@@ -734,42 +734,18 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
  switcher.addEventListener('change',()=>applyMetric(switcher.value));
  applyMetric(metric,false);
  function syncMinusGridWidth(){
-  const scroll=document.querySelector('#page-clans .cod-clan-grid-scroll');
   const header=document.getElementById('clanGridHeader');
   const rows=document.getElementById('clanRows');
   const card=rows?.closest('.table-card');
   if(!card||!rows)return;
-  const isMinus=card.classList.contains('minus-mode');
+  const columns='minmax(0,8fr) minmax(0,30fr) minmax(0,30fr) minmax(0,16fr) minmax(0,16fr)';
   const fullWidth=(el)=>{if(!el)return;el.style.setProperty('width','100%','important');el.style.setProperty('max-width','100%','important');el.style.setProperty('min-width','0','important');el.style.setProperty('box-sizing','border-box','important');};
-  if(!isMinus){
-   /* Restore the standard five-column leaderboard after leaving Minus Donation. */
-   if(header){
-    header.style.removeProperty('grid-template-columns');
-    header.style.removeProperty('display');
-    const last=header.lastElementChild;
-    if(last)last.style.removeProperty('display');
-   }
-   rows.style.removeProperty('display');
-   rows.style.removeProperty('flex-direction');
-   rows.style.removeProperty('align-items');
-   rows.style.removeProperty('justify-content');
-   rows.querySelectorAll(':scope > .clan-row').forEach(row=>{
-    row.style.removeProperty('grid-template-columns');
-    row.style.removeProperty('display');
-    row.style.removeProperty('align-self');
-    row.style.removeProperty('flex');
-    row.style.removeProperty('margin-left');
-    row.style.removeProperty('margin-right');
-   });
-   return;
-  }
-  fullWidth(scroll);fullWidth(header);fullWidth(rows);
+  fullWidth(header);fullWidth(rows);
+  header.style.setProperty('display','grid','important');
+  header.style.setProperty('grid-template-columns',columns,'important');
   rows.style.setProperty('display','flex','important');
   rows.style.setProperty('flex-direction','column','important');
   rows.style.setProperty('align-items','stretch','important');
-  rows.style.setProperty('justify-content','flex-start','important');
-  const columns='minmax(0,8fr) minmax(0,30fr) minmax(0,30fr) minmax(0,16fr) minmax(0,16fr)';
-  if(header){header.style.setProperty('display','grid','important');header.style.setProperty('grid-template-columns',columns,'important');const last=header.lastElementChild;if(last)last.style.removeProperty('display');}
   rows.querySelectorAll(':scope > .clan-row').forEach(row=>{
    fullWidth(row);
    row.style.setProperty('display','grid','important');
