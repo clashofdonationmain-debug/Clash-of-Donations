@@ -11,7 +11,7 @@ export async function onRequest({request,env}){
   const host=new URL(request.url).hostname.toLowerCase();
   if(host!=="clashofdonations.com"&&host!=="www.clashofdonations.com"&&env.CF_PAGES_BRANCH&&env.CF_PAGES_BRANCH!=="main")return json({ok:false,error:"Preview sandbox is isolated. Live admin actions are disabled."},403);
   if(request.method==="GET"){
-   const [requests,removals,clans,settings,activity]=await Promise.all([
+   const [requests,removals,clans,settings,activity,sync,seasonTotals]=await Promise.all([
     rest(env,"clan_requests?status=eq.pending&select=id,tag,leader_player_tag,category,requested_at&order=requested_at.asc"),
     rest(env,"clan_removal_requests?status=eq.pending&select=id,tag,leader_player_tag,requested_at&order=requested_at.asc"),
     rest(env,"clans?select=tag,name,leader_name,approved,removed_at,category,badge_url&order=name.asc"),
