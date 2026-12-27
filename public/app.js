@@ -140,7 +140,7 @@ const apiState=document.querySelector('.api-state span'),clanRows=document.getEl
   const rankCell='<div class="cod-clan-rank"><b>'+(i+1)+'</b></div>';
   const clanCell='<div class="cod-clan-cell"><div class="cod-clan-identity">'+clanBadgeImg(c.badge_url,c.tag,'clan-badge',c.name+' clan badge')+(minusMode?'<button type="button" class="cod-clan-copy minus-clan-open" data-open-minus-panel="'+esc(c.tag)+'"><b>'+esc(c.name)+'</b><small>'+esc(c.tag)+'</small></button>':'<span class="cod-clan-copy"><b>'+esc(c.name)+'</b><small>'+esc(c.tag)+'</small></span>')+'</div></div>';
   const leaderCell='<div class="cod-clan-leader">'+esc(c.leader||'—')+'</div>';
-  if(minusMode)return '<div class="clan-row" data-clan-tag="'+esc(c.tag)+'" tabindex="0" role="button" aria-label="Open '+esc(c.name)+' minus donation history">'+rankCell+clanCell+leaderCell+'<div class="cod-clan-value cod-minus-value"><span class="cod-minus-pill">-'+num(minus)+'</span></div></div>';
+  if(minusMode)return '<div class="clan-row" data-clan-tag="'+esc(c.tag)+'" tabindex="0" role="button" aria-label="Open '+esc(c.name)+' minus donation history">'+rankCell+clanCell+leaderCell+'<div class="cod-clan-value cod-minus-value"><span class="cod-minus-pill">-'+num(minus)+'</span></div><div class="cod-clan-value cod-minus-total">'+num(c.donated)+'</div></div>';
   return '<div class="clan-row" data-clan-tag="'+esc(c.tag)+'" tabindex="0" role="button" aria-label="Open '+esc(c.name)+' details">'+rankCell+clanCell+leaderCell+'<div class="cod-clan-value">'+num(firstValue)+'</div><div class="cod-clan-value">'+num(secondValue)+'</div></div>';
  }).join(''):'<div class="empty">No verified clan records found. Connect the official API to populate this ranking.</div>';
  clanStatus.textContent=list.length?(filtersAutoCleared?'Saved filters cleared · Showing all '+list.length+' verified clans':'Showing '+list.length+' verified clans'):(clans.length?'No clans match the selected filters':'No verified clan data connected');
@@ -724,7 +724,7 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
   if(donatedHead)donatedHead.textContent=minusMode?'MINUS DONATION':(daily?'DAILY DONATED':'TOTAL DONATED');
   if(receivedHead)receivedHead.textContent=minusMode?'':(daily?'DAILY RECEIVED':'TOTAL RECEIVED');
   table?.classList.toggle('minus-mode',minusMode);
-  if(head)head.innerHTML='<div>RANK</div><div>CLAN DETAILS</div><div>LEADER NAME</div><div id="clanMetricDonated">'+(minusMode?'MINUS DONATION':(daily?'DAILY DONATED':'TOTAL DONATED'))+'</div><div id="clanMetricReceived">'+(minusMode?'':(daily?'DAILY RECEIVED':'TOTAL RECEIVED'))+'</div>';
+  if(head)head.innerHTML='<div>RANK</div><div>CLAN DETAILS</div><div>LEADER NAME</div><div id="clanMetricDonated">'+(minusMode?'MINUS DONATION':(daily?'DAILY DONATED':'TOTAL DONATED'))+'</div>'+(minusMode?'<div id="clanMetricTotal">TOTAL DONATION</div>':'<div id="clanMetricReceived">'+(daily?'DAILY RECEIVED':'TOTAL RECEIVED')+'</div>');
   if(currentMetric)currentMetric.textContent=minusMode?'Minus Donation · ranked by departed-player donations':labels[metric]+' · showing both '+(daily?'daily':'total')+' donated and received';
   tabs.querySelectorAll('button').forEach(btn=>{const active=btn.dataset.metric===metric;btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',String(active))});
   table?.setAttribute('data-leaderboard-metric',metric);
@@ -768,7 +768,7 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
   rows.style.setProperty('flex-direction','column','important');
   rows.style.setProperty('align-items','stretch','important');
   rows.style.setProperty('justify-content','flex-start','important');
-  const columns='minmax(0,9fr) minmax(0,40fr) minmax(0,18fr) minmax(0,33fr)';
+  const columns='minmax(0,8fr) minmax(0,27fr) minmax(0,23fr) minmax(0,21fr) minmax(0,21fr)';
   if(header){header.style.setProperty('display','grid','important');header.style.setProperty('grid-template-columns',columns,'important');const unused=header.lastElementChild;if(unused)unused.style.setProperty('display','none','important');}
   rows.querySelectorAll(':scope > .clan-row').forEach(row=>{
    fullWidth(row);
@@ -787,7 +787,7 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
   const minusMode=metric==='minus_donated';
   table?.classList.toggle('minus-mode',minusMode);
   const header=document.getElementById('clanGridHeader');
-  if(header){const receivedFirst=metric==='received'||metric==='daily_received';const donatedLabel=daily?'DAILY DONATED':'TOTAL DONATED';const receivedLabel=daily?'DAILY RECEIVED':'TOTAL RECEIVED';header.innerHTML='<div>RANK</div><div>CLAN DETAILS</div><div>LEADER NAME</div><div id="clanMetricDonated">'+(minusMode?'MINUS DONATION':(receivedFirst?receivedLabel:donatedLabel))+'</div><div id="clanMetricReceived">'+(minusMode?'':(receivedFirst?donatedLabel:receivedLabel))+'</div>';}
+  if(header){const receivedFirst=metric==='received'||metric==='daily_received';const donatedLabel=daily?'DAILY DONATED':'TOTAL DONATED';const receivedLabel=daily?'DAILY RECEIVED':'TOTAL RECEIVED';header.innerHTML='<div>RANK</div><div>CLAN DETAILS</div><div>LEADER NAME</div><div id="clanMetricDonated">'+(minusMode?'MINUS DONATION':(receivedFirst?receivedLabel:donatedLabel))+'</div>'+(minusMode?'<div id="clanMetricTotal">TOTAL DONATION</div>':'<div id="clanMetricReceived">'+(receivedFirst?donatedLabel:receivedLabel)+'</div>');}
   syncMinusGridWidth();
   tabs.querySelectorAll('button[data-metric]').forEach(btn=>{
    const active=btn.dataset.metric===metric;
