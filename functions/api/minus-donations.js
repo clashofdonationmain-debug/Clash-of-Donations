@@ -10,14 +10,19 @@ export async function onRequest({request,env}){
  const headers={apikey:key,Authorization:"Bearer "+key,Accept:"application/json"};
  try{
   // Fetch the approved clan record and donation aggregate concurrently.
-  const [clanRes,totalRes]=await Promise.all([
+  const [clanRes,totalRes,settingsRes]=await Promise.all([
    fetch(base+"/clans?select=tag,name,approved,removed_at&tag=eq."+encodeURIComponent(tag)+"&limit=1",{headers,signal:AbortSignal.timeout(10000)}),
    fetch(base+"/rpc/cod_departed_totals",{
     method:"POST",headers:{...headers,"Content-Type":"application/json"},
     body:JSON.stringify({p_clan_tags:[tag]}),signal:AbortSignal.timeout(10000)
-   })
+   }),
+   fetch(base+"/cod_site_settings?id=eq.1&select=season_start_at,season_key",{headers,signal:AbortSignal.timeout(10000)})
   ]);
   if(!clanRes.ok)return json({ok:false,error:"Could not verify clan"},502);
+  if(!settingsRes.ok)return json({ok:false,error:"Could not load current season boundary"},502);
+  const settingsRows=await settingsRes.json();
+  const seasonStart=settingsRows[0]?.season_start_at;
+  if(!seasonStart||!Number.isFinite(Date.parse(seasonStart)))return json({ok:false,error:"Current season boundary is unavailable"},502);
   const clan=(await clanRes.json())[0];
   if(!clan||!clan.approved||clan.removed_at)return json({ok:false,error:"Clan is not currently approved"},404);
   if(!totalRes.ok)return json({ok:false,error:"Could not load verified Minus Donation total"},502);
@@ -27,7 +32,7 @@ export async function onRequest({request,env}){
   // PostgREST can cap a response at 1,000 rows. Page through every Leave event.
   const players=[];const pageSize=1000;let start=0;
   for(let pageNo=0;pageNo<100;pageNo++){
-   const pageRes=await fetch(base+"/cod_departed_members?select=player_tag,player_name,exp_level,donations_at_leave,donations_at_join,left_at&clan_tag=eq."+encodeURIComponent(tag)+"&order=left_at.desc,player_tag.asc&limit="+pageSize+"&offset="+start,{
+   const pageRes=await fetch(base+"/cod_departed_members?select=player_tag,player_name,exp_level,donations_at_leave,donations_at_join,left_at&clan_tag=eq."+encodeURIComponent(tag)+"&left_at=gte."+encodeURIComponent(seasonStart)+"&order=left_at.desc,player_tag.asc&limit="+pageSize+"&offset="+start,{
     headers:{...headers,"Prefer":"count=exact"},
     signal:AbortSignal.timeout(10000)
    });
@@ -44,7 +49,7 @@ export async function onRequest({request,env}){
    const joined=Number(p.donations_at_join);
    return {
     player_tag:p.player_tag,player_name:p.player_name,exp_level:Number(p.exp_level)||0,
-    minus_donated:hasBaseline?Math.max(0,(Number.isFinite(leave)?leave:0)-(Number.isFinite(joined)?joined:0)):null,
+    minus_donated:hasBaseline?(Number.isFinite(leave)&&Number.isFinite(joined)?(leave>=joined?leave-joined:leave):0):null,
     left_at:p.left_at,baseline_verified:hasBaseline
    };
   }).filter(p=>p.player_tag)
@@ -60,6 +65,6 @@ export async function onRequest({request,env}){
    player_count:Number(aggregate?.player_count)||0,
    leave_event_count:leaveEvents.length,
    unverified_count:unverifiedCount
-  },200,"private, max-age=20, stale-while-revalidate=60");
+  },200,"no-store, no-cache, must-revalidate, max-age=0");
  }catch{return json({ok:false,error:"Minus Donation service could not reach database"},502);}
 }
