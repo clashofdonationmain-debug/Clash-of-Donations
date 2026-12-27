@@ -89,7 +89,7 @@ export async function onRequest({ request, env }) {
         player_count: Number(player.player_count) || 0
       });
     }
-    // Season-scoped totals include active members and verified departures.
+    // Clan Total includes current members only; departed contributions are shown separately as Minus Donation.
     let seasonTotalsRows=[];
     try{
       const seasonTotalsRes=await fetch(base+"/rpc/cod_season_clan_totals",{
