@@ -7934,3 +7934,54 @@ html body #page-clans .table-card .cod-clan-leader {
    padding:5px 3px!important;line-height:1.2!important;letter-spacing:normal!important;
  }
 }
+
+
+/* COD v205: definitive Leader Name width fix. The previous Minus layout
+   retained an 18fr leader track, which was too narrow on phones. */
+html body #page-clans .table-card #clanGridHeader,
+html body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row {
+  display:grid!important;
+  grid-template-columns:minmax(0,8fr) minmax(0,30fr) minmax(0,30fr) minmax(0,16fr) minmax(0,16fr)!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+}
+html body #page-clans .table-card.minus-mode #clanGridHeader,
+html body #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body>.clan-row {
+  display:grid!important;
+  grid-template-columns:minmax(0,8fr) minmax(0,30fr) minmax(0,30fr) minmax(0,32fr)!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+}
+html body #page-clans .table-card .cod-clan-leader {
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  min-width:0!important;max-width:100%!important;width:auto!important;
+  padding:6px 4px!important;box-sizing:border-box!important;
+  white-space:normal!important;word-break:normal!important;
+  overflow-wrap:break-word!important;letter-spacing:normal!important;
+  line-height:1.25!important;text-align:center!important;
+}
+html body #page-clans .table-card .cod-clan-grid-head>div:nth-child(3) {
+  min-width:0!important;padding-left:3px!important;padding-right:3px!important;
+}
+@media screen and (max-width:760px), (pointer:coarse) and (hover:none) {
+  html body #page-clans .table-card #clanGridHeader,
+  html body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row {
+    grid-template-columns:minmax(0,8fr) minmax(0,30fr) minmax(0,30fr) minmax(0,16fr) minmax(0,16fr)!important;
+  }
+  html body #page-clans .table-card.minus-mode #clanGridHeader,
+  html body #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body>.clan-row {
+    grid-template-columns:minmax(0,8fr) minmax(0,30fr) minmax(0,30fr) minmax(0,32fr)!important;
+  }
+  html body #page-clans .table-card .cod-clan-leader {
+    font-size:clamp(10px,2.8vw,12px)!important;
+    padding:5px 3px!important;line-height:1.25!important;
+  }
+}
+@media screen and (min-width:761px) and (pointer:coarse) and (hover:none) {
+  html body #page-clans .table-card #clanGridHeader,
+  html body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row {
+    grid-template-columns:minmax(0,8fr) minmax(0,30fr) minmax(0,30fr) minmax(0,16fr) minmax(0,16fr)!important;
+  }
+  html body #page-clans .table-card.minus-mode #clanGridHeader,
+  html body #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body>.clan-row {
+    grid-template-columns:minmax(0,8fr) minmax(0,30fr) minmax(0,30fr) minmax(0,32fr)!important;
+  }
+}
