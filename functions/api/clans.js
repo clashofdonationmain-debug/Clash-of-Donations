@@ -25,6 +25,20 @@ export async function onRequest({ request, env }) {
     // Fetch only the latest snapshots for the approved clan tags. Avoid embedding the
     // 42k-row snapshot history into the clans query, which can stall Pages Functions.
     const activeTags = rows.filter(row => row.approved === true && !row.removed_at).map(row => row.tag);
+    // Show the latest successful API poll time separately from the less-frequent
+    // history snapshot. Unchanged data is still checked by the one-minute worker.
+    const syncCheckedAtByTag = new Map();
+    if (activeTags.length) {
+      const syncTagFilter = activeTags.map(tag => '"' + String(tag).replace(/"/g, '') + '"').join(",");
+      const syncStatusUrl = base + "/cod_sync_status?select=clan_tag,checked_at,ok&clan_tag=in.(" + encodeURIComponent(syncTagFilter) + ")";
+      const syncStatusRes = await fetch(syncStatusUrl, { headers: dbHeaders, signal: AbortSignal.timeout(4000) });
+      if (syncStatusRes.ok) {
+        const syncRows = await syncStatusRes.json();
+        for (const status of syncRows) {
+          if (status.ok === true && status.checked_at) syncCheckedAtByTag.set(status.clan_tag, status.checked_at);
+        }
+      }
+    }
     const snapshotByTag = new Map();
     if (activeTags.length) {
       const tagFilter = activeTags.map(tag => '"' + String(tag).replace(/"/g, '') + '"').join(",");
@@ -104,7 +118,9 @@ export async function onRequest({ request, env }) {
         minus_player_count: minus.player_count,
         daily_donated: null,
         daily_received: null,
-        captured_at: latest.captured_at || null
+        // Prefer the successful API check timestamp; snapshot rows are intentionally
+        // written less often when values have not changed.
+        captured_at: syncCheckedAtByTag.get(row.tag) || latest.captured_at || null
       };
     });
 
