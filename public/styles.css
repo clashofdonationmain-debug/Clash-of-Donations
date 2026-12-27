@@ -8032,3 +8032,37 @@ html body #page-clans .table-card.minus-mode .cod-clan-value.cod-minus-total {
     grid-template-columns:minmax(0,8fr) minmax(0,27fr) minmax(0,23fr) minmax(0,21fr) minmax(0,21fr)!important;
   }
 }
+
+
+/* COD v209: identical geometry for Total and Minus leaderboard tables. */
+html body #page-clans .table-card.minus-mode #clanGridHeader,
+html body #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body>.clan-row {
+  grid-template-columns:minmax(0,8fr) minmax(0,30fr) minmax(0,30fr) minmax(0,16fr) minmax(0,16fr)!important;
+}
+html body #page-clans .table-card.minus-mode #clanGridHeader>div,
+html body #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body>.clan-row>div {
+  box-sizing:border-box!important;min-width:0!important;
+}
+html body #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body>.clan-row {
+  min-height:124px!important;
+  border-radius:18px!important;
+}
+html body #page-clans .table-card.minus-mode .cod-clan-rank,
+html body #page-clans .table-card.minus-mode .cod-clan-cell,
+html body #page-clans .table-card.minus-mode .cod-clan-leader,
+html body #page-clans .table-card.minus-mode .cod-clan-value {
+  min-height:124px!important;display:flex!important;align-items:center!important;
+  justify-content:center!important;
+}
+html body #page-clans .table-card.minus-mode .cod-clan-value {
+  padding:10px 5px!important;text-align:center!important;
+}
+html body #page-clans .table-card.minus-mode .cod-minus-pill {
+  max-width:calc(100% - 4px)!important;white-space:nowrap!important;
+}
+@media screen and (max-width:760px), (pointer:coarse) and (hover:none) {
+  html body #page-clans .table-card.minus-mode #clanGridHeader,
+  html body #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body>.clan-row {
+    grid-template-columns:minmax(0,8fr) minmax(0,30fr) minmax(0,30fr) minmax(0,16fr) minmax(0,16fr)!important;
+  }
+}
