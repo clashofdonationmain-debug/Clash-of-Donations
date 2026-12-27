@@ -7985,3 +7985,24 @@ html body #page-clans .table-card .cod-clan-grid-head>div:nth-child(3) {
     grid-template-columns:minmax(0,8fr) minmax(0,30fr) minmax(0,30fr) minmax(0,32fr)!important;
   }
 }
+
+
+/* COD v206: keep long leader names on one line in both leaderboard modes. */
+html body #page-clans .table-card .cod-clan-leader {
+  white-space:nowrap!important;
+  word-break:keep-all!important;
+  overflow-wrap:normal!important;
+  letter-spacing:normal!important;
+  text-overflow:clip!important;
+  overflow:hidden!important;
+}
+html body #page-clans .table-card.minus-mode .cod-clan-leader {
+  font-size:clamp(9px,2.35vw,11px)!important;
+  padding-left:2px!important;
+  padding-right:2px!important;
+}
+@media screen and (min-width:761px) and (pointer:coarse) and (hover:none) {
+  html body #page-clans .table-card.minus-mode .cod-clan-leader {
+    font-size:15px!important;
+  }
+}
