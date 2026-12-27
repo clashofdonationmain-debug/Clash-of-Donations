@@ -29,7 +29,7 @@ export async function onRequest({request,env}){
   }).catch(()=>null);
   const [activeResult,departedRes,snapshotRes]=await Promise.all([
    (async()=>{
-    let response=await get("/cod_current_members?select=player_tag,donations,donations_received,player_name,exp_level,town_hall_level,last_seen_at,joined_at&clan_tag=eq."+encodeURIComponent(tag)+"&order=last_seen_at.desc&limit=100").catch(()=>null);
+    let response=await get("/cod_current_members?select=player_tag,donations,donations_received,donations_at_join,received_at_join,player_name,exp_level,town_hall_level,last_seen_at,joined_at&clan_tag=eq."+encodeURIComponent(tag)+"&order=last_seen_at.desc&limit=100").catch(()=>null);
     // Keep the roster visible if optional timestamp/level columns differ in an older database schema.
     if(!response||!response.ok){
      response=await get("/cod_current_members?select=player_tag,donations,donations_received,player_name,exp_level&clan_tag=eq."+encodeURIComponent(tag)+"&limit=100").catch(()=>null);
@@ -100,8 +100,8 @@ export async function onRequest({request,env}){
    current.set(playerTag,{
     clan_tag:tag,player_tag:playerTag,player_name:member.player_name,
     exp_level:member.exp_level,donations:member.donations,
-    donations_received:member.donations_received,
-    captured_at:member.last_seen_at
+    donations_received:member.donations_received,donations_at_join:member.donations_at_join,
+    received_at_join:member.received_at_join,captured_at:member.last_seen_at
    });
   }
   const hourBase=byPlayer(afterTracking(hourRows)),dayBase=byPlayer(afterTracking(dayRows));
@@ -149,7 +149,8 @@ export async function onRequest({request,env}){
    return {
     player_tag:playerTag,player_name:r.player_name,exp_level:Number(r.exp_level)||0,
     role:officialRoles.get(playerTag)||(clean(clan.leader_player_tag)===playerTag?"leader":"member"),
-    total_donated:Number(r.donations)||0,total_received:Number(r.donations_received)||0,
+    total_donated:(Number(r.donations)||0)>=(Number.isFinite(Number(r.donations_at_join))?Number(r.donations_at_join):(Number(r.donations)||0))?(Number(r.donations)||0)-(Number(r.donations_at_join)||0):(Number(r.donations)||0),
+    total_received:(Number(r.donations_received)||0)>=(Number.isFinite(Number(r.received_at_join))?Number(r.received_at_join):(Number(r.donations_received)||0))?(Number(r.donations_received)||0)-(Number(r.received_at_join)||0):(Number(r.donations_received)||0),
     hourly_donated:change(r,h,"donations",hourStart,hFirst),
     hourly_received:change(r,h,"donations_received",hourStart,hFirst),
     daily_donated:change(r,d,"donations",dailyStart,dFirst),
@@ -158,7 +159,7 @@ export async function onRequest({request,env}){
    };
   }).sort((a,b)=>b.total_donated-a.total_donated);
   const updated=players.reduce((v,r)=>!v||new Date(r.captured_at)>new Date(v)?r.captured_at:v,null);
-  const response=json({ok:true,clan:{tag:clan.tag,name:clan.name,leader:clan.leader_name,leader_player_tag:clan.leader_player_tag,description:clan.description,badge_url:clan.badge_url,total_donated:Number(clanLatest.donated)||0,total_received:Number(clanLatest.received)||0,minus_donated:minusDonated,minus_received:minusReceived,member_count:activeMembers.length||Number(clanLatest.member_count)||players.length},players,role_debug:{source:roleSourceStatus,matched:players.filter(player=>player.role).length,received:officialRoles.size},periods:{hour_start:p.hourly.toISOString(),daily_start:p.daily.toISOString(),timezone:"Asia/Kolkata"},updated_at:updated});
+  const response=json({ok:true,clan:{tag:clan.tag,name:clan.name,leader:clan.leader_name,leader_player_tag:clan.leader_player_tag,description:clan.description,badge_url:clan.badge_url,total_donated:players.reduce((sum,player)=>sum+(Number(player.total_donated)||0),0)+minusDonated,total_received:players.reduce((sum,player)=>sum+(Number(player.total_received)||0),0)+minusReceived,minus_donated:minusDonated,minus_received:minusReceived,member_count:activeMembers.length||Number(clanLatest.member_count)||players.length},players,role_debug:{source:roleSourceStatus,matched:players.filter(player=>player.role).length,received:officialRoles.size},periods:{hour_start:p.hourly.toISOString(),daily_start:p.daily.toISOString(),timezone:"Asia/Kolkata"},updated_at:updated});
   try{await caches.default.put(cacheKey,response.clone());}catch{}
   return response;
  }catch{return json({ok:false,error:"Clan detail service could not reach Supabase"},502);}
