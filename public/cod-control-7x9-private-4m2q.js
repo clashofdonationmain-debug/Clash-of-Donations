@@ -8,14 +8,17 @@ function renderHealth(d){
  const totals=Array.isArray(d.integrity)?d.integrity:[];
  const sync=Array.isArray(d.sync)?d.sync:[];
  const active=(d.clans||[]).filter(x=>x.approved&&!x.removed_at&&x.tracking_started_at);
+ const activeTags=new Set(active.map(x=>x.tag));
+ const activeSync=sync.filter(x=>activeTags.has(x.clan_tag));
  const freshAfter=Date.now()-120000;
- const good=sync.filter(x=>x.ok&&x.checked_at&&Date.parse(x.checked_at)>=freshAfter);
- const failed=sync.filter(x=>x.ok===false);
- const missing=active.filter(x=>!sync.some(s=>s.clan_tag===x.tag));
+ const good=activeSync.filter(x=>x.ok&&x.checked_at&&Date.parse(x.checked_at)>=freshAfter);
+ const failed=activeSync.filter(x=>x.ok===false);
+ const missing=active.filter(x=>!activeSync.some(s=>s.clan_tag===x.tag));
  const totalMap=new Map(totals.map(x=>[x.clan_tag,x]));
- $("integritySummary").innerHTML='<div class="admin-row"><div><b>Active tracked clans</b><small>'+active.length+'</small></div><b>'+totals.length+' totals returned</b></div><div class="admin-row"><div><b>Donation totals coverage</b><small>Season totals RPC compared with approved active clans</small></div><b>'+(totals.length===active.length?'PASS':'CHECK')+'</b></div><div class="admin-row"><div><b>Sync freshness</b><small>Successful checks in the last 2 minutes</small></div><b>'+good.length+' / '+active.length+'</b></div><div class="admin-row"><div><b>Failed / missing sync records</b><small>Failed: '+failed.length+' · Missing: '+missing.length+'</small></div><b>'+(failed.length||missing.length?'CHECK':'PASS')+'</b></div>';
- $("integrityRows").innerHTML=active.map(cl=>{const t=totalMap.get(cl.tag);const s=sync.find(x=>x.clan_tag===cl.tag);const ok=!!t&&!!s&&s.ok&&Date.parse(s.checked_at)>=freshAfter;return '<div class="admin-row"><div><b>'+esc(cl.name||cl.tag)+'</b><small>'+esc(cl.tag)+' · '+(t?'Donation '+Number(t.donated||0).toLocaleString('en-IN')+' · Received '+Number(t.received||0).toLocaleString('en-IN'):'Season total missing')+'</small></div><b style="color:'+(ok?'#4bd69a':'#ffb45e')+'">'+(ok?'PASS':'CHECK')+'</b></div>';}).join("")||"No active clans.";
- $("syncRows").innerHTML=sync.map(s=>'<div class="admin-row"><div><b>'+esc(s.clan_tag)+'</b><small>'+esc(s.error_message||"Official API check")+' · Members '+Number(s.member_count||0)+' · Snapshots '+Number(s.player_snapshots_saved||0)+'</small></div><div><b style="color:'+(s.ok?'#4bd69a':'#ff8798')+'">'+(s.ok?'SUCCESS':'FAILED')+'</b><small>'+esc(s.checked_at?new Date(s.checked_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"}):"No timestamp")+'</small></div></div>').join("")||"No sync status records.";
+ const covered=active.filter(x=>totalMap.has(x.tag)).length;
+ $("integritySummary").innerHTML='<div class="admin-row"><div><b>Active tracked clans</b><small>'+active.length+'</small></div><b>'+totals.length+' totals returned</b></div><div class="admin-row"><div><b>Donation totals coverage</b><small>'+covered+' of '+active.length+' active clans have a season total</small></div><b>'+(covered===active.length?'PASS':'CHECK')+'</b></div><div class="admin-row"><div><b>Sync freshness</b><small>Successful checks in the last 2 minutes</small></div><b>'+good.length+' / '+active.length+'</b></div><div class="admin-row"><div><b>Failed / missing sync records</b><small>Failed: '+failed.length+' · Missing: '+missing.length+'</small></div><b>'+(failed.length||missing.length?'CHECK':'PASS')+'</b></div>';
+ $("integrityRows").innerHTML=active.map(cl=>{const t=totalMap.get(cl.tag);const s=activeSync.find(x=>x.clan_tag===cl.tag);const ok=!!t&&!!s&&s.ok&&Date.parse(s.checked_at)>=freshAfter;return '<div class="admin-row"><div><b>'+esc(cl.name||cl.tag)+'</b><small>'+esc(cl.tag)+' · '+(t?'Donation '+Number(t.donated||0).toLocaleString('en-IN')+' · Received '+Number(t.received||0).toLocaleString('en-IN'):'Season total missing')+'</small></div><b style="color:'+(ok?'#4bd69a':'#ffb45e')+'">'+(ok?'PASS':'CHECK')+'</b></div>';}).join("")||"No active clans.";
+ $("syncRows").innerHTML=activeSync.map(s=>'<div class="admin-row"><div><b>'+esc(s.clan_tag)+'</b><small>'+esc(s.error_message||"Official API check")+' · Members '+Number(s.member_count||0)+' · Snapshots '+Number(s.player_snapshots_saved||0)+'</small></div><div><b style="color:'+(s.ok?'#4bd69a':'#ff8798')+'">'+(s.ok?'SUCCESS':'FAILED')+'</b><small>'+esc(s.checked_at?new Date(s.checked_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"}):"No timestamp")+'</small></div></div>').join("")||"No active clan sync records.";
 }
 async function downloadFullBackup(){
  const out=$("backupMessage"),button=$("downloadBackup");button.disabled=true;out.textContent="Preparing private backup…";
