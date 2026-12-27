@@ -32,7 +32,8 @@ export async function onRequest({request,env}){
    const tables=["cod_site_settings","clans","clan_requests","clan_removal_requests","cod_current_members","cod_departed_members","player_snapshots","clan_snapshots","cod_sync_status","cod_season_clan_latest","cod_season_player_latest","cod_season_freeze_status","cod_admin_accounts","cod_admin_audit_log"];
    const backup={format:"COD_BACKUP_V1",created_at:new Date().toISOString(),tables:{}};
    for(const table of tables){
-    const rows=await rest(env,table+"?select=*&limit=10000");
+    const projection=table==="cod_admin_accounts"?"id,username,role,active,session_version,created_by,updated_at":"*";
+    const rows=await rest(env,table+"?select="+projection+"&limit=10000");
     backup.tables[table]=rows;
    }
    await audit(env,user,action,"backup","full-export",{table_count:tables.length});
