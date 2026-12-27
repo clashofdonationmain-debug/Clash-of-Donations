@@ -8006,3 +8006,29 @@ html body #page-clans .table-card.minus-mode .cod-clan-leader {
     font-size:15px!important;
   }
 }
+
+
+/* COD v207: Minus Donation leaderboard shows both minus and current total donation. */
+html body #page-clans .table-card.minus-mode .cod-clan-grid-scroll {
+  overflow-x:auto!important;overflow-y:visible!important;
+}
+html body #page-clans .table-card.minus-mode #clanGridHeader,
+html body #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body>.clan-row {
+  display:grid!important;
+  grid-template-columns:minmax(0,8fr) minmax(0,27fr) minmax(0,23fr) minmax(0,21fr) minmax(0,21fr)!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+}
+html body #page-clans .table-card.minus-mode #clanGridHeader>div:last-child {
+  display:flex!important;visibility:visible!important;
+}
+html body #page-clans .table-card.minus-mode .cod-clan-value.cod-minus-total {
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  min-width:0!important;padding:6px 3px!important;
+  font-size:clamp(10px,2.5vw,12px)!important;
+}
+@media screen and (max-width:760px), (pointer:coarse) and (hover:none) {
+  html body #page-clans .table-card.minus-mode #clanGridHeader,
+  html body #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body>.clan-row {
+    grid-template-columns:minmax(0,8fr) minmax(0,27fr) minmax(0,23fr) minmax(0,21fr) minmax(0,21fr)!important;
+  }
+}
