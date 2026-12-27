@@ -36,7 +36,8 @@ function setAdminPage(target){
   node.setAttribute("aria-hidden",active?"false":"true");
  }
  if(target==="accountPage")loadSecondaryStatus();
- if(target==="activityPage")loadActivity();\n if(["integrityPage","syncPage"].includes(target))loadAdminTools();
+ if(target==="activityPage")loadActivity();
+ if(["integrityPage","syncPage"].includes(target))loadAdminTools();
  if(target==="cloudPage"){
   const status=$("cloudPoolStatus");
   if(status)status.textContent="Loading COD Cloud status…";
@@ -69,4 +70,5 @@ async function downloadBackup(){const out=$("backupMessage"),button=$("createBac
 $("integrityRefresh")?.addEventListener("click",loadAdminTools);$("syncRefresh")?.addEventListener("click",loadAdminTools);$("createBackup")?.addEventListener("click",downloadBackup);
 $("restoreFile")?.addEventListener("change",async e=>{const f=e.target.files?.[0],out=$("restoreMessage");if(!f)return;try{const d=JSON.parse(await f.text());const names=Object.keys(d.tables||{});if(d.format!=="COD_BACKUP_V1"||!names.length)throw Error("This is not a supported COD backup.");out.textContent="Backup recognized · "+names.length+" table snapshots · "+(d.created_at||"unknown date")+". Live data was not changed. Restore is locked pending full consistency validation.";}catch(err){out.textContent=err.message||"Invalid backup file."; }});
 $("announcementForm")?.addEventListener("submit",async e=>{e.preventDefault();const out=$("announcementMessage"),button=e.target.querySelector("button");button.disabled=true;out.textContent="Saving announcement…";try{const r=await fetch("/api/admin-tools",{method:"POST",headers:authHeaders(),body:JSON.stringify({action:"announcement",title:$("announcementTitle").value,message:$("announcementText").value,active:$("announcementActive").checked})}),d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||"Could not save announcement.");out.textContent="Announcement saved.";}catch(err){out.textContent=err.message;}finally{button.disabled=false;}});
-\nshow();})();
+
+show();})();
