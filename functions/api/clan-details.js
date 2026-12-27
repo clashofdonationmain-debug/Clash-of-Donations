@@ -133,7 +133,7 @@ export async function onRequest({request,env}){
   const dailyStartByPlayer=new Map([...joinedAtByPlayer].map(([tag,joined])=>[tag,joined>dailyBaseline?joined:dailyBaseline]));
   const hourAfterJoin=firstAfterStart(afterTracking(hourFirstRows),hourStartByPlayer);
   const dayAfterJoin=firstAfterStart(afterTracking(dayFirstRows),dailyStartByPlayer);
-  const change=(a,b,field,periodStart,isFirstAfterStart=false)=>{if(!a||!b)return null;const at=new Date(a.captured_at),bt=new Date(b.captured_at),start=new Date(periodStart);if(!Number.isFinite(+at)||!Number.isFinite(+bt)||!Number.isFinite(+start)||now-at>15*60000||at<=bt)return null;if(isFirstAfterStart){if(bt<start||bt-start>15*60000)return null;}else if(bt>start||start-bt>15*60000)return null;const x=Number(a[field]),y=Number(b[field]);return Number.isFinite(x)&&Number.isFinite(y)&&x>=y?x-y:null;};
+  const change=(a,b,field,periodStart,isFirstAfterStart=false)=>{if(!a||!b)return null;const at=new Date(a.captured_at),bt=new Date(b.captured_at),start=new Date(periodStart);if(!Number.isFinite(+at)||!Number.isFinite(+bt)||!Number.isFinite(+start)||now-at>15*60000||at<=bt)return null;if(isFirstAfterStart){if(bt<start||bt-start>15*60000)return null;}else if(bt>start||start-bt>15*60000)return null;const x=Number(a[field]),y=Number(b[field]);return Number.isFinite(x)&&Number.isFinite(y)?(x>=y?x-y:Math.max(0,x)):null;};
   const players=[...current.entries()].map(([playerTag,r])=>{
    const joinedAt=joinedAtByPlayer.get(playerTag)||p.trackingStart;
    const hourStart=hourStartByPlayer.get(playerTag)||p.hourly;
