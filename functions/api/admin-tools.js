@@ -1,7 +1,7 @@
 import { verifyAdminToken } from "./admin-auth.js";
 const json=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store"}});
 const tables=["clans","cod_current_members","cod_departed_members","cod_sync_status","cod_season_clan_latest","cod_season_player_latest","cod_season_freeze_status","cod_site_settings"];
-function base(env){return env.SUPABASE_URL.replace(/\\/$/,"")+"/rest/v1";}
+function base(env){return env.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1";}
 function headers(env){const k=env.SUPABASE_SERVICE_ROLE_KEY;return {apikey:k,Authorization:"Bearer "+k,Accept:"application/json","Content-Type":"application/json"};}
 async function read(env,path){const r=await fetch(base(env)+"/"+path,{headers:headers(env)});const d=await r.json().catch(()=>null);if(!r.ok)throw Error(d?.message||"Database read failed.");return d;}
 async function audit(env,user,action,details={}){try{await fetch(base(env)+"/cod_admin_audit_log",{method:"POST",headers:{...headers(env),Prefer:"return=minimal"},body:JSON.stringify({admin_username:user.username,admin_role:user.adminRole||"owner",action,target_type:"admin-tools",target_id:null,details})});}catch{}}
