@@ -768,7 +768,7 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
   rows.style.setProperty('flex-direction','column','important');
   rows.style.setProperty('align-items','stretch','important');
   rows.style.setProperty('justify-content','flex-start','important');
-  const columns='minmax(0,8fr) minmax(0,27fr) minmax(0,23fr) minmax(0,21fr) minmax(0,21fr)';
+  const columns='minmax(0,8fr) minmax(0,30fr) minmax(0,30fr) minmax(0,16fr) minmax(0,16fr)';
   if(header){header.style.setProperty('display','grid','important');header.style.setProperty('grid-template-columns',columns,'important');const last=header.lastElementChild;if(last)last.style.removeProperty('display');}
   rows.querySelectorAll(':scope > .clan-row').forEach(row=>{
    fullWidth(row);
