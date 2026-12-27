@@ -160,7 +160,9 @@ export async function onRequest({ request, env }) {
   const recordResult = async (result) => {
     results.push(result);
     try {
-      const shouldPersist=result.ok!==true||!result.previous_checked_at||Date.now()-new Date(result.previous_checked_at).getTime()>=5*60*1000;
+      // Persist each poll heartbeat so the public API can report the real
+      // one-minute refresh time even when donation values remain unchanged.
+      const shouldPersist=true;
       if(shouldPersist) await fetch(base + "/cod_sync_status?on_conflict=clan_tag", {
         method: "POST",
         headers: { ...dbHeaders, Prefer: "resolution=merge-duplicates,return=minimal" },
