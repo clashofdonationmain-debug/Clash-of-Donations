@@ -11,7 +11,58 @@ export async function onRequest({request,env}){
   if((user.adminRole||"owner")!=="owner")return json({ok:false,error:"Main Admin access required."},403);
   if(request.method==="GET"){
    const url=new URL(request.url);
-   if(url.searchParams.get("infra")==="1")return json({ok:true,checked_at:new Date().toISOString(),providers:[{name:"Supabase",plan:"Free plan (organization)",status:"Project ACTIVE_HEALTHY · PostgreSQL 17",usage:"Egress, database size, storage, API requests and log volume are not exposed by this connected project endpoint.",health:"CONNECTED"},{name:"Cloudflare",plan:"Plan not verified",status:"Account connection exists in ChatGPT; website runtime API token not configured/verified here.",usage:"Requests, bandwidth, Workers invocations and CPU unavailable in website runtime.",health:"PARTIAL"},{name:"Render",plan:"Plan not verified",status:"Two web services found in connected workspace; live account feed is not configured in website runtime.",usage:"CPU, memory and HTTP metrics unavailable from website runtime.",health:"PARTIAL"},{name:"GitHub",plan:"Plan not verified",status:"Repository integration is available in ChatGPT; runtime token not configured/verified.",usage:"Actions minutes and artifact storage unavailable.",health:"PARTIAL"},{name:"Domain",plan:"Registrar not connected",status:"clashofdonations.com · registrar access required.",usage:"Expiry and renewal date unavailable.",health:"NEEDS CONNECTION"}]});
+   if(url.searchParams.get("infra")==="1"){
+    const checked_at=new Date().toISOString(), since=new Date(Date.now()-30*86400000).toISOString(), until=checked_at;
+    const providers=[];
+    const safe=async(url,init={})=>{const r=await fetch(url,{...init,signal:AbortSignal.timeout(8000)});const d=await r.json().catch(()=>null);if(!r.ok)throw Error(d?.message||d?.error||("HTTP "+r.status));return d;};
+    const add=(name,plan,status,usage,health,details={})=>providers.push({name,plan,status,usage,health,details});
+    // Supabase Management API: scoped PAT required for real project metrics.
+    if(env.SUPABASE_ACCESS_TOKEN){
+     try{
+      const [metrics,counts]=await Promise.all([
+       safe("https://api.supabase.com/v1/projects/uadpeouexintxgaxathl/analytics/metrics",{headers:{Authorization:"Bearer "+env.SUPABASE_ACCESS_TOKEN}}),
+       safe("https://api.supabase.com/v1/projects/uadpeouexintxgaxathl/analytics/endpoints/usage.api-counts?interval=1d",{headers:{Authorization:"Bearer "+env.SUPABASE_ACCESS_TOKEN}})
+      ]);
+      add("Supabase","Free plan","Project ACTIVE_HEALTHY · PostgreSQL 17","Live project metrics and API request counts retrieved.", "CONNECTED",{metrics,api_counts:counts});
+     }catch(e){add("Supabase","Free plan","Management API connection failed",e.message,"ERROR");}
+    }else add("Supabase","Free plan","Project ACTIVE_HEALTHY · PostgreSQL 17","Live Egress/database/storage/API metrics require SUPABASE_ACCESS_TOKEN (scoped analytics read).","NEEDS TOKEN");
+    // Cloudflare account usage: read-only token with Billing Read + Workers Observability Read.
+    if(env.CLOUDFLARE_API_TOKEN&&env.CLOUDFLARE_ACCOUNT_ID){
+     try{
+      const headers={Authorization:"Bearer "+env.CLOUDFLARE_API_TOKEN};
+      const usage=await safe("https://api.cloudflare.com/client/v4/accounts/"+env.CLOUDFLARE_ACCOUNT_ID+"/billing/usage?metrics=workersRequests,workersKVReads&since="+encodeURIComponent(since.slice(0,10)+"T00:00:00Z")+"&until="+encodeURIComponent(until)+"&time_delta=day&limit=40",{headers});
+      add("Cloudflare","Account plan via dashboard","Account API connected","Workers Requests and KV Reads usage retrieved (billing API availability depends on account entitlement).", "CONNECTED",usage.result||usage);
+     }catch(e){add("Cloudflare","Plan unavailable","Usage API request failed",e.message,"ERROR");}
+    }else add("Cloudflare","Plan unavailable","Account token not configured","Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID as server-side secrets. Token needs read-only Account/Billing and Workers Observability permissions.","NEEDS TOKEN");
+    // Render service inventory and performance metrics.
+    if(env.RENDER_API_KEY){
+     try{
+      const services=await safe("https://api.render.com/v1/services?limit=100",{headers:{Authorization:"Bearer "+env.RENDER_API_KEY,Accept:"application/json"}});
+      const rows=Array.isArray(services)?services.map(x=>x.service||x):[];
+      const metrics=[];
+      for(const item of rows.filter(x=>x.type==="web_service"||x.type==="private_service").slice(0,10)){
+       const id=item.id,from=Date.now()-86400000,to=Date.now();
+       const one=await Promise.allSettled(["cpu","memory","bandwidth","http"].map(metric=>safe("https://api.render.com/v1/metrics/"+metric+"?resource="+encodeURIComponent(id)+"&startTime="+from+"&endTime="+to,{headers:{Authorization:"Bearer "+env.RENDER_API_KEY,Accept:"application/json"}})));
+       metrics.push({id,name:item.name,plan:item.serviceDetails?.plan||item.plan||"Unavailable",metrics:one.map((v,i)=>({type:["cpu","memory","bandwidth","http"][i],data:v.status==="fulfilled"?v.value:{error:v.reason?.message||"Unavailable"}}))});
+      }
+      add("Render","Workspace plan unavailable",rows.length+" services found","Recent service metrics requested for "+metrics.length+" services.","CONNECTED",{services:metrics});
+     }catch(e){add("Render","Plan unavailable","Render API request failed",e.message,"ERROR");}
+    }else add("Render","Plan unavailable","API key not configured","Add RENDER_API_KEY as a server-side secret with read-only workspace/service/metrics permissions.","NEEDS TOKEN");
+    // GitHub public workflow run information; billing minutes require authenticated billing access.
+    try{
+     const ghHeaders={Accept:"application/vnd.github+json"};
+     if(env.GITHUB_TOKEN)ghHeaders.Authorization="Bearer "+env.GITHUB_TOKEN;
+     const runs=await safe("https://api.github.com/repos/clashofdonationmain-debug/Clash-of-Donations/actions/runs?per_page=20",{headers:ghHeaders});
+     add("GitHub","Plan unavailable","Workflow runs retrieved",String(runs.total_count??runs.workflow_runs?.length??0)+" workflow runs found. Billing minutes/artifact storage require account billing permission.","CONNECTED",{workflow_runs:(runs.workflow_runs||[]).slice(0,10).map(x=>({name:x.name,status:x.status,conclusion:x.conclusion,created_at:x.created_at,updated_at:x.updated_at}))});
+    }catch(e){add("GitHub","Plan unavailable","Workflow API unavailable",e.message,"ERROR");}
+    // Public RDAP lookup for registration/expiry metadata.
+    try{
+     const rdap=await safe("https://rdap.verisign.com/com/v1/domain/clashofdonations.com",{headers:{Accept:"application/rdap+json"}});
+     const events=rdap.events||[];
+     add("Domain","Registrar record","RDAP record found","Registration and expiry events read from public registry data.","CONNECTED",{registrar:rdap.entities?.find(x=>(x.roles||[]).includes("registrar"))?.vcardArray?.[1]?.find(x=>x[0]==="fn")?.[3]||"Not listed",events:events.filter(x=>["registration","expiration","last changed"].includes(x.eventAction))});
+    }catch(e){add("Domain","Registrar record","RDAP lookup unavailable",e.message,"PARTIAL");}
+    return json({ok:true,checked_at,providers});
+   }
    if(url.searchParams.get("backup")==="1"){
     const backup={format:"COD_BACKUP_V1",created_at:new Date().toISOString(),tables:{}};
     for(const table of tables)backup.tables[table]=await read(env,table+"?select=*");
