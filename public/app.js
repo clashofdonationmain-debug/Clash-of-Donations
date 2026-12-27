@@ -384,7 +384,7 @@ async function restoreRouteDetails(name,tag,sectionId=''){
   else{const content=document.getElementById('profileCollectionContent');if(content)content.innerHTML='<div class="empty">Could not restore this collection. Go back to Player Stats and open the category again.</div>';}
  }
 }
-function renderClanDetailPlayers(data){
+function renderClanDetailPlayers(data,preserveOrder=false){
  const rows=document.getElementById('detailPlayerRows');
  if(!rows)return;
  const players=Array.isArray(data?.players)?data.players.filter(p=>p&&typeof p==='object'&&!Array.isArray(p)):[];
@@ -395,7 +395,14 @@ function renderClanDetailPlayers(data){
  const headers=document.querySelectorAll('#page-clan-details .detail-player-table thead th');if(headers.length>=9){labels.forEach((label,i)=>headers[i+3].textContent=label);}
  rows.dataset.mode=mode;
  const metric=p=>p[fields[0]];
+ const previousOrder=preserveOrder?[...rows.querySelectorAll('.player-profile-link[data-player-tag]')].map(el=>String(el.dataset.playerTag||'').toUpperCase()):[];
+ const orderIndex=new Map(previousOrder.map((tag,index)=>[tag,index]));
  const ranked=[...players].sort((a,b)=>{
+  if(preserveOrder){
+   const ai=orderIndex.has(String(a.player_tag||'').toUpperCase())?orderIndex.get(String(a.player_tag||'').toUpperCase()):Number.MAX_SAFE_INTEGER;
+   const bi=orderIndex.has(String(b.player_tag||'').toUpperCase())?orderIndex.get(String(b.player_tag||'').toUpperCase()):Number.MAX_SAFE_INTEGER;
+   if(ai!==bi)return ai-bi;
+  }
   const av=metric(a),bv=metric(b),am=av===null||av===undefined,bm=bv===null||bv===undefined;
   if(am!==bm)return am?1:-1;
   return (Number(bv)||0)-(Number(av)||0)||((Number(b.total_donated)||0)-(Number(a.total_donated)||0));
@@ -410,6 +417,8 @@ const detailPromises=new Map();
 // Restore deep-linked clan details only after the request registry exists.
 restoreRouteDetails(initialPage,initialRouteTag);
 function applyClanDetailPayload(data,tag){
+ const detailRows=document.getElementById('detailPlayerRows');
+ const preservePlayerOrder=!!(detailRows?.dataset.loaded==='1'&&activeDetailTag===String(tag||'').trim().toUpperCase());
  const c=data?.clan;
  if(!c||typeof c!=='object')throw Error('Clan profile response is incomplete.');
  document.getElementById('detailClanName').textContent=c.name||'Clan Details';
@@ -423,7 +432,8 @@ function applyClanDetailPayload(data,tag){
  document.getElementById('detailTotalDonated').textContent=num(c.total_donated);
  document.getElementById('detailTotalReceived').textContent=num(c.total_received);
  activeDetailData=data;
- renderClanDetailPlayers(data);
+ renderClanDetailPlayers(data,preservePlayerOrder);
+ if(detailRows)detailRows.dataset.loaded='1';
 }
 async function loadClanDetails(tag,force=false){
  const clean=String(tag||'').trim().toUpperCase();
@@ -447,7 +457,7 @@ async function loadClanDetails(tag,force=false){
  const task=(async()=>{
   try{
    if(!force&&cached?.data&&Array.isArray(cached.data.players)&&cached.data.players.length>0&&Date.now()-cached.at<90000)return;
-   const response=await fetch('/api/clan-details?tag='+encodeURIComponent(clean.startsWith('#')?clean:'#'+clean)+'&build=20261226-v7',{cache:'default',headers:{Accept:'application/json'},signal:AbortSignal.timeout(18000)});
+   const response=await fetch('/api/clan-details?tag='+encodeURIComponent(clean.startsWith('#')?clean:'#'+clean)+'&build=20261227-v8',{cache:'default',headers:{Accept:'application/json'},signal:AbortSignal.timeout(18000)});
    const contentType=response.headers.get('content-type')||'';
    if(!contentType.toLowerCase().includes('application/json'))throw Error('Clan details returned a non-JSON response ('+response.status+').');
    const raw=await response.json();
