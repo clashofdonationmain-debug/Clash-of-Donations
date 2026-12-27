@@ -16,15 +16,28 @@ export async function onRequest({request,env}){
     rest(env,"clan_removal_requests?status=eq.pending&select=id,tag,leader_player_tag,requested_at&order=requested_at.asc"),
     rest(env,"clans?select=tag,name,leader_name,approved,removed_at,category,badge_url&order=name.asc"),
     user.adminRole==="owner"?rest(env,"cod_site_settings?id=eq.1&select=instagram_url,telegram_url,facebook_url,season_start_at,season_end_at,season_key,maintenance_mode,maintenance_message"):Promise.resolve([]),
-    user.adminRole==="owner"?rest(env,"cod_admin_audit_log?select=id,admin_username,admin_role,action,target_type,target_id,details,created_at&order=created_at.desc&limit=100"):Promise.resolve([])
+    user.adminRole==="owner"?rest(env,"cod_admin_audit_log?select=id,admin_username,admin_role,action,target_type,target_id,details,created_at&order=created_at.desc&limit=100"):Promise.resolve([]),
+    user.adminRole==="owner"?rest(env,"cod_sync_status?select=clan_tag,ok,error_code,error_message,checked_at,member_count,player_snapshots_saved,rate_limit_limit,rate_limit_remaining&order=checked_at.desc"):Promise.resolve([]),
+    user.adminRole==="owner"?rpc(env,"cod_season_clan_totals",{}):Promise.resolve([])
    ]);
-   return json({ok:true,requests,removals,clans,activity,adminRole:user.adminRole||"owner",settings:settings[0]||{instagram_url:"",telegram_url:"",facebook_url:""}});
+   return json({ok:true,requests,removals,clans,activity,sync,integrity:seasonTotals,adminRole:user.adminRole||"owner",settings:settings[0]||{instagram_url:"",telegram_url:"",facebook_url:""}});
   }
   if(request.method!=="POST")return json({ok:false,error:"Method not allowed."},405);
   const b=await request.json(),action=String(b.action||""),admin=user.username;
   const adminRole=user.adminRole||"owner";
   const secondaryAllowed=new Set(["add-clan","add-player","approve","reject","remove-approve","remove-reject","category","re-add-clan","hide","remove","restore","permanent-remove"]);
   if(adminRole==="secondary"&&!secondaryAllowed.has(action))return json({ok:false,error:"This action is reserved for the Main Admin."},403);
+  if(action==="backup-export"){
+   if(adminRole!=="owner")return json({ok:false,error:"Only the Main Admin can export backups."},403);
+   const tables=["cod_site_settings","clans","clan_requests","clan_removal_requests","cod_current_members","cod_departed_members","player_snapshots","clan_snapshots","cod_sync_status","cod_season_clan_latest","cod_season_player_latest","cod_season_freeze_status","cod_admin_accounts","cod_admin_audit_log"];
+   const backup={format:"COD_BACKUP_V1",created_at:new Date().toISOString(),tables:{}};
+   for(const table of tables){
+    const rows=await rest(env,table+"?select=*&limit=10000");
+    backup.tables[table]=rows;
+   }
+   await audit(env,user,action,"backup","full-export",{table_count:tables.length});
+   return new Response(JSON.stringify(backup),{status:200,headers:{"Content-Type":"application/json","Cache-Control":"no-store","Content-Disposition":"attachment; filename=cod-backup-"+new Date().toISOString().slice(0,10)+".json"}});
+  }
   if(action==="add-clan"){
    await audit(env,user,action,"clan",String(b.tag||"").toUpperCase());
    const tag=String(b.tag||"").trim().toUpperCase(),category=String(b.category||"fair");
