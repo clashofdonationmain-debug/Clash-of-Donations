@@ -133,14 +133,14 @@ const apiState=document.querySelector('.api-state span'),clanRows=document.getEl
  clanRows.innerHTML=list.length?list.map((c,i)=>{
   const donated=daily?c.daily_donated:c.donated;
   const received=daily?c.daily_received:c.received;
-  const minus=Math.abs(Number(c.minus_donated)||0);
+  const minus=Math.abs(Number(c.minus_donated)||0);const clanTotalDonation=Number(c.donated??c.total_donated??c.totalDonated??0)||0;
   const receivedFirst=sort==='received'||sort==='daily_received';
   const firstValue=receivedFirst?received:donated;
   const secondValue=receivedFirst?donated:received;
   const rankCell='<div class="cod-clan-rank"><b>'+(i+1)+'</b></div>';
   const clanCell='<div class="cod-clan-cell"><div class="cod-clan-identity">'+clanBadgeImg(c.badge_url,c.tag,'clan-badge',c.name+' clan badge')+(minusMode?'<button type="button" class="cod-clan-copy minus-clan-open" data-open-minus-panel="'+esc(c.tag)+'"><b>'+esc(c.name)+'</b><small>'+esc(c.tag)+'</small></button>':'<span class="cod-clan-copy"><b>'+esc(c.name)+'</b><small>'+esc(c.tag)+'</small></span>')+'</div></div>';
   const leaderCell='<div class="cod-clan-leader">'+esc(c.leader||'—')+'</div>';
-  if(minusMode)return '<div class="clan-row" data-clan-tag="'+esc(c.tag)+'" tabindex="0" role="button" aria-label="Open '+esc(c.name)+' minus donation history">'+rankCell+clanCell+leaderCell+'<div class="cod-clan-value cod-minus-value"><span class="cod-minus-pill">-'+num(minus)+'</span></div><div class="cod-clan-value cod-minus-total">'+num(c.donated)+'</div></div>';
+  if(minusMode)return '<div class="clan-row" data-clan-tag="'+esc(c.tag)+'" tabindex="0" role="button" aria-label="Open '+esc(c.name)+' minus donation history">'+rankCell+clanCell+leaderCell+'<div class="cod-clan-value cod-minus-value"><span class="cod-minus-pill">-'+num(minus)+'</span></div><div class="cod-clan-value cod-minus-total">'+num(clanTotalDonation)+'</div></div>';
   return '<div class="clan-row" data-clan-tag="'+esc(c.tag)+'" tabindex="0" role="button" aria-label="Open '+esc(c.name)+' details">'+rankCell+clanCell+leaderCell+'<div class="cod-clan-value">'+num(firstValue)+'</div><div class="cod-clan-value">'+num(secondValue)+'</div></div>';
  }).join(''):'<div class="empty">No verified clan records found. Connect the official API to populate this ranking.</div>';
  clanStatus.textContent=list.length?(filtersAutoCleared?'Saved filters cleared · Showing all '+list.length+' verified clans':'Showing '+list.length+' verified clans'):(clans.length?'No clans match the selected filters':'No verified clan data connected');
@@ -190,7 +190,7 @@ document.addEventListener('click',e=>{
   if(tag)openMinusPanel(tag);
   return;
  }
- if(row&&document.getElementById('clanSort')?.value==='minus_donated'){
+ if(row&&document.querySelector('#page-clans .table-card')?.classList.contains('minus-mode')){
   e.preventDefault();e.stopPropagation();
   const tag=String(row.dataset.clanTag||'').trim();
   if(tag)openMinusPanel(tag);
@@ -198,14 +198,14 @@ document.addEventListener('click',e=>{
 },true);
 document.getElementById('clanRows').addEventListener('click',e=>{
  const row=e.target.closest('.clan-row[data-clan-tag]');
- if(row&&document.getElementById('clanSort')?.value!=='minus_donated')openClanDetails(row.dataset.clanTag);
+ if(row&&!document.querySelector('#page-clans .table-card')?.classList.contains('minus-mode'))openClanDetails(row.dataset.clanTag);
 });
 document.getElementById('clanRows').addEventListener('keydown',e=>{
  const row=e.target.closest('.clan-row[data-clan-tag]');
  if(row&&(e.key==='Enter'||e.key===' ')){
   e.preventDefault();
   const tag=String(row.dataset.clanTag||'').trim();
-  if(document.getElementById('clanSort')?.value==='minus_donated')openMinusPanel(tag);
+  if(document.querySelector('#page-clans .table-card')?.classList.contains('minus-mode'))openMinusPanel(tag);
   else openClanDetails(tag);
  }
 });
