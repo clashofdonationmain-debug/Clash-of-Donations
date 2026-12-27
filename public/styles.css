@@ -8030,3 +8030,22 @@ html body #page-clans .table-card.minus-mode .cod-minus-pill {
  max-width:100%!important;min-width:0!important;white-space:nowrap!important;
  padding:7px 5px!important;font-size:clamp(10px,2.6vw,13px)!important;
 }
+
+
+/* COD v212: compact leaderboard cards; remove oversized vertical gaps on mobile and desktop. */
+html body #page-clans .table-card #clanRows.cod-clan-grid-body {
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ gap:8px!important;row-gap:8px!important;padding:0!important;margin:0!important;
+}
+html body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row,
+html body #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body>.clan-row {
+ height:116px!important;min-height:116px!important;max-height:116px!important;
+ min-block-size:116px!important;max-block-size:116px!important;
+ flex:0 0 116px!important;box-sizing:border-box!important;
+ margin:0!important;padding:0!important;
+}
+html body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row>div,
+html body #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body>.clan-row>div {
+ height:100%!important;min-height:0!important;max-height:100%!important;
+ padding-top:6px!important;padding-bottom:6px!important;
+}
