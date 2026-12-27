@@ -8006,3 +8006,27 @@ html body #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body>.clan-
   grid-template-columns:minmax(0,8fr) minmax(0,30fr) minmax(0,30fr) minmax(0,16fr) minmax(0,16fr)!important;
  }
 }
+
+
+/* COD v211: normalize column tracks and badge scale in both leaderboard modes. */
+html body #page-clans .table-card #clanGridHeader,
+html body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row {
+ grid-template-columns:minmax(0,8fr) minmax(0,30fr) minmax(0,30fr) minmax(0,16fr) minmax(0,16fr)!important;
+}
+html body #page-clans .table-card .cod-clan-identity {
+ display:flex!important;align-items:center!important;gap:9px!important;
+ min-width:0!important;width:100%!important;max-width:100%!important;
+}
+html body #page-clans .table-card .cod-clan-identity>.clan-badge {
+ display:block!important;flex:0 0 40px!important;width:40px!important;
+ height:40px!important;min-width:40px!important;max-width:40px!important;
+ object-fit:contain!important;margin:0!important;
+}
+html body #page-clans .table-card .cod-clan-cell {min-width:0!important;padding:8px 7px!important;}
+html body #page-clans .table-card .cod-clan-copy {min-width:0!important;max-width:100%!important;}
+html body #page-clans .table-card .cod-clan-copy>b,
+html body #page-clans .table-card .cod-clan-copy>small {overflow-wrap:anywhere!important;word-break:normal!important;}
+html body #page-clans .table-card.minus-mode .cod-minus-pill {
+ max-width:100%!important;min-width:0!important;white-space:nowrap!important;
+ padding:7px 5px!important;font-size:clamp(10px,2.6vw,13px)!important;
+}
