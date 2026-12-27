@@ -21,7 +21,7 @@ export async function onRequest({request,env}){
      try{
       const [metrics,counts]=await Promise.all([
        safe("https://api.supabase.com/v1/projects/uadpeouexintxgaxathl/analytics/metrics",{headers:{Authorization:"Bearer "+env.SUPABASE_ACCESS_TOKEN}}),
-       safe("https://api.supabase.com/v1/projects/uadpeouexintxgaxathl/analytics/endpoints/usage.api-counts?interval=1d",{headers:{Authorization:"Bearer "+env.SUPABASE_ACCESS_TOKEN}})
+       safe("https://api.supabase.com/v1/projects/uadpeouexintxgaxathl/analytics/endpoints/usage.api-counts?interval=1day",{headers:{Authorization:"Bearer "+env.SUPABASE_ACCESS_TOKEN}})
       ]);
       add("Supabase","Free plan","Project ACTIVE_HEALTHY · PostgreSQL 17","Live project metrics and API request counts retrieved.", "CONNECTED",{metrics,api_counts:counts});
      }catch(e){add("Supabase","Free plan","Management API connection failed",e.message,"ERROR");}
@@ -54,7 +54,11 @@ export async function onRequest({request,env}){
      if(env.GITHUB_TOKEN)ghHeaders.Authorization="Bearer "+env.GITHUB_TOKEN;
      const runs=await safe("https://api.github.com/repos/clashofdonationmain-debug/Clash-of-Donations/actions/runs?per_page=20",{headers:ghHeaders});
      add("GitHub","Plan unavailable","Workflow runs retrieved",String(runs.total_count??runs.workflow_runs?.length??0)+" workflow runs found. Billing minutes/artifact storage require account billing permission.","CONNECTED",{workflow_runs:(runs.workflow_runs||[]).slice(0,10).map(x=>({name:x.name,status:x.status,conclusion:x.conclusion,created_at:x.created_at,updated_at:x.updated_at}))});
-    }catch(e){add("GitHub","Plan unavailable","Workflow API unavailable",e.message,"ERROR");}
+    }catch(e){
+     const missingToken=!env.GITHUB_TOKEN;
+     const forbidden=/HTTP 401|HTTP 403|rate limit|API rate limit/i.test(e.message||"");
+     add("GitHub","Plan unavailable",missingToken&&forbidden?"Workflow API requires authenticated access":"Workflow API unavailable",missingToken&&forbidden?"GitHub returned 403 (often unauthenticated API rate limiting). Add GITHUB_TOKEN as a server-side secret with read-only Actions access.":e.message,missingToken&&forbidden?"NEEDS TOKEN":"ERROR");
+    }
     // Public RDAP lookup for registration/expiry metadata.
     try{
      const rdap=await safe("https://rdap.verisign.com/com/v1/domain/clashofdonations.com",{headers:{Accept:"application/rdap+json"}});
