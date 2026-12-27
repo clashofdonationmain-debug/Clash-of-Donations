@@ -158,10 +158,10 @@ export async function onRequest({request,env}){
     role:officialRoles.get(playerTag)||(clean(clan.leader_player_tag)===playerTag?"leader":"member"),
     total_donated:(Number(r.donations)||0)>=(Number.isFinite(Number(r.donations_at_join))?Number(r.donations_at_join):(Number(r.donations)||0))?(Number(r.donations)||0)-(Number(r.donations_at_join)||0):(Number(r.donations)||0),
     total_received:(Number(r.donations_received)||0)>=(Number.isFinite(Number(r.received_at_join))?Number(r.received_at_join):(Number(r.donations_received)||0))?(Number(r.donations_received)||0)-(Number(r.received_at_join)||0):(Number(r.donations_received)||0),
-    hourly_donated:change(r,h,"donations",hourStart,hFirst),
-    hourly_received:change(r,h,"donations_received",hourStart,hFirst),
-    daily_donated:change(r,d,"donations",dailyStart,dFirst),
-    daily_received:change(r,d,"donations_received",dailyStart,dFirst),
+    hourly_donated:joinedAt>hourStart?(Number(r.donations)>=Number(r.donations_at_join)?Number(r.donations)-Number(r.donations_at_join):Math.max(0,Number(r.donations)||0)):change(r,h,"donations",hourStart,hFirst),
+    hourly_received:joinedAt>hourStart?(Number(r.donations_received)>=Number(r.received_at_join)?Number(r.donations_received)-Number(r.received_at_join):Math.max(0,Number(r.donations_received)||0)):change(r,h,"donations_received",hourStart,hFirst),
+    daily_donated:joinedAt>dailyStart?(Number(r.donations)>=Number(r.donations_at_join)?Number(r.donations)-Number(r.donations_at_join):Math.max(0,Number(r.donations)||0)):change(r,d,"donations",dailyStart,dFirst),
+    daily_received:joinedAt>dailyStart?(Number(r.donations_received)>=Number(r.received_at_join)?Number(r.donations_received)-Number(r.received_at_join):Math.max(0,Number(r.donations_received)||0)):change(r,d,"donations_received",dailyStart,dFirst),
     captured_at:r.captured_at
    };
   }).sort((a,b)=>b.total_donated-a.total_donated);
