@@ -60,10 +60,10 @@ export async function onRequest({ request, env }) {
         if (departedRes.ok) {
           const payload = await departedRes.json();
           departedRows = Array.isArray(payload) ? payload : [];
-          departedCache = { rows: departedRows, tagsKey, expiresAt: Date.now() + 30000 };
+          departedCache = { rows: departedRows, tagsKey, expiresAt: Date.now() + 5000 };
         } else {
           departedRows = [];
-          departedCache = { rows: [], tagsKey, expiresAt: Date.now() + 10000 };
+          departedCache = { rows: [], tagsKey, expiresAt: Date.now() + 3000 };
         }
       }
     }
@@ -75,11 +75,21 @@ export async function onRequest({ request, env }) {
         player_count: Number(player.player_count) || 0
       });
     }
+    // Season-scoped totals include active members and verified departures.
+    let seasonTotalsRows=[];
+    try{
+      const seasonTotalsRes=await fetch(base+"/rpc/cod_season_clan_totals",{
+        method:"POST",headers:{...dbHeaders,"Content-Type":"application/json"},body:"{}",signal:AbortSignal.timeout(5000)
+      });
+      if(seasonTotalsRes.ok){const payload=await seasonTotalsRes.json();seasonTotalsRows=Array.isArray(payload)?payload:[];}
+    }catch{}
+    const seasonTotalsByClan=new Map(seasonTotalsRows.map(x=>[String(x.clan_tag||"").toUpperCase(),x]));
     const activeRows = rows.filter(row => row.approved === true && !row.removed_at); 
     const banned = rows.filter(row => row.removed_at).map(row => ({tag:row.tag,name:row.name,badge_url:row.badge_url||null,removed_at:row.removed_at}));
     const clans = activeRows.map(row => {
       const latest = snapshotByTag.get(row.tag) || {};
       const minus = minusByClan.get(row.tag) || { donated: 0, player_count: 0 };
+      const seasonTotal = seasonTotalsByClan.get(String(row.tag||"").toUpperCase());
       return {
         tag: row.tag,
         badge_url: row.badge_url || null,
@@ -88,8 +98,8 @@ export async function onRequest({ request, env }) {
         description: row.description || "",
         category: row.category || "ac",
         tracking_started_at: row.tracking_started_at || null,
-        donated: Number(latest.donated || 0),
-        received: Number(latest.received || 0),
+        donated: seasonTotal ? Number(seasonTotal.donated)||0 : Number(latest.donated || 0),
+        received: seasonTotal ? Number(seasonTotal.received)||0 : Number(latest.received || 0),
         minus_donated: minus.donated,
         minus_player_count: minus.player_count,
         daily_donated: null,
