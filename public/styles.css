@@ -8103,3 +8103,29 @@ html body #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body>.clan-
   #page-seasons .table-scroll tr.season-player-details{display:block!important;margin:-2px 0 8px!important}
   #page-seasons .table-scroll tr.season-player-details>td{display:block!important;padding:6px!important}
 }
+
+
+/* COD v218: tighten mobile leaderboard rows and reduce minus-donation badge size. */
+@media screen and (max-width:760px), (pointer:coarse) and (hover:none){
+  html body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row,
+  html body #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body>.clan-row{
+    height:78px!important;min-height:78px!important;max-height:78px!important;
+    min-block-size:78px!important;max-block-size:78px!important;
+    flex:0 0 78px!important;border-radius:14px!important;
+    margin:0 0 4px!important;
+  }
+  html body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row>div,
+  html body #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body>.clan-row>div{
+    min-height:0!important;max-height:100%!important;
+    padding:3px 4px!important;
+  }
+  html body #page-clans .table-card.minus-mode .cod-minus-pill{
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    width:auto!important;max-width:calc(100% - 12px)!important;
+    min-width:0!important;min-height:0!important;height:auto!important;
+    padding:4px 6px!important;margin:0 auto!important;
+    border-radius:8px!important;font-size:clamp(9px,2.15vw,11px)!important;
+    line-height:1.15!important;letter-spacing:0!important;
+    white-space:nowrap!important;box-shadow:none!important;
+  }
+}
