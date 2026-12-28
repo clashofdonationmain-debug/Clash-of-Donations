@@ -25,62 +25,81 @@ export async function onRequest({ request, env }) {
     // Fetch only the latest snapshots for the approved clan tags. Avoid embedding the
     // 42k-row snapshot history into the clans query, which can stall Pages Functions.
     const activeTags = rows.filter(row => row.approved === true && !row.removed_at).map(row => row.tag);
-    // Show the latest successful API poll time separately from the less-frequent
-    // history snapshot. Unchanged data is still checked by the one-minute worker.
+    // These four independent lookups used to run sequentially. Run them together
+    // to reduce origin latency and the chance of a stacked timeout becoming a 502.
+    // Optional status/snapshot/season data remains best-effort; clan rows stay authoritative.
+    const approvedTags = rows.filter(row => row.approved === true).map(row => row.tag);
     const syncCheckedAtByTag = new Map();
-    if (activeTags.length) {
-      const syncTagFilter = activeTags.map(tag => '"' + String(tag).replace(/"/g, '') + '"').join(",");
-      const syncStatusUrl = base + "/cod_sync_status?select=clan_tag,checked_at,ok&clan_tag=in.(" + encodeURIComponent(syncTagFilter) + ")";
-      const syncStatusRes = await fetch(syncStatusUrl, { headers: dbHeaders, signal: AbortSignal.timeout(4000) });
-      if (syncStatusRes.ok) {
-        const syncRows = await syncStatusRes.json();
+    const snapshotByTag = new Map();
+    let departedRows = [];
+    let seasonTotalsRows = [];
+
+    const tagFilter = activeTags.map(tag => '"' + String(tag).replace(/"/g, '') + '"').join(",");
+    const syncStatusPromise = activeTags.length ? (async () => {
+      try {
+        const syncStatusUrl = base + "/cod_sync_status?select=clan_tag,checked_at,ok&clan_tag=in.(" + encodeURIComponent(tagFilter) + ")";
+        const response = await fetch(syncStatusUrl, { headers: dbHeaders, signal: AbortSignal.timeout(4000) });
+        if (!response.ok) return;
+        const syncRows = await response.json();
         for (const status of syncRows) {
           if (status.ok === true && status.checked_at) syncCheckedAtByTag.set(status.clan_tag, status.checked_at);
         }
-      }
-    }
-    const snapshotByTag = new Map();
-    if (activeTags.length) {
-      const tagFilter = activeTags.map(tag => '"' + String(tag).replace(/"/g, '') + '"').join(",");
-      const snapshotUrl = base + "/clan_snapshots?select=clan_tag,donated,received,captured_at&clan_tag=in.(" + encodeURIComponent(tagFilter) + ")&order=captured_at.desc&limit=5000";
-      const snapshotRes = await fetch(snapshotUrl, { headers: dbHeaders, signal: AbortSignal.timeout(5000) });
-      if (snapshotRes.ok) {
-        const snapshots = await snapshotRes.json();
+      } catch {}
+    })() : Promise.resolve();
+
+    const snapshotPromise = activeTags.length ? (async () => {
+      try {
+        const snapshotUrl = base + "/clan_snapshots?select=clan_tag,donated,received,captured_at&clan_tag=in.(" + encodeURIComponent(tagFilter) + ")&order=captured_at.desc&limit=5000";
+        const response = await fetch(snapshotUrl, { headers: dbHeaders, signal: AbortSignal.timeout(5000) });
+        if (!response.ok) return;
+        const snapshots = await response.json();
         for (const snapshot of snapshots) {
           if (!snapshotByTag.has(snapshot.clan_tag)) snapshotByTag.set(snapshot.clan_tag, snapshot);
         }
-      }
-    }
-    const approvedTags = rows.filter(row => row.approved === true).map(row => row.tag);
-    let departedRows = [];
-    if (approvedTags.length) {
+      } catch {}
+    })() : Promise.resolve();
+
+    const departedPromise = approvedTags.length ? (async () => {
       const tagsKey = approvedTags.slice().sort().join(",") + ":verified-minus-v2";
       if (departedCache.expiresAt > Date.now() && departedCache.tagsKey === tagsKey) {
         departedRows = departedCache.rows;
-      } else {
-        // Aggregate departed-player totals inside Postgres; only one compact row per clan crosses the network.
-        const departedRes = await fetch(base + "/rpc/cod_departed_totals", {
+        return;
+      }
+      try {
+        const response = await fetch(base + "/rpc/cod_departed_totals", {
           method: "POST",
-          headers: {
-            "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
-            "Authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
-            "Content-Type": "application/json",
-            "Accept": "application/json"
-          },
-          body: JSON.stringify({ p_clan_tags: approvedTags }), signal: AbortSignal.timeout(4000)
+          headers: { ...dbHeaders, "Content-Type": "application/json" },
+          body: JSON.stringify({ p_clan_tags: approvedTags }),
+          signal: AbortSignal.timeout(4000)
         });
-        // A minus-donation aggregation failure must never hide the verified clan leaderboard.
-        // Keep the clan list available and temporarily show zero minus totals until the RPC recovers.
-        if (departedRes.ok) {
-          const payload = await departedRes.json();
+        if (response.ok) {
+          const payload = await response.json();
           departedRows = Array.isArray(payload) ? payload : [];
           departedCache = { rows: departedRows, tagsKey, expiresAt: Date.now() + 5000 };
         } else {
           departedRows = [];
           departedCache = { rows: [], tagsKey, expiresAt: Date.now() + 3000 };
         }
+      } catch {
+        departedRows = [];
+        departedCache = { rows: [], tagsKey, expiresAt: Date.now() + 3000 };
       }
-    }
+    })() : Promise.resolve();
+
+    const seasonTotalsPromise = (async () => {
+      try {
+        const response = await fetch(base + "/rpc/cod_season_clan_totals", {
+          method: "POST", headers: { ...dbHeaders, "Content-Type": "application/json" },
+          body: "{}", signal: AbortSignal.timeout(5000)
+        });
+        if (response.ok) {
+          const payload = await response.json();
+          seasonTotalsRows = Array.isArray(payload) ? payload : [];
+        }
+      } catch {}
+    })();
+
+    await Promise.all([syncStatusPromise, snapshotPromise, departedPromise, seasonTotalsPromise]);
     const minusByClan = new Map();
     for (const player of departedRows) {
       const tag = player.clan_tag;
