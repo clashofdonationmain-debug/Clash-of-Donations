@@ -8289,3 +8289,32 @@ html.cod-mobile-breakdown body #page-seasons .table-scroll tr.season-player-deta
   width:36px!important;height:36px!important;min-width:36px!important;max-width:36px!important;flex-basis:36px!important;
  }
 }
+
+
+/* COD DESKTOP CANVAS WIDTH FIX v1
+   Keep the desktop layout fluid instead of leaving large empty side gutters.
+   Phone/tablet rules remain unchanged. */
+@media screen and (min-width:1001px) {
+  body .wrap {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding-left: clamp(24px, 3vw, 56px) !important;
+    padding-right: clamp(24px, 3vw, 56px) !important;
+  }
+  body .wrap > .page,
+  body .wrap > .page.active {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+  }
+  body .wrap .table-card,
+  body .wrap .control-row,
+  body .wrap .season-bar,
+  body .wrap .filter-panel {
+    width: 100%;
+    max-width: none;
+  }
+}
