@@ -763,7 +763,7 @@ document.getElementById('calculateLevelRange').addEventListener('click',calculat
   const card=rows?.closest('.table-card');
   if(!card||!rows)return;
   const viewportWidth=Math.round(window.visualViewport?.width||document.documentElement.clientWidth||window.innerWidth||1024);
-  const compact=viewportWidth<=600;
+  const compact=viewportWidth<=600||document.documentElement.classList.contains('cod-compact-touch');
   const columns=compact
    ? 'minmax(0,8fr) minmax(0,40fr) minmax(0,26fr) minmax(0,26fr)'
    : 'minmax(0,8fr) minmax(0,32fr) minmax(0,26fr) minmax(0,17fr) minmax(0,17fr)';
