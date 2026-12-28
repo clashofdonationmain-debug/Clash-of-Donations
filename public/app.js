@@ -9,13 +9,17 @@
   const physicalScale=shortSide>700&&dpr>=2?dpr:1;
   const cssShort=shortSide/physicalScale,cssLong=longSide/physicalScale;
   const mobileUA=/(Android.*Mobile|iPhone|iPod|Windows Phone)/i.test(ua);
-  return {phone:mobileUA||(cssShort<=600&&cssLong<=1300),landscape:sw>sh,cssShort,cssLong};
+  const uaMobile=navigator.userAgentData&&typeof navigator.userAgentData.mobile==='boolean'?navigator.userAgentData.mobile:null;
+  const desktopSite=uaMobile===false&&((Number(window.innerWidth)||0)>760||!/Mobile/i.test(ua));
+  return {phone:!desktopSite&&(mobileUA||(cssShort<=600&&cssLong<=1300)),desktopSite,landscape:sw>sh,cssShort,cssLong};
  };
  const apply=()=>{
   const profile=getPhoneProfile();
   root.classList.toggle('cod-mobile-breakdown',profile.phone);
   root.classList.toggle('cod-compact-touch',profile.phone);
   root.classList.toggle('cod-force-phone-layout',profile.phone);
+  root.classList.toggle('cod-desktop-site-mode',profile.desktopSite);
+  if(profile.desktopSite){const v=document.querySelector('meta[name="viewport"]');if(v)v.setAttribute('content','width=1280,initial-scale=1,viewport-fit=cover');return;}
   if(!profile.phone)return;
   const viewport=document.querySelector('meta[name="viewport"]');
   if(!viewport)return;
