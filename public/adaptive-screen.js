@@ -23,7 +23,7 @@
        Chrome then scales this canvas to the same physical width as normal mode. */
     const desktopVirtualViewport=handheld&&viewportWidth>physicalWidth*1.35;
     if(desktopVirtualViewport){
-      const scale=viewportWidth/physicalWidth;
+      const scale=(viewportWidth/physicalWidth)*0.94;
       root.dataset.codDesktopSite='phone';
       root.style.setProperty('width',physicalWidth+'px','important');
       root.style.setProperty('max-width','none','important');
