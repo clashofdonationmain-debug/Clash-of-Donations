@@ -10,7 +10,9 @@
   const cssShort=shortSide/physicalScale,cssLong=longSide/physicalScale;
   const mobileUA=/(Android.*Mobile|iPhone|iPod|Windows Phone)/i.test(ua);
   const uaMobile=navigator.userAgentData&&typeof navigator.userAgentData.mobile==='boolean'?navigator.userAgentData.mobile:null;
-  const desktopSite=uaMobile===false&&((Number(window.innerWidth)||0)>760||!/Mobile/i.test(ua));
+  const touchDevice=Number(navigator.maxTouchPoints||0)>0;
+  const wideTouchViewport=touchDevice&&(Number(window.innerWidth)||0)>760&&(Number(screen.width)||9999)<=600;
+  const desktopSite=wideTouchViewport||uaMobile===false&&((Number(window.innerWidth)||0)>760||!/Mobile/i.test(ua));
   return {phone:!desktopSite&&(mobileUA||(cssShort<=600&&cssLong<=1300)),desktopSite,landscape:sw>sh,cssShort,cssLong};
  };
  const apply=()=>{
