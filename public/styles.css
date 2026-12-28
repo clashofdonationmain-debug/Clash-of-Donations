@@ -8345,3 +8345,42 @@ html.cod-mobile-breakdown body #page-seasons .table-scroll tr.season-player-deta
     min-width: 0 !important;
   }
 }
+
+
+/* COD ANDROID CHROME DESKTOP-SITE WIDTH FIX.
+   Android Chrome's "Desktop site" commonly reports a ~980 CSS-pixel viewport
+   while retaining coarse/no-hover input. Target that mode directly; the prior
+   1001px desktop breakpoint missed it, leaving the theme wrapper constrained. */
+@media screen and (min-width:761px) and (pointer:coarse) and (hover:none) {
+  html body main.wrap,
+  html body main.wrap:has(#page-clans.active) {
+    display:block!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    margin-left:0!important;
+    margin-right:0!important;
+    padding-left:clamp(18px,3vw,34px)!important;
+    padding-right:clamp(18px,3vw,34px)!important;
+    box-sizing:border-box!important;
+  }
+  html body main.wrap > .intro,
+  html body main.wrap > .cod-season-hero,
+  html body main.wrap > .filter-panel,
+  html body main.wrap > .control-row,
+  html body main.wrap > .table-card,
+  html body main.wrap > .page,
+  html body main.wrap > .page.active {
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
+  }
+  html body main.wrap .table-card .cod-clan-grid-scroll,
+  html body main.wrap .table-card .cod-clan-grid-body {
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
+  }
+}
