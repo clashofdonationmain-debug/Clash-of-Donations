@@ -145,8 +145,30 @@ export async function onRequest({request,env}){
       notes.push("Request count is not inferred from sampled logs. It will show once Cloudflare usage permissions are granted.");
      }catch(e){notes.push("Cloudflare account API could not return inventory/limits: "+e.message);health="ERROR";status="Cloudflare API request failed";}
      try{
-      const usage=await safe("https://api.cloudflare.com/client/v4/accounts/"+env.CLOUDFLARE_ACCOUNT_ID+"/billing/usage?metrics=workersRequests,workersKVReads&since="+encodeURIComponent(new Date(Date.now()-86400000).toISOString())+"&until="+encodeURIComponent(new Date().toISOString())+"&time_delta=day&limit=3",{headers:cfHeaders});
-      details.billing_usage=usage.result||usage;notes.push("Billing usage data feed is active.");
+      const since=new Date(Date.now()-86400000).toISOString(),until=new Date().toISOString();
+      const usage=await safe("https://api.cloudflare.com/client/v4/accounts/"+env.CLOUDFLARE_ACCOUNT_ID+"/billing/usage?metrics=workersRequests,workersKVReads&since="+encodeURIComponent(since)+"&until="+encodeURIComponent(until)+"&time_delta=day&limit=3",{headers:cfHeaders});
+      const usageRows=Array.isArray(usage.result)?usage.result:[];
+      details.billing_usage=usageRows;
+      if(usageRows.length){
+       const sumMetric=key=>usageRows.reduce((sum,row)=>sum+(Number(row?.[key])||0),0);
+       const req=sumMetric("workersRequests"),kv=sumMetric("workersKVReads");
+       const reqMetric=metrics.find(x=>x.label==="Workers requests");
+       if(reqMetric){reqMetric.used=req;reqMetric.remaining=Math.max(0,Number(reqMetric.limit||0)-req);reqMetric.source="Live Cloudflare Billing API · last 24 hours";}
+       else metrics.push({label:"Workers requests",used:req,limit:null,remaining:null,unit:"requests",period:"Last 24 hours",source:"Live Cloudflare Billing API"});
+       metrics.push({label:"Workers KV reads",used:kv,limit:null,remaining:null,unit:"reads",period:"Last 24 hours",source:"Live Cloudflare Billing API"});
+       notes.push("Live Workers request and KV-read counts loaded from Billing API.");
+      }else notes.push("Billing API returned no usage rows for the last 24 hours.");
+     }catch(e){notes.push("Billing usage needs Cloudflare Billing Read permission: "+e.message);}
+     try{
+      const from=Date.now()-86400000,to=Date.now();
+      const obs=await safe("https://api.cloudflare.com/client/v4/accounts/"+env.CLOUDFLARE_ACCOUNT_ID+"/workers/observability/usage?from="+from+"&to="+to+"&tz=Asia%2FKolkata",{headers:cfHeaders});
+      const events=Number(obs.result?.events);
+      if(Number.isFinite(events)){
+       metrics.push({label:"Worker Observability events",used:events,limit:null,remaining:null,unit:"events",period:"Last 24 hours · Asia/Kolkata",source:"Live Cloudflare Workers Observability API"});
+       details.observability_usage=obs.result;
+       notes.push("Live Worker Observability event count loaded.");
+      }else notes.push("Observability usage endpoint returned no event count.");
+     }catch(e){notes.push("Worker Observability event count unavailable: "+e.message);}
      }catch(e){notes.push("Billing usage needs Cloudflare Billing Read permission: "+e.message);}
      add("Cloudflare",plan,status,health,metrics,notes,details);
     }else add("Cloudflare","Workers Free plan limits","Website API token is not configured","NEEDS TOKEN",[
