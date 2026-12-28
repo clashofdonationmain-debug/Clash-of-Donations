@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<script id="cod-smart-phone-layout-v222">
+<script id="cod-smart-phone-layout-v223">
 (()=>{try{
  const root=document.documentElement;
  const ua=navigator.userAgent||'';
@@ -20,10 +20,12 @@
     the prior screen-size fallback wrongly forced Desktop site back to phone UI. */
  const uaDataMobile=navigator.userAgentData&&typeof navigator.userAgentData.mobile==='boolean'
    ?navigator.userAgentData.mobile:null;
- const desktopSiteRequested=uaDataMobile===false||(!mobileUA&&phoneSizedScreen)||initialViewportWidth>760&&!mobileUA;
+ const androidDesktopSite=/Android/i.test(ua)&&initialViewportWidth>760;
+ const desktopSiteRequested=androidDesktopSite;
  const phone=!desktopSiteRequested&&(mobileUA||phoneSizedScreen);
  if(desktopSiteRequested){
-  root.classList.remove('cod-mobile-breakdown','cod-force-phone-layout','cod-compact-touch');
+  root.classList.add('cod-android-desktop-site');
+  root.classList.remove('cod-mobile-breakdown','cod-force-phone-layout','cod-compact-touch','cod-desktop-emulated-phone');
   const viewport=document.querySelector('meta[name="viewport"]');
   if(viewport)viewport.setAttribute('content','width=1280,initial-scale=1,viewport-fit=cover');
  } else if(phone){
