@@ -21,6 +21,16 @@
     const physicalWidth=Math.max(240,Math.round(desktopSiteViewport?reportedScreenWidth/dpr:reportedScreenWidth));
     const width=handheld?Math.min(viewportWidth,physicalWidth):viewportWidth;
     const height=Math.max(240,Math.round(vv?.height||window.innerHeight||640));
+    if(new URLSearchParams(location.search).has('coddiag')){
+      let panel=document.getElementById('cod-viewport-diagnostic');
+      if(!panel){
+        panel=document.createElement('div');
+        panel.id='cod-viewport-diagnostic';
+        panel.style.cssText='position:fixed;z-index:2147483647;left:6px;bottom:8px;max-width:calc(100vw - 12px);padding:8px 10px;border:1px solid #46caff;border-radius:8px;background:#061321;color:#e8f7ff;font:12px/1.45 monospace;white-space:pre-wrap;box-shadow:0 2px 14px #0009;pointer-events:none';
+        (document.body||document.documentElement).appendChild(panel);
+      }
+      panel.textContent='COD VIEWPORT CHECK\\ninnerWidth: '+window.innerWidth+'\\nvisualViewport: '+Math.round(vv?.width||0)+'\\nscreen.width: '+screen.width+'\\nDPR: '+dpr+'\\nroot.clientWidth: '+root.clientWidth+'\\nmeta: '+(document.querySelector('meta[name="viewport"]')?.content||'none')+'\\nzoom: '+getComputedStyle(root).zoom;
+    }
     /* The early detector sets a phone-width viewport on Android Desktop Site.
        Never apply CSS zoom here: Chrome may already scale its virtual viewport,
        and a second zoom makes the desktop-mode page visibly oversized. */
