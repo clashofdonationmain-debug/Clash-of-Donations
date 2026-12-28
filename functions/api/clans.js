@@ -164,18 +164,31 @@ export async function onRequest({ request, env }) {
         const recentStart = new Date(now.getTime()-15*60000);
         const trackedClans=clans.filter(c=>c.tracking_started_at && Number.isFinite(new Date(c.tracking_started_at).getTime()));
         const cacheHeaders={apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,Accept:"application/json"};
-        const work=await Promise.all(trackedClans.map(async clan=>{
+        // Read all per-clan daily cache entries in one REST request instead of
+        // issuing one request per clan. The exact (clan_tag, window_start) pairs
+        // preserve different tracking-start baselines without broad cache reads.
+        const work=trackedClans.map(clan=>{
           const trackingStart=new Date(clan.tracking_started_at);
           const firstWindow=trackingStart>windowStart;
           const baselineAt=firstWindow?trackingStart:windowStart;
-          const cacheUrl=base+"/cod_daily_clan_totals_cache?select=daily_donated,daily_received,calculated_at,window_start&clan_tag=eq."+encodeURIComponent(clan.tag)+"&window_start=eq."+encodeURIComponent(baselineAt.toISOString())+"&limit=1";
+          return {clan,trackingStart,firstWindow,baselineAt,cached:null};
+        });
+        if(work.length){
           try{
-            const response=await fetch(cacheUrl,{headers:cacheHeaders,cache:"no-store",signal:AbortSignal.timeout(2500)});
-            if(!response.ok)return {clan,trackingStart,firstWindow,baselineAt,cached:null};
-            const rows=await response.json();
-            return {clan,trackingStart,firstWindow,baselineAt,cached:rows[0]||null};
-          }catch{return {clan,trackingStart,firstWindow,baselineAt,cached:null};}
-        }));
+            const clauses=work.map(item=>"and(clan_tag.eq."+item.clan.tag+",window_start.eq."+item.baselineAt.toISOString()+")");
+            const cacheUrl=base+"/cod_daily_clan_totals_cache?select=clan_tag,daily_donated,daily_received,calculated_at,window_start&or=("+encodeURIComponent(clauses.join(","))+")";
+            const response=await fetch(cacheUrl,{headers:cacheHeaders,cache:"no-store",signal:AbortSignal.timeout(3000)});
+            if(response.ok){
+              const cacheRows=await response.json();
+              const cacheByKey=new Map(cacheRows.map(row=>[String(row.clan_tag)+"|"+String(row.window_start),row]));
+              for(const item of work){
+                item.cached=cacheByKey.get(String(item.clan.tag)+"|"+String(item.baselineAt.toISOString()))||null;
+              }
+            }
+          }catch{
+            // A cache-read failure falls through to the existing authoritative batch RPC.
+          }
+        }
         const totals=[];
         const pending=work.filter(item=>{
           const age=item.cached?.calculated_at?Date.now()-new Date(item.cached.calculated_at).getTime():Infinity;
