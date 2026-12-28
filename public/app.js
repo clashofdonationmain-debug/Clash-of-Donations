@@ -17,7 +17,15 @@
   root.classList.toggle('cod-force-phone-layout',compact);
   if(compact){
    let viewport=document.querySelector('meta[name="viewport"]');
-   if(viewport)viewport.setAttribute('content','width=device-width, initial-scale=1');
+   if(viewport){
+    const currentWidth=Number(window.innerWidth)||0;
+    const landscape=Number(screen.width)>Number(screen.height);
+    const phoneWidth=landscape?700:390;
+    const content=currentWidth>760
+      ? 'width='+phoneWidth+',initial-scale=1,viewport-fit=cover'
+      : 'width=device-width,initial-scale=1,viewport-fit=cover';
+    if(viewport.getAttribute('content')!==content)viewport.setAttribute('content',content);
+   }
   }
  };
  apply();
