@@ -29,8 +29,4 @@
   window.addEventListener('resize',schedule,{passive:true});
   window.addEventListener('orientationchange',schedule,{passive:true});
   window.visualViewport?.addEventListener('resize',schedule,{passive:true});
-  if('ResizeObserver' in window){
-    const observer=new ResizeObserver(schedule);
-    observer.observe(root);
-  }
 })();
