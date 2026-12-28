@@ -11,11 +11,8 @@
     const viewportWidth=Math.max(240,Math.round(vv?.width||root.clientWidth||window.innerWidth||360));
     const touch=Number(navigator.maxTouchPoints||0)>0;
     const coarse=!!(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);
-    const ua=navigator.userAgent||'';
-    const mobileUA=/Android|iPhone|iPad|iPod|Mobile/i.test(ua);
-    const androidDesktopSite=/Android/i.test(ua)&&viewportWidth>760;
-    const handheld=!androidDesktopSite&&(touch||coarse||mobileUA||root.classList.contains('cod-compact-touch'));
-    root.classList.toggle('cod-android-desktop-site',androidDesktopSite);
+    const mobileUA=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||'');
+    const handheld=touch||coarse||mobileUA||root.classList.contains('cod-compact-touch');
     /* screen.width is already expressed in CSS pixels. Do not divide it by DPR:
        Android reports screen.width as the handset CSS width even when Chrome's
        Desktop Site expands innerWidth to a ~980px virtual viewport. */
@@ -25,13 +22,7 @@
     /* Match the phone canvas to the handset CSS width in Desktop Site mode.
        Chrome then scales this canvas to the same physical width as normal mode. */
     const desktopVirtualViewport=handheld&&viewportWidth>physicalWidth*1.35;
-    if(androidDesktopSite){
-      root.style.removeProperty('width');root.style.removeProperty('max-width');
-      root.style.removeProperty('margin-left');root.style.removeProperty('margin-right');
-      root.style.removeProperty('zoom');
-      root.classList.remove('cod-desktop-emulated-phone');
-      delete root.dataset.codDesktopSite;
-    }else if(desktopVirtualViewport){
+    if(desktopVirtualViewport){
       const scale=(viewportWidth/physicalWidth)*0.80;
       root.dataset.codDesktopSite='phone';
       root.style.setProperty('width',physicalWidth+'px','important');
@@ -50,7 +41,7 @@
       if(handheld)root.dataset.codDesktopSite='phone';
       else delete root.dataset.codDesktopSite;
     }
-    const profile=androidDesktopSite?'desktop':width<=360?'xs':width<=390?'sm':width<=480?'md':width<=760?'lg':width<=1024?'tablet':'desktop';
+    const profile=width<=360?'xs':width<=390?'sm':width<=480?'md':width<=760?'lg':width<=1024?'tablet':'desktop';
     const orientation=width>=height?'landscape':'portrait';
     const key=profile+'-'+orientation;
     if(key!==last){
