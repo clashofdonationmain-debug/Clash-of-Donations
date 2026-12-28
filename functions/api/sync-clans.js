@@ -370,14 +370,15 @@ export async function onRequest({ request, env }) {
         }
       }
     }
-    // Compact operational player snapshots to 72 hours. Hourly/daily donation
-    // baselines need at most 24 hours; the extra 48 hours protect late joins and
-    // short sync interruptions. Season history is stored separately and retained 90 days.
+    // Keep operational player snapshots for 30 hours. This preserves the previous
+    // 10:30 Asia/Kolkata daily baseline through the 03:00 UTC cleanup, plus a
+    // safety margin for hourly windows and short sync interruptions. Verified
+    // season history is stored separately and is not affected by this retention.
     // The scheduled Worker runs every minute, so run one global cleanup at 03:00 UTC.
     let retentionCleanup={ran:false,ok:true,player_cutoff:null,history_cutoff:null};
     const cleanupTime=new Date();
     if(batchIndex===0&&cleanupTime.getUTCHours()===3&&cleanupTime.getUTCMinutes()===0){
-      const playerCutoff=new Date(Date.now()-72*60*60*1000).toISOString();
+      const playerCutoff=new Date(Date.now()-30*60*60*1000).toISOString();
       const historyCutoff=new Date(Date.now()-90*24*60*60*1000).toISOString();
       const [playerCleanup,clanCleanup]=await Promise.all([
         fetch(base+"/player_snapshots?captured_at=lt."+encodeURIComponent(playerCutoff),{method:"DELETE",headers:{...dbHeaders,Prefer:"return=minimal"}}),
