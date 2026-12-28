@@ -180,9 +180,9 @@ export async function onRequest({ request, env }) {
             const response=await fetch(cacheUrl,{headers:cacheHeaders,cache:"no-store",signal:AbortSignal.timeout(3000)});
             if(response.ok){
               const cacheRows=await response.json();
-              const cacheByKey=new Map(cacheRows.map(row=>[String(row.clan_tag)+"|"+String(row.window_start),row]));
+              const cacheByKey=new Map(cacheRows.map(row=>[String(row.clan_tag)+"|"+String(new Date(row.window_start).getTime()),row]));
               for(const item of work){
-                item.cached=cacheByKey.get(String(item.clan.tag)+"|"+String(item.baselineAt.toISOString()))||null;
+                item.cached=cacheByKey.get(String(item.clan.tag)+"|"+String(item.baselineAt.getTime()))||null;
               }
             }
           }catch{
