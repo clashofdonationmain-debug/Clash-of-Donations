@@ -268,6 +268,7 @@ export async function onRequest({ request, env }) {
         const upstream = await apiRequest(API_BASE + "/clans/" + encodeURIComponent(tag), env.COC_API_TOKEN, diagnostics);
         if (!upstream.ok) return {tag,error:"Official API returned HTTP "+upstream.status,http_status:upstream.status,detail:(await upstream.text()).slice(0,180)};
         const clan = await upstream.json();
+        const observedAt = new Date().toISOString();
         const members = Array.isArray(clan.memberList) ? clan.memberList : [];
         const reportedMembers = Number(clan.members);
         if (!members.length || (Number.isFinite(reportedMembers) && reportedMembers > 0 && members.length !== reportedMembers))
@@ -290,7 +291,7 @@ export async function onRequest({ request, env }) {
           donations_received:Math.max(0,Number(m.donationsReceived)||0)
         }));
         return {tag,clan,leader,donated,received,memberCount,playerRows,profile,
-          ingestItem:{p_clan_tag:tag,p_season_key:currentSeasonKey,p_clan_profile:profile,
+          ingestItem:{p_clan_tag:tag,p_season_key:currentSeasonKey,p_clan_profile:profile,p_observed_at:observedAt,
             p_donated:donated,p_received:received,p_member_count:memberCount,p_player_rows:playerRows,p_dry_run:false}};
       } catch(error) {
         return {tag,error:String(error?.message||"Fetch failed").slice(0,180),detail:String(error?.stack||"").slice(0,1200)};
