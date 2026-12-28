@@ -1283,7 +1283,7 @@
 <button type="button" class="cod-metric-tab" data-metric="daily_received" aria-pressed="false"><svg class="cod-ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 15l2 2 5-5"/></svg><span>Daily Received</span></button>
 <button type="button" class="cod-metric-tab cod-minus-metric" data-metric="minus_donated" aria-pressed="false"><svg class="cod-ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M7 12h10"/></svg><span>Minus Donation</span></button>
 </div></div><span class="count-pill">VERIFIED RECORDS</span></div><div class="table-scroll cod-clan-grid-scroll"><div class="cod-clan-grid-head" id="clanGridHeader"><div>RANK</div><div>CLAN DETAILS</div><div>LEADER NAME</div><div id="clanMetricDonated">TOTAL DONATED</div><div id="clanMetricReceived">TOTAL RECEIVED</div></div><div id="clanRows" class="cod-clan-grid-body"><div class="empty">No verified clan data yet. Connect the official API to populate rankings.</div></div></div><div class="table-bottom"><span id="clanStatus">Waiting for verified clan data</span><div class="pagination" id="clanPagination"><button disabled>‹</button><button class="selected">1</button><button disabled>›</button></div></div></div>
- <div class="season-bar"><div><span class="season-icon">◷</span><span><b>COD — OLD SEASONS</b><small>Latest completed season · one saved final snapshot</small></span></div><button class="primary-btn" id="showSeason">Show ranking</button></div>
+ <div class="season-bar"><div><span class="season-icon">◷</span><span><b>COD — OLD SEASONS</b><small>Verified completed seasons · three-month archive</small></span></div><button class="primary-btn" id="showSeason">Show ranking</button></div>
 <section class="cod-app-download" aria-labelledby="codAppDownloadTitle">
 <div class="cod-app-download-copy"><span class="cod-app-download-kicker">ANDROID APP</span><h2 id="codAppDownloadTitle">Get Clash of Donations on Android</h2><p>Use COD in a convenient app experience with pull-to-refresh and offline support.</p></div>
 <a class="cod-app-download-btn" href="/download">Download COD App <span aria-hidden="true">↓</span></a>
@@ -1384,7 +1384,7 @@
 })();
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js?v=20261226-cache-refresh-v86",{scope:"/",updateViaCache:"none"}).catch(()=>{}));}</script>
-<script src="/app.js?v=20261227-compact-clan-rows-v212" defer></script>
+<script src="/app.js?v=20261228-season-history-v214" defer></script>
 <style id="profile-max-level-final">
 /* Keep the max-level state above all general profile card styles. */
 .profile-item.is-maxed,
