@@ -26,10 +26,11 @@ async function downloadFullBackup(){
   const r=await fetch("/api/admin-tools?backup=1",{method:"GET",headers:authHeaders(),cache:"no-store"});
   const d=await r.json().catch(()=>null);
   if(!r.ok||!d?.ok||!d.backup)throw Error(d?.error||"Backup export failed.");
-  const backup=d.backup,required=["clans","cod_current_members","cod_departed_members","cod_sync_status","cod_season_clan_latest","cod_season_player_latest","cod_season_freeze_status","cod_site_settings","cod_admin_audit_log","cod_announcements"];
-  if(backup.format!=="COD_BACKUP_V1"||!backup.tables||required.some(k=>!Array.isArray(backup.tables[k])))throw Error("Backup validation failed: one or more required tables are missing or not arrays. No file was downloaded.");
+  const backup=d.backup,required=["clans","clan_requests","clan_removal_requests","cod_current_members","cod_departed_members","cod_daily_clan_totals_cache","cod_sync_status","cod_season_clan_latest","cod_season_player_latest","cod_season_freeze_status","cod_site_settings","cod_admin_accounts","cod_admin_audit_log","cod_announcements","cod_storage_objects","player_snapshots","clan_snapshots"];
+  if(backup.format!=="COD_BACKUP_V2"||!backup.tables||required.some(k=>!Array.isArray(backup.tables[k])))throw Error("Full backup validation failed: a required table is missing. No file was downloaded.");
   const counts=Object.fromEntries(required.map(k=>[k,backup.tables[k].length]));
-  backup.validation={status:"passed",required_tables:required,table_counts:counts,total_rows:Object.values(counts).reduce((a,b)=>a+b,0)};
+  if(backup.validation?.status!=="passed"||backup.validation.table_count!==required.length||required.some(k=>backup.validation.row_counts?.[k]!==counts[k]))throw Error("Full backup row-count validation failed. No file was downloaded.");
+  backup.validation={...backup.validation,required_tables:required,table_counts:counts,total_rows:Object.values(counts).reduce((a,b)=>a+b,0)};
   const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
   a.href=url;a.download="cod-full-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
   out.textContent="Backup validated and downloaded · "+required.length+" tables · "+backup.validation.total_rows.toLocaleString("en-US")+" rows. Keep this file private.";

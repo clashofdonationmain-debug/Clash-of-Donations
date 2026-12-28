@@ -1,9 +1,59 @@
 import { verifyAdminToken } from "./admin-auth.js";
 const json=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store"}});
-const tables=["clans","cod_current_members","cod_departed_members","cod_sync_status","cod_season_clan_latest","cod_season_player_latest","cod_season_freeze_status","cod_site_settings","cod_admin_audit_log","cod_announcements"];
+const backupTables=[
+ ["clans","id.asc","*"],
+ ["clan_requests","id.asc","*"],
+ ["clan_removal_requests","id.asc","*"],
+ ["cod_current_members","clan_tag.asc,player_tag.asc","*"],
+ ["cod_departed_members","id.asc","*"],
+ ["cod_daily_clan_totals_cache","clan_tag.asc,window_start.asc","*"],
+ ["cod_sync_status","clan_tag.asc","*"],
+ ["cod_season_clan_latest","season_key.asc,clan_tag.asc","*"],
+ ["cod_season_player_latest","season_key.asc,clan_tag.asc,player_tag.asc","*"],
+ ["cod_season_freeze_status","season_key.asc,clan_tag.asc","*"],
+ ["cod_site_settings","id.asc","*"],
+ ["cod_admin_accounts","id.asc","id,username,role,active,session_version,created_by,created_at,updated_at"],
+ ["cod_admin_audit_log","id.asc","*"],
+ ["cod_announcements","id.asc","*"],
+ ["cod_storage_objects","id.asc","*"],
+ ["player_snapshots","id.asc","*"],
+ ["clan_snapshots","id.asc","*"]
+];
 function base(env){return env.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1";}
 function headers(env){const k=env.SUPABASE_SERVICE_ROLE_KEY;return {apikey:k,Authorization:"Bearer "+k,Accept:"application/json","Content-Type":"application/json"};}
 async function read(env,path){const r=await fetch(base(env)+"/"+path,{headers:headers(env)});const d=await r.json().catch(()=>null);if(!r.ok)throw Error(d?.message||"Database read failed.");return d;}
+async function readAll(env,table,order,select="*",pageSize=1000){
+ const endpoint=base(env)+"/"+table+"?select="+encodeURIComponent(select)+"&order="+encodeURIComponent(order);
+ const fetchPage=async(start)=>{
+  const end=start+pageSize-1;
+  const r=await fetch(endpoint,{headers:{...headers(env),Range:start+"-"+end,"Range-Unit":"items",Prefer:"count=exact"}});
+  const d=await r.json().catch(()=>null);
+  if(!r.ok)throw Error("Backup read failed for "+table+" (HTTP "+r.status+"): "+(d?.message||"Database error."));
+  if(!Array.isArray(d))throw Error("Backup read returned invalid rows for "+table+".");
+  const range=r.headers.get("content-range")||"";
+  const match=range.match(/\/(\d+|\*)$/);
+  return {rows:d,total:match&&match[1]!=="*"?Number(match[1]):null};
+ };
+ const first=await fetchPage(0),rows=[...first.rows];
+ if(first.total!==null){
+  for(let start=pageSize;start<first.total;start+=pageSize){
+   const page=await fetchPage(start);
+   const expected=Math.min(pageSize,first.total-start);
+   if(page.rows.length!==expected)throw Error("Backup is incomplete for "+table+": expected "+expected+" rows at offset "+start+", received "+page.rows.length+".");
+   rows.push(...page.rows);
+  }
+  if(rows.length!==first.total)throw Error("Backup row-count validation failed for "+table+".");
+ }else{
+  let start=first.rows.length,guard=0;
+  while(first.rows.length===pageSize&&start>0){
+   if(++guard>1000)throw Error("Backup pagination safety limit reached for "+table+".");
+   const page=await fetchPage(start);
+   rows.push(...page.rows);start+=page.rows.length;
+   if(page.rows.length<pageSize)break;
+  }
+ }
+ return {rows,total:first.total??rows.length};
+}
 async function audit(env,user,action,details={}){try{await fetch(base(env)+"/cod_admin_audit_log",{method:"POST",headers:{...headers(env),Prefer:"return=minimal"},body:JSON.stringify({admin_username:user.username,admin_role:user.adminRole||"owner",action,target_type:"admin-tools",target_id:null,details})});}catch{}}
 export async function onRequest({request,env}){
  try{
@@ -68,15 +118,23 @@ export async function onRequest({request,env}){
     return json({ok:true,checked_at,providers});
    }
    if(url.searchParams.get("backup")==="1"){
-    const backup={format:"COD_BACKUP_V1",created_at:new Date().toISOString(),tables:{}};
-    for(const table of tables)backup.tables[table]=await read(env,table+"?select=*");
-    await audit(env,user,"backup-export",{table_count:tables.length});
+    const backup={format:"COD_BACKUP_V2",created_at:new Date().toISOString(),project:"clash-of-donations",tables:{},validation:{status:"in_progress",table_count:backupTables.length,row_counts:{},total_rows:0}};
+    for(const [table,order,select] of backupTables){
+     const result=await readAll(env,table,order,select);
+     backup.tables[table]=result.rows;
+     backup.validation.row_counts[table]=result.rows.length;
+     backup.validation.total_rows+=result.rows.length;
+     if(result.total!==result.rows.length)throw Error("Backup validation failed for "+table+": database count does not match exported rows.");
+    }
+    backup.validation.status="passed";
+    backup.validation.completed_at=new Date().toISOString();
+    await audit(env,user,"backup-export",{table_count:backupTables.length,total_rows:backup.validation.total_rows,row_counts:backup.validation.row_counts});
     return json({ok:true,backup});
    }
    const [clans,current,departed,sync,settings]=await Promise.all([
     read(env,"clans?select=tag,name,approved,removed_at,tracking_started_at"),
-    read(env,"cod_current_members?select=clan_tag,player_tag,donations,donations_received,donations_at_join,received_at_join,last_seen_at"),
-    read(env,"cod_departed_members?select=clan_tag,player_tag,donations_at_leave,received_at_leave,donations_at_join,received_at_join,left_at"),
+    readAll(env,"cod_current_members","clan_tag.asc,player_tag.asc","clan_tag,player_tag,donations,donations_received,donations_at_join,received_at_join,last_seen_at"),
+    readAll(env,"cod_departed_members","id.asc","clan_tag,player_tag,donations_at_leave,received_at_leave,donations_at_join,received_at_join,left_at"),
     read(env,"cod_sync_status?select=clan_tag,ok,error_code,error_message,checked_at,member_count,player_snapshots_saved,rate_limit_remaining&order=checked_at.desc"),
     read(env,"cod_site_settings?id=eq.1&select=season_key,season_start_at,season_end_at,maintenance_mode,maintenance_message")
    ]);

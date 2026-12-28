@@ -4,6 +4,14 @@ const base=env=>env.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1";
 function headers(env,extra={}){const k=env.SUPABASE_SERVICE_ROLE_KEY;return {apikey:k,Authorization:"Bearer "+k,"Content-Type":"application/json",...extra};}
 async function rest(env,path,options={}){const r=await fetch(base(env)+"/"+path,{...options,headers:headers(env,options.headers||{})});const t=await r.text();let d;try{d=t?JSON.parse(t):null}catch{d=t}if(!r.ok)throw new Error(typeof d==="string"?d:(d?.message||"Database operation failed."));return d;}
 async function rpc(env,name,args){return rest(env,"rpc/"+name,{method:"POST",body:JSON.stringify(args)});}
+async function readAll(env,table,order,select="*",pageSize=1000){
+ const endpoint=base(env)+"/"+table+"?select="+encodeURIComponent(select)+"&order="+encodeURIComponent(order);
+ const page=async(start)=>{const r=await fetch(endpoint,{headers:headers(env,{Range:start+"-"+(start+pageSize-1),"Range-Unit":"items",Prefer:"count=exact"})});const raw=await r.text();let data;try{data=raw?JSON.parse(raw):null}catch{data=null;}if(!r.ok)throw Error("Backup read failed for "+table+" (HTTP "+r.status+").");if(!Array.isArray(data))throw Error("Invalid backup rows for "+table+".");const range=r.headers.get("content-range")||"",m=range.match(/\/(\d+|\*)$/);return {rows:data,total:m&&m[1]!=="*"?Number(m[1]):null};};
+ const first=await page(0),rows=[...first.rows];
+ if(first.total!==null){for(let start=pageSize;start<first.total;start+=pageSize){const next=await page(start),expected=Math.min(pageSize,first.total-start);if(next.rows.length!==expected)throw Error("Incomplete backup page for "+table+" at "+start+".");rows.push(...next.rows);}if(rows.length!==first.total)throw Error("Backup row count mismatch for "+table+".");}
+ else{let start=first.rows.length,guard=0;while(first.rows.length===pageSize){if(++guard>1000)throw Error("Backup pagination safety limit reached for "+table+".");const next=await page(start);rows.push(...next.rows);start+=next.rows.length;if(next.rows.length<pageSize)break;}}
+ return rows;
+}
 async function audit(env,user,action,targetType=null,targetId=null,details={}){try{await rest(env,"cod_admin_audit_log",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({admin_username:user.username,admin_role:user.adminRole||"owner",action,target_type:targetType,target_id:targetId,details})});}catch{}}
 export async function onRequest({request,env}){
  try{
@@ -29,14 +37,22 @@ export async function onRequest({request,env}){
   if(adminRole==="secondary"&&!secondaryAllowed.has(action))return json({ok:false,error:"This action is reserved for the Main Admin."},403);
   if(action==="backup-export"){
    if(adminRole!=="owner")return json({ok:false,error:"Only the Main Admin can export backups."},403);
-   const tables=["cod_site_settings","clans","clan_requests","clan_removal_requests","cod_current_members","cod_departed_members","player_snapshots","clan_snapshots","cod_sync_status","cod_season_clan_latest","cod_season_player_latest","cod_season_freeze_status","cod_admin_accounts","cod_admin_audit_log"];
-   const backup={format:"COD_BACKUP_V1",created_at:new Date().toISOString(),tables:{}};
-   for(const table of tables){
-    const projection=table==="cod_admin_accounts"?"id,username,role,active,session_version,created_by,updated_at":"*";
-    const rows=await rest(env,table+"?select="+projection+"&limit=10000");
-    backup.tables[table]=rows;
+   const backupTables=[
+ ["cod_site_settings","id.asc","*"],["clans","id.asc","*"],["clan_requests","id.asc","*"],["clan_removal_requests","id.asc","*"],
+ ["cod_current_members","clan_tag.asc,player_tag.asc","*"],["cod_departed_members","id.asc","*"],
+ ["cod_daily_clan_totals_cache","clan_tag.asc,window_start.asc","*"],["player_snapshots","id.asc","*"],["clan_snapshots","id.asc","*"],
+ ["cod_sync_status","clan_tag.asc","*"],["cod_season_clan_latest","season_key.asc,clan_tag.asc","*"],
+ ["cod_season_player_latest","season_key.asc,clan_tag.asc,player_tag.asc","*"],["cod_season_freeze_status","season_key.asc,clan_tag.asc","*"],
+ ["cod_admin_accounts","id.asc","id,username,role,active,session_version,created_by,created_at,updated_at"],
+ ["cod_admin_audit_log","id.asc","*"],["cod_announcements","id.asc","*"],["cod_storage_objects","id.asc","*"]
+];
+   const backup={format:"COD_BACKUP_V2",created_at:new Date().toISOString(),project:"clash-of-donations",tables:{},validation:{status:"in_progress",table_count:backupTables.length,row_counts:{},total_rows:0}};
+   for(const [table,order,projection] of backupTables){
+    const rows=await readAll(env,table,order,projection);
+    backup.tables[table]=rows;backup.validation.row_counts[table]=rows.length;backup.validation.total_rows+=rows.length;
    }
-   await audit(env,user,action,"backup","full-export",{table_count:tables.length});
+   backup.validation.status="passed";backup.validation.completed_at=new Date().toISOString();
+   await audit(env,user,action,"backup","full-export",{table_count:backupTables.length,total_rows:backup.validation.total_rows,row_counts:backup.validation.row_counts});
    return new Response(JSON.stringify(backup),{status:200,headers:{"Content-Type":"application/json","Cache-Control":"no-store","Content-Disposition":"attachment; filename=cod-backup-"+new Date().toISOString().slice(0,10)+".json"}});
   }
   if(action==="add-clan"){
