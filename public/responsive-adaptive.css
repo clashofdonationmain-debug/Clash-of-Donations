@@ -151,3 +151,40 @@ html.cod-screen-xs .season-history-controls,html.cod-screen-sm .season-history-c
   html.cod-screen-xs #page-clan-details .detail-player-table td{font-size:9px!important}
   html.cod-screen-xs #page-clan-details .detail-player-table .donation-value{font-size:9px!important}
 }
+
+
+/* Force the same readable phone leaderboard layout when Chrome uses Desktop Site.
+   adaptive-screen.js gives html a phone-width canvas and scales it to the virtual viewport. */
+html.cod-compact-touch #page-clans .table-card #clanGridHeader,
+html.cod-compact-touch #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row,
+html.cod-compact-touch #page-clans .table-card.minus-mode #clanGridHeader,
+html.cod-compact-touch #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body>.clan-row{
+  grid-template-columns:34px minmax(0,1fr) minmax(76px,auto) minmax(76px,auto)!important;
+  grid-template-rows:minmax(34px,auto) minmax(26px,auto)!important;
+  column-gap:4px!important;row-gap:1px!important;min-width:0!important;
+  width:100%!important;box-sizing:border-box!important;
+}
+html.cod-compact-touch #page-clans .table-card #clanGridHeader>div:nth-child(1),
+html.cod-compact-touch #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row> :nth-child(1){grid-column:1;grid-row:1/3}
+html.cod-compact-touch #page-clans .table-card #clanGridHeader>div:nth-child(2){grid-column:2;grid-row:1/3}
+html.cod-compact-touch #page-clans .table-card #clanGridHeader>div:nth-child(3){display:none!important}
+html.cod-compact-touch #page-clans .table-card #clanGridHeader>div:nth-child(4){grid-column:3;grid-row:1/3}
+html.cod-compact-touch #page-clans .table-card #clanGridHeader>div:nth-child(5){grid-column:4;grid-row:1/3}
+html.cod-compact-touch #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row> :nth-child(2){grid-column:2;grid-row:1;justify-content:flex-start!important}
+html.cod-compact-touch #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row> :nth-child(3){grid-column:2;grid-row:2;justify-content:flex-start!important;min-height:0!important;font-size:10px!important}
+html.cod-compact-touch #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row> :nth-child(4){grid-column:3;grid-row:1/3}
+html.cod-compact-touch #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row> :nth-child(5){grid-column:4;grid-row:1/3}
+html.cod-compact-touch #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row{height:auto!important;min-height:78px!important;max-height:none!important}
+html.cod-compact-touch #page-clans .table-card .cod-clan-identity{gap:6px!important}
+html.cod-compact-touch #page-clans .table-card .cod-clan-identity>.clan-badge{width:32px!important;height:32px!important;min-width:32px!important;max-width:32px!important;flex-basis:32px!important}
+html.cod-compact-touch #page-clans .table-card .cod-clan-copy>b{font-size:11px!important}
+html.cod-compact-touch #page-clans .table-card .cod-clan-copy>small{font-size:9px!important}
+html.cod-compact-touch #page-clans .table-card .cod-clan-value{font-size:10px!important;padding:3px!important}
+html.cod-compact-touch #page-clans .table-card.minus-mode .cod-minus-pill{font-size:10px!important;padding:3px 4px!important}
+html.cod-compact-touch #page-clan-details .detail-player-table{width:100%!important;min-width:0!important;table-layout:fixed!important}
+html.cod-compact-touch #page-clan-details .detail-player-table th,
+html.cod-compact-touch #page-clan-details .detail-player-table td{font-size:10px!important;padding:5px 3px!important;overflow-wrap:anywhere!important}
+html.cod-compact-touch #page-clan-details .detail-player-table th:nth-child(1){width:32px!important}
+html.cod-compact-touch #page-clan-details .detail-player-table th:nth-child(2){width:42px!important}
+html.cod-compact-touch #page-clan-details .detail-player-table th:nth-child(4),
+html.cod-compact-touch #page-clan-details .detail-player-table th:nth-child(5){width:66px!important}
