@@ -93,6 +93,33 @@ export async function onRequest({ request, env }) {
     const configuredSeasonEndMs=new Date(seasonSettings.season_end_at||"").getTime();
     const seasonEnded=Number.isFinite(configuredSeasonEndMs)&&configuredSeasonEndMs<=now;
     const currentSeasonKey=seasonSettings.season_key||"COD";
+    // Once the configured boundary has passed, never ingest reset/new-season API
+    // counters under the previous season key. Finalize only from verified
+    // pre-boundary freezes; otherwise remain safely pending for operator review.
+    if (seasonEnded) {
+      if (internalBatch) return json({ok:false,pending:true,error:"Season boundary passed; waiting for parent rollover."},409);
+      const frozenRes = await fetch(base + "/cod_season_freeze_status?select=clan_tag&season_key=eq." + encodeURIComponent(currentSeasonKey) + "&ok=eq.true&limit=100", { headers: dbHeaders });
+      if (!frozenRes.ok) return json({ok:false,error:"Could not verify completed season freezes."},502);
+      const frozenTags = new Set((await frozenRes.json()).map(row => cleanTag(row.clan_tag)));
+      const allFrozen = approved.length > 0 && approved.every(row => frozenTags.has(cleanTag(row.tag)));
+      if (!allFrozen) return json({ok:false,pending:true,freeze_count:frozenTags.size,total:approved.length,error:"Season rollover is waiting for every clan's verified pre-boundary snapshot. No post-boundary counters were ingested."},409);
+      const boundary = new Date(configuredSeasonEndMs).toISOString();
+      const afterBoundary = configuredSeasonEndMs + 1000;
+      const resetDate = new Date(afterBoundary);
+      let resetYear = resetDate.getUTCFullYear();
+      let resetMonth = resetDate.getUTCMonth();
+      let nextEndMs = Date.UTC(resetYear, resetMonth, 28, 5, 0, 0);
+      if (nextEndMs <= afterBoundary) nextEndMs = Date.UTC(resetYear, resetMonth + 1, 28, 5, 0, 0);
+      const nextMonth = new Date(Date.UTC(new Date(boundary).getUTCFullYear(), new Date(boundary).getUTCMonth() + 1, 1));
+      const nextKey = "COD-" + nextMonth.getUTCFullYear() + "-" + String(nextMonth.getUTCMonth() + 1).padStart(2, "0");
+      const finalized = await fetch(base + "/rpc/cod_finalize_season_rollover", {
+        method:"POST",
+        headers:{...dbHeaders,Prefer:"return=representation"},
+        body:JSON.stringify({p_current_season_key:currentSeasonKey,p_boundary:boundary,p_next_end:new Date(nextEndMs).toISOString(),p_next_key:nextKey})
+      });
+      if (!finalized.ok) return json({ok:false,error:"Season rollover finalization failed safely.",detail:(await finalized.text()).slice(0,1000)},502);
+      return json({ok:true,rolled_over:true,rollover:await finalized.json(),completed_at:new Date().toISOString()});
+    }
     // Backward-compatible orchestrator: the already-deployed Cron Worker calls
     // this endpoint without a batch parameter. Fan out into small independent
     // Pages Function invocations so each stays below the Free subrequest cap.
