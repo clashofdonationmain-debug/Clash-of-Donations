@@ -141,12 +141,62 @@ export async function onRequest({ request, env }) {
           diagnostics.api_statuses[status]=(diagnostics.api_statuses[status]||0)+Number(count||0);
         }
       }
+      // Parent-level rollover recovery: the final child batch can occasionally
+      // finish its sync before the end boundary, or its finalization attempt can
+      // be skipped by a transient scheduler/runtime issue. Re-check once after
+      // every child batch has completed, then finalize only if the same season
+      // is still active and every approved clan has a verified freeze.
+      let rolloverRecovery = null;
+      if (seasonEnded && approved.length > 0) {
+        const settingsCheck = await fetch(base + "/cod_site_settings?id=eq.1&select=season_key,season_end_at", { headers: dbHeaders });
+        if (settingsCheck.ok) {
+          const latestSettings = (await settingsCheck.json())[0] || {};
+          const latestEndMs = new Date(latestSettings.season_end_at || "").getTime();
+          if (latestSettings.season_key === currentSeasonKey && Number.isFinite(latestEndMs) && latestEndMs <= Date.now()) {
+            const frozenCheck = await fetch(base + "/cod_season_freeze_status?select=clan_tag&season_key=eq." + encodeURIComponent(currentSeasonKey) + "&ok=eq.true&limit=100", { headers: dbHeaders });
+            if (frozenCheck.ok) {
+              const frozenTags = new Set((await frozenCheck.json()).map(row => cleanTag(row.clan_tag)));
+              const allFrozen = approved.every(row => frozenTags.has(cleanTag(row.tag)));
+              if (allFrozen) {
+                const boundary = new Date(latestEndMs).toISOString();
+                const afterBoundary = latestEndMs + 1000;
+                const resetDate = new Date(afterBoundary);
+                let resetYear = resetDate.getUTCFullYear();
+                let resetMonth = resetDate.getUTCMonth();
+                let nextEndMs = Date.UTC(resetYear, resetMonth, 28, 5, 0, 0);
+                if (nextEndMs <= afterBoundary) nextEndMs = Date.UTC(resetYear, resetMonth + 1, 28, 5, 0, 0);
+                const nextMonth = new Date(Date.UTC(new Date(boundary).getUTCFullYear(), new Date(boundary).getUTCMonth() + 1, 1));
+                const nextKey = "COD-" + nextMonth.getUTCFullYear() + "-" + String(nextMonth.getUTCMonth() + 1).padStart(2, "0");
+                const recovered = await fetch(base + "/rpc/cod_finalize_season_rollover", {
+                  method: "POST",
+                  headers: { ...dbHeaders, Prefer: "return=representation" },
+                  body: JSON.stringify({
+                    p_current_season_key: currentSeasonKey,
+                    p_boundary: boundary,
+                    p_next_end: new Date(nextEndMs).toISOString(),
+                    p_next_key: nextKey
+                  })
+                });
+                if (!recovered.ok) {
+                  const detail = (await recovered.text()).slice(0, 1000);
+                  console.error("Parent-level COD season rollover recovery failed.", detail);
+                  return json({ ok:false, error:"Season rollover is safely waiting for a verified retry.", detail }, 502);
+                }
+                rolloverRecovery = await recovered.json();
+              } else {
+                rolloverRecovery = { pending:true, frozen:frozenTags.size, total:approved.length };
+              }
+            }
+          }
+        }
+      }
       return json({
         ok:combined.results.every(item=>item.ok===true),
         checked:combined.checked,
         total:approved.length,
         saved:combined.saved,
         batches:batchCount,
+        rollover_recovery:rolloverRecovery,
         results:combined.results,
         duration_ms:Date.now()-syncStartedAt,
         diagnostics,
