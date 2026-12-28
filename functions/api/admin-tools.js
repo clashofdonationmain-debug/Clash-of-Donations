@@ -131,7 +131,10 @@ export async function onRequest({request,env}){
     }else add("Cloudflare","Workers Free plan limits","Website API token is not configured","NEEDS TOKEN",[
      {label:"Workers requests",used:null,limit:100000,remaining:null,unit:"requests / day",period:"Daily · resets 00:00 UTC",source:"Published Cloudflare Workers Free plan allowance"},
      {label:"Worker scripts",used:null,limit:100,remaining:null,unit:"Workers",period:"Account",source:"Published Cloudflare Workers Free plan allowance"},
-     {label:"CPU time per invocation",used:null,limit:10,remaining:null,unit:"milliseconds",period:"Per request",source:"Published Cloudflare Workers Free plan allowance"}
+     {label:"CPU time per invocation",used:null,limit:10,remaining:null,unit:"milliseconds",period:"Per request",source:"Published Cloudflare Workers Free plan allowance"},
+     {label:"Memory per invocation",used:null,limit:128,remaining:null,unit:"MB",period:"Per request",source:"Published Cloudflare Workers Free plan allowance"},
+     {label:"Subrequests per invocation",used:null,limit:50,remaining:null,unit:"subrequests",period:"Per request",source:"Published Cloudflare Workers Free plan allowance"},
+     {label:"Observability data limit",used:null,limit:500000000,remaining:null,unit:"bytes / day",period:"Daily",source:"Cloudflare account limit last verified 28 Dec 2026"}
     ],["Add CLOUDFLARE_API_TOKEN as a server-side Pages secret with Workers Scripts Read and Observability Read. Billing Read is needed for actual request usage."]);
     // Other providers are shown explicitly as not connected instead of rendering raw/ambiguous JSON.
     add("Render","Not connected","No Render API key configured","NEEDS TOKEN",[],["Render is not required for the current Cloudflare Pages deployment."]);
