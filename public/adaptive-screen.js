@@ -12,10 +12,25 @@
     const touch=Number(navigator.maxTouchPoints||0)>0;
     const coarse=!!(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);
     const mobileUA=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||'');
-    const handheld=touch&&(coarse||mobileUA||root.classList.contains('cod-compact-touch'));
-    const physicalWidth=Math.max(240,Math.round(Math.min(Number(screen.width)||viewportWidth,Number(screen.height)||viewportWidth)));
+    const handheld=touch||coarse||mobileUA||root.classList.contains('cod-compact-touch');
+    const physicalWidth=Math.max(240,Math.round(Number(screen.width)||viewportWidth));
     const width=handheld?Math.min(viewportWidth,physicalWidth):viewportWidth;
     const height=Math.max(240,Math.round(vv?.height||window.innerHeight||640));
+    /* Chrome Desktop Site can keep a 980 CSS-pixel layout viewport on a phone.
+       Give the page a physical-screen-sized layout canvas and scale that canvas
+       to the virtual viewport. This is different from merely changing meta viewport. */
+    const desktopVirtual=handheld&&viewportWidth>physicalWidth*1.25;
+    if(desktopVirtual){
+      root.style.setProperty('width',physicalWidth+'px','important');
+      root.style.setProperty('max-width','none','important');
+      root.style.setProperty('zoom',(viewportWidth/physicalWidth).toFixed(4));
+      root.dataset.codDesktopSite='phone';
+    }else{
+      root.style.removeProperty('width');
+      root.style.removeProperty('max-width');
+      root.style.removeProperty('zoom');
+      delete root.dataset.codDesktopSite;
+    }
     const profile=width<=360?'xs':width<=390?'sm':width<=480?'md':width<=760?'lg':width<=1024?'tablet':'desktop';
     const orientation=width>=height?'landscape':'portrait';
     const key=profile+'-'+orientation;
