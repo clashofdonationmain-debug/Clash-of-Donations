@@ -13,7 +13,12 @@
     const coarse=!!(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);
     const mobileUA=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||'');
     const handheld=touch||coarse||mobileUA||root.classList.contains('cod-compact-touch');
-    const physicalWidth=Math.max(240,Math.round(Number(screen.width)||viewportWidth));
+    const reportedScreenWidth=Math.max(240,Math.round(Number(screen.width)||viewportWidth));
+    const dpr=Math.max(1,Number(window.devicePixelRatio)||1);
+    /* Android Chrome Desktop Site reports a fake ~980 CSS px screen width.
+       Only in that wide-viewport case, recover the handset CSS width from DPR. */
+    const desktopSiteViewport=handheld&&viewportWidth>760&&reportedScreenWidth>760;
+    const physicalWidth=Math.max(240,Math.round(desktopSiteViewport?reportedScreenWidth/dpr:reportedScreenWidth));
     const width=handheld?Math.min(viewportWidth,physicalWidth):viewportWidth;
     const height=Math.max(240,Math.round(vv?.height||window.innerHeight||640));
     /* Chrome Desktop Site may keep a ~980px virtual viewport and shrink the
@@ -21,7 +26,7 @@
        canvas back to the virtual width, so both browser modes have equal visual size. */
     if(handheld){
       root.dataset.codDesktopSite='phone';
-      const desktopVirtualViewport=viewportWidth>physicalWidth*1.35;
+      const desktopVirtualViewport=desktopSiteViewport||viewportWidth>physicalWidth*1.35;
       if(desktopVirtualViewport){
         const zoom=Math.min(3.2,Math.max(1,viewportWidth/physicalWidth));
         root.style.setProperty('width',physicalWidth+'px','important');
