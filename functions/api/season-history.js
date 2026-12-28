@@ -1,4 +1,4 @@
-// Only expose a COD season after the sync worker has completed its full-season freeze and rolled to the next season.
+// Show live current-season totals and expose completed seasons only after verified freezes.
 export async function onRequest({ request, env }) {
   const headers = { "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0", "Content-Type": "application/json" };
   const json = (body,status=200) => Response.json(body,{status,headers});
@@ -23,7 +23,7 @@ export async function onRequest({ request, env }) {
     // The in-progress season is live data, not a completed archive. Build its
     // rows from current COD member baselines and require a current-season clan
     // snapshot so a newly approved/unpolled clan is not shown as verified.
-    if(/^COD[-_]\\d{4}-\\d{2}$/.test(currentDbKey)){
+    if(/^COD[-_]\d{4}-\d{2}$/.test(currentDbKey)){
       const [liveTotalsRes,liveSnapshotsRes]=await Promise.all([
         fetch(base+"/rpc/cod_season_clan_totals",{method:"POST",headers:{...h,"Content-Type":"application/json"},body:"{}"}),
         fetch(base+"/clan_snapshots?select=clan_tag,captured_at&season_key=eq."+encodeURIComponent(currentDbKey)+"&order=captured_at.desc&limit=5000",{headers:h})
