@@ -8384,3 +8384,38 @@ html.cod-mobile-breakdown body #page-seasons .table-scroll tr.season-player-deta
     box-sizing:border-box!important;
   }
 }
+
+
+/* Approved desktop layout in Android Chrome Desktop Site.
+   The virtual viewport is explicitly desktop-width; ignore touch-only compact
+   typography rules that previously made the page look like the phone view. */
+@media screen and (min-width:761px) {
+ html.cod-android-desktop-site body main.wrap {
+  display:block!important;width:100%!important;max-width:none!important;
+  min-width:0!important;margin-inline:auto!important;
+  padding-inline:clamp(24px,3vw,56px)!important;box-sizing:border-box!important;
+ }
+ html.cod-android-desktop-site body main.wrap>.page,
+ html.cod-android-desktop-site body main.wrap>.page.active,
+ html.cod-android-desktop-site body main.wrap>.intro,
+ html.cod-android-desktop-site body main.wrap>.season-clock,
+ html.cod-android-desktop-site body main.wrap>.filter-panel,
+ html.cod-android-desktop-site body main.wrap>.control-row,
+ html.cod-android-desktop-site body main.wrap>.table-card {
+  width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;
+ }
+ html.cod-android-desktop-site body #page-clans .table-card .cod-clan-grid-head,
+ html.cod-android-desktop-site body #page-clans .table-card .cod-clan-grid-body>.clan-row {
+  min-width:0!important;width:100%!important;max-width:100%!important;
+ }
+ html.cod-android-desktop-site body #page-clans .table-card .cod-clan-grid-head>div {
+  font-size:12px!important;line-height:1.3!important;padding:12px 8px!important;
+ }
+ html.cod-android-desktop-site body #page-clans .table-card .cod-clan-leader,
+ html.cod-android-desktop-site body #page-clans .table-card .cod-clan-value,
+ html.cod-android-desktop-site body #page-clans .table-card .cod-clan-copy>b {
+  font-size:14px!important;line-height:1.35!important;
+ }
+ html.cod-android-desktop-site body #page-clans .table-card .cod-clan-copy>small {font-size:11px!important}
+ html.cod-android-desktop-site body #page-clans .table-card .cod-clan-grid-scroll {overflow-x:auto!important}
+}
