@@ -1,6 +1,6 @@
 import { verifyAdminToken } from "./admin-auth.js";
 const json=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store"}});
-const tables=["clans","cod_current_members","cod_departed_members","cod_sync_status","cod_season_clan_latest","cod_season_player_latest","cod_season_freeze_status","cod_site_settings"];
+const tables=["clans","cod_current_members","cod_departed_members","cod_sync_status","cod_season_clan_latest","cod_season_player_latest","cod_season_freeze_status","cod_site_settings","cod_admin_audit_log","cod_announcements"];
 function base(env){return env.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1";}
 function headers(env){const k=env.SUPABASE_SERVICE_ROLE_KEY;return {apikey:k,Authorization:"Bearer "+k,Accept:"application/json","Content-Type":"application/json"};}
 async function read(env,path){const r=await fetch(base(env)+"/"+path,{headers:headers(env)});const d=await r.json().catch(()=>null);if(!r.ok)throw Error(d?.message||"Database read failed.");return d;}
