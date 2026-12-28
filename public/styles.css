@@ -8129,3 +8129,20 @@ html body #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body>.clan-
     white-space:nowrap!important;box-shadow:none!important;
   }
 }
+
+
+/* COD v219: override legacy dark-theme pill sizing with a genuinely compact minus badge. */
+@media screen and (max-width:760px), (pointer:coarse) and (hover:none){
+ html[data-theme="dark"] body #page-clans .table-card.minus-mode .cod-clan-value .cod-minus-pill,
+ :root[data-theme="dark"] body #page-clans .table-card.minus-mode .cod-clan-value .cod-minus-pill,
+ html[data-theme="light"] body #page-clans .table-card.minus-mode .cod-clan-value .cod-minus-pill,
+ :root[data-theme="light"] body #page-clans .table-card.minus-mode .cod-clan-value .cod-minus-pill{
+   display:inline-flex!important;align-items:center!important;justify-content:center!important;
+   width:auto!important;min-width:0!important;max-width:100%!important;
+   height:auto!important;min-height:0!important;max-height:none!important;
+   padding:3px 5px!important;margin:0 auto!important;
+   border-radius:6px!important;font-size:10px!important;font-weight:800!important;
+   line-height:1.1!important;letter-spacing:0!important;white-space:nowrap!important;
+   box-shadow:none!important;
+ }
+}
