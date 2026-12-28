@@ -13,8 +13,12 @@
  const physicalScale=shortSide>700&&dpr>=2?dpr:1;
  const cssShort=shortSide/physicalScale,cssLong=longSide/physicalScale;
  const mobileUA=/(Android.*Mobile|iPhone|iPod|Windows Phone)/i.test(ua);
+ /* Android Chrome Desktop site keeps an Android Mobile UA but starts with a
+    wide virtual viewport. Do not rewrite that viewport to the handset width. */
+ const initialViewportWidth=Number(window.innerWidth)||0;
+ const androidDesktopSite=/Android/i.test(ua)&&initialViewportWidth>760;
  const phoneSizedScreen=cssShort<=600&&cssLong<=1300;
- const phone=mobileUA||phoneSizedScreen;
+ const phone=!androidDesktopSite&&(mobileUA||phoneSizedScreen);
  if(phone){
   root.classList.add('cod-mobile-breakdown','cod-force-phone-layout','cod-compact-touch');
   const viewport=document.querySelector('meta[name="viewport"]');
