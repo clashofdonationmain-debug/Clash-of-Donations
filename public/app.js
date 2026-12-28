@@ -443,7 +443,7 @@ async function loadClanDetails(tag,force=false){
  activeDetailTag=clean;
  detailBusy=true;
  const rows=document.getElementById('detailPlayerRows');
- const cacheKey='cod:clan-detail:v7:'+clean;
+ const cacheKey='cod:clan-detail:v8:'+clean;
  let cached=detailCache.get(clean)||null;
  if(!cached){
   try{const saved=JSON.parse(localStorage.getItem(cacheKey)||'null');if(saved?.data?.clan&&Array.isArray(saved.data.players)&&saved.data.players.length>0)cached=saved;}catch{}
@@ -457,7 +457,7 @@ async function loadClanDetails(tag,force=false){
  const task=(async()=>{
   try{
    if(!force&&cached?.data&&Array.isArray(cached.data.players)&&cached.data.players.length>0&&Date.now()-cached.at<90000)return;
-   const response=await fetch('/api/clan-details?tag='+encodeURIComponent(clean.startsWith('#')?clean:'#'+clean)+'&build=20261227-v8',{cache:'default',headers:{Accept:'application/json'},signal:AbortSignal.timeout(18000)});
+   const response=await fetch('/api/clan-details?tag='+encodeURIComponent(clean.startsWith('#')?clean:'#'+clean)+'&build=20261228-v9',{cache:'default',headers:{Accept:'application/json'},signal:AbortSignal.timeout(18000)});
    const contentType=response.headers.get('content-type')||'';
    if(!contentType.toLowerCase().includes('application/json'))throw Error('Clan details returned a non-JSON response ('+response.status+').');
    const raw=await response.json();
@@ -488,7 +488,7 @@ async function loadClanDetails(tag,force=false){
  detailPromises.set(clean,task);
  return task;
 }
-document.getElementById('clanSearchBtn').addEventListener('click',renderClans);document.getElementById('clanSearch').addEventListener('input',renderClans);document.getElementById('tagFilter').addEventListener('input',renderClans);document.getElementById('clanSort').addEventListener('change',renderClans);document.getElementById('reloadClans').addEventListener('click',loadClans);const PLAYER_RANKING_CACHE_KEY='cod:player-rankings:v5';
+document.getElementById('clanSearchBtn').addEventListener('click',renderClans);document.getElementById('clanSearch').addEventListener('input',renderClans);document.getElementById('tagFilter').addEventListener('input',renderClans);document.getElementById('clanSort').addEventListener('change',renderClans);document.getElementById('reloadClans').addEventListener('click',loadClans);const PLAYER_RANKING_CACHE_KEY='cod:player-rankings:v6';
 const PLAYER_PAGE_SIZE=50;
 let playerRankingPage=1,levelRankingPage=1;
 function renderRankingPagination(id,page,total,onChange){
@@ -513,7 +513,7 @@ async function loadPlayerRankingsOnce(){
  const controller=new AbortController();
  const timer=setTimeout(()=>controller.abort(),15000);
  try{
-  const response=await fetch('/api/player-rankings?build=20261222-v10',{cache:'default',headers:{Accept:'application/json'},signal:controller.signal});
+  const response=await fetch('/api/player-rankings?build=20261228-v11',{cache:'default',headers:{Accept:'application/json'},signal:controller.signal});
   const contentType=response.headers.get('content-type')||'';
   if(!contentType.toLowerCase().includes('application/json'))throw Error('Player service returned a non-JSON response ('+response.status+').');
   const payload=await response.json();
