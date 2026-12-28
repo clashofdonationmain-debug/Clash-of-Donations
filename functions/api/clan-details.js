@@ -138,7 +138,7 @@ export async function onRequest({request,env}){
   const dailyStartByPlayer=new Map([...joinedAtByPlayer].map(([tag,joined])=>[tag,joined>dailyBaseline?joined:dailyBaseline]));
   const hourAfterJoin=firstAfterStart(afterTracking(hourFirstRows),hourStartByPlayer);
   const dayAfterJoin=firstAfterStart(afterTracking(dayFirstRows),dailyStartByPlayer);
-  const change=(a,b,field,periodStart,isFirstAfterStart=false)=>{if(!a||!b)return null;const at=new Date(a.captured_at),bt=new Date(b.captured_at),start=new Date(periodStart);if(!Number.isFinite(+at)||!Number.isFinite(+bt)||!Number.isFinite(+start)||now-at>15*60000||at<=bt)return null;if(isFirstAfterStart){if(bt<start||bt-start>15*60000)return null;}else if(bt>start||start-bt>15*60000)return null;const x=Number(a[field]),y=Number(b[field]);return Number.isFinite(x)&&Number.isFinite(y)?(x>=y?x-y:Math.max(0,x)):null;};
+  const change=(a,b,field,periodStart,isFirstAfterStart=false)=>{if(!a||!b)return null;const at=new Date(a.captured_at),bt=new Date(b.captured_at),start=new Date(periodStart);if(!Number.isFinite(+at)||!Number.isFinite(+bt)||!Number.isFinite(+start)||now-at>15*60000||at<=bt)return null;if(isFirstAfterStart){if(bt<start||bt-start>15*60000)return null;}else if(bt>start)return null;const x=Number(a[field]),y=Number(b[field]);return Number.isFinite(x)&&Number.isFinite(y)?(x>=y?x-y:Math.max(0,x)):null;};
   const players=[...current.entries()].map(([playerTag,r])=>{
    const joinedAt=joinedAtByPlayer.get(playerTag)||p.trackingStart;
    const hourStart=hourStartByPlayer.get(playerTag)||p.hourly;
@@ -149,15 +149,15 @@ export async function onRequest({request,env}){
    let h,hFirst;
    if(useFirstHour){h=hAfter;hFirst=true;}
    else{
-    const beforeIsFresh=hBefore&&p.hourly.getTime()-new Date(hBefore.captured_at).getTime()<=15*60000;
-    h=beforeIsFresh?hBefore:hAfter;
-    hFirst=h!==hBefore;
+    const hasBefore=!!hBefore;
+    h=hasBefore?hBefore:hAfter;
+    hFirst=!hasBefore;
    }
    const useFirstDay=p.dailyFirst||joinedAt>=p.daily;
    const dBefore=dayBase.get(playerTag);
-   const beforeDayIsFresh=dBefore&&p.daily.getTime()-new Date(dBefore.captured_at).getTime()<=15*60000;
-   const d=useFirstDay?dayAfterJoin.get(playerTag):(beforeDayIsFresh?dBefore:dayAfterJoin.get(playerTag));
-   const dFirst=useFirstDay||!beforeDayIsFresh;
+   const hasDayBefore=!!dBefore;
+   const d=useFirstDay?dayAfterJoin.get(playerTag):(hasDayBefore?dBefore:dayAfterJoin.get(playerTag));
+   const dFirst=useFirstDay||!hasDayBefore;
    const seasonDonation=Number(r.donations),seasonDonationBase=memberBaseline(r.donations_at_join);
   const seasonReceived=Number(r.donations_received),seasonReceivedBase=memberBaseline(r.received_at_join);
   const totalDonated=seasonBaselineDelta(seasonDonation,seasonDonationBase);
