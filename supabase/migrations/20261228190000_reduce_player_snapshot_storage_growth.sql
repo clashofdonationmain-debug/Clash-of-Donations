@@ -7,51 +7,43 @@ DO $$
 DECLARE
   v_def text;
   v_old text;
+  v_new text;
   v_count integer;
 BEGIN
-  -- Player snapshots: remove the forced 10-minute heartbeat. Keep the latest
-  -- historical row for each player and insert only when tracked values differ.
   v_def := pg_get_functiondef(
     'public.cod_sync_ingest(text,text,jsonb,bigint,bigint,integer,jsonb,boolean)'::regprocedure
   );
-
   v_old := 'and ps.captured_at>=v_now-interval ''12 minutes''';
   v_count := (length(v_def) - length(replace(v_def, v_old, ''))) / length(v_old);
-  IF v_count <> 2 THEN
-    RAISE EXCEPTION 'Expected two player snapshot recency filters, found %', v_count;
-  END IF;
+  IF v_count <> 2 THEN RAISE EXCEPTION 'Expected two player snapshot recency filters, found %', v_count; END IF;
   v_def := replace(v_def, v_old, '');
-
   v_old := 'or s.captured_at<=v_now-interval ''10 minutes''';
   v_count := (length(v_def) - length(replace(v_def, v_old, ''))) / length(v_old);
-  IF v_count <> 2 THEN
-    RAISE EXCEPTION 'Expected two forced player snapshot heartbeat conditions, found %', v_count;
-  END IF;
+  IF v_count <> 2 THEN RAISE EXCEPTION 'Expected two forced player snapshot heartbeat conditions, found %', v_count; END IF;
   v_def := replace(v_def, v_old, '');
-
   EXECUTE v_def;
 
-  -- Daily clan totals: the most recent snapshot before the reset is a valid
-  -- baseline even if it is older than 15 minutes, because unchanged counters
-  -- are no longer written as periodic snapshots.
   v_def := pg_get_functiondef(
     'public.cod_daily_clan_totals(text,timestamptz,timestamptz,timestamptz,boolean)'::regprocedure
   );
-  v_old := 'ELSE greatest(p_tracking_started_at,p_window_start)-interval ''15 minutes'' END';
-  IF position(v_old IN v_def) = 0 THEN
-    RAISE EXCEPTION 'Daily totals baseline filter was not found';
-  END IF;
-  v_def := replace(v_def, v_old, 'ELSE p_tracking_started_at END');
-  EXECUTE v_def;
+  v_new := regexp_replace(
+    v_def,
+    E'greatest\\(p_tracking_started_at,\\s*p_window_start\\)\\s*-\\s*interval ''15 minutes''',
+    'p_tracking_started_at',
+    'g'
+  );
+  IF v_new = v_def THEN RAISE EXCEPTION 'Daily totals baseline filter was not found'; END IF;
+  EXECUTE v_new;
 
-  -- Player rankings use the same last-known pre-reset baseline.
   v_def := pg_get_functiondef('public.cod_player_rankings(timestamptz)'::regprocedure);
-  v_old := 'ELSE p.period_start-interval ''15 minutes'' END';
-  IF position(v_old IN v_def) = 0 THEN
-    RAISE EXCEPTION 'Player ranking baseline filter was not found';
-  END IF;
-  v_def := replace(v_def, v_old, 'ELSE p.tracking_started_at END');
-  EXECUTE v_def;
+  v_new := regexp_replace(
+    v_def,
+    E'p\\.period_start\\s*-\\s*interval ''15 minutes''',
+    'p.tracking_started_at',
+    'g'
+  );
+  IF v_new = v_def THEN RAISE EXCEPTION 'Player ranking baseline filter was not found'; END IF;
+  EXECUTE v_new;
 END;
 $$;
 
