@@ -109,13 +109,6 @@ export async function onRequest({ request, env }) {
       });
     }
     // Clan Total includes current members only; departed contributions are shown separately as Minus Donation.
-    let seasonTotalsRows=[];
-    try{
-      const seasonTotalsRes=await fetch(base+"/rpc/cod_season_clan_totals",{
-        method:"POST",headers:{...dbHeaders,"Content-Type":"application/json"},body:"{}",signal:AbortSignal.timeout(5000)
-      });
-      if(seasonTotalsRes.ok){const payload=await seasonTotalsRes.json();seasonTotalsRows=Array.isArray(payload)?payload:[];}
-    }catch{}
     const seasonTotalsByClan=new Map(seasonTotalsRows.map(x=>[String(x.clan_tag||"").toUpperCase(),x]));
     const activeRows = rows.filter(row => row.approved === true && !row.removed_at); 
     const banned = rows.filter(row => row.removed_at).map(row => ({tag:row.tag,name:row.name,badge_url:row.badge_url||null,removed_at:row.removed_at}));
