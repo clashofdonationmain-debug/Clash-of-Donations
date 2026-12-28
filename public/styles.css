@@ -8384,3 +8384,87 @@ html.cod-mobile-breakdown body #page-seasons .table-scroll tr.season-player-deta
     box-sizing:border-box!important;
   }
 }
+
+
+/* COD — restore the approved DESKTOP composition when Chrome Desktop Site is active.
+   The mode class is already detected by index/app/adaptive scripts. The earlier
+   viewport-only fixes still allowed @media(max-width:1000px) mobile rules to win
+   on Android's ~980px virtual viewport. Override those mobile compositions here. */
+html.cod-desktop-site-mode body .site-header {
+  height:66px!important;
+  padding:0 max(22px,calc((100vw - 1400px)/2))!important;
+}
+html.cod-desktop-site-mode body .site-header .hamburger {display:none!important}
+html.cod-desktop-site-mode body .site-header .main-nav {
+  display:flex!important;position:static!important;inset:auto!important;
+  grid-template-columns:none!important;padding:0!important;border:0!important;
+  background:transparent!important;box-shadow:none!important;
+}
+html.cod-desktop-site-mode body .wrap {
+  width:100%!important;max-width:1420px!important;
+  margin-left:auto!important;margin-right:auto!important;
+  padding:25px 24px 0!important;box-sizing:border-box!important;
+}
+html.cod-desktop-site-mode body .intro {
+  align-items:flex-end!important;flex-direction:row!important;gap:20px!important;
+}
+html.cod-desktop-site-mode body .filter-panel {
+  display:flex!important;align-items:flex-end!important;flex-wrap:nowrap!important;
+  padding:14px!important;gap:10px!important;
+}
+html.cod-desktop-site-mode body .filter-panel .country-field {width:190px!important;flex:0 0 190px!important}
+html.cod-desktop-site-mode body .filter-panel .search-field {flex:1 1 auto!important;width:auto!important}
+html.cod-desktop-site-mode body .filter-panel>.primary-btn {width:auto!important;flex:0 0 auto!important}
+html.cod-desktop-site-mode body .control-row {
+  display:flex!important;align-items:center!important;flex-direction:row!important;
+  justify-content:space-between!important;padding:10px 12px!important;
+}
+html.cod-desktop-site-mode body .control-left,
+html.cod-desktop-site-mode body .control-right {
+  display:flex!important;align-items:center!important;width:auto!important;flex:0 1 auto!important;
+}
+html.cod-desktop-site-mode body .control-left .tag-input,
+html.cod-desktop-site-mode body .control-left .add-clan-btn {grid-column:auto!important;width:auto!important}
+html.cod-desktop-site-mode body .table-bottom {
+  display:flex!important;align-items:center!important;flex-direction:row!important;
+}
+html.cod-desktop-site-mode body .season-bar {flex-wrap:nowrap!important}
+html.cod-desktop-site-mode body .season-bar>div {width:auto!important}
+html.cod-desktop-site-mode body #page-clans .table-scroll {
+  display:block!important;overflow-x:auto!important;overflow-y:visible!important;
+  max-width:100%!important;
+}
+html.cod-desktop-site-mode body #page-clans .table-scroll>table {
+  display:table!important;width:100%!important;min-width:680px!important;
+  table-layout:auto!important;border-collapse:collapse!important;
+}
+html.cod-desktop-site-mode body #page-clans .table-scroll>table>thead {display:table-header-group!important}
+html.cod-desktop-site-mode body #page-clans .table-scroll>table>tbody {display:table-row-group!important;padding:0!important}
+html.cod-desktop-site-mode body #page-clans .table-scroll>table>thead>tr {display:table-row!important}
+html.cod-desktop-site-mode body #page-clans .table-scroll>table>thead>tr>th,
+html.cod-desktop-site-mode body #page-clans .table-scroll>table>tbody>tr>td {
+  display:table-cell!important;white-space:normal!important;overflow:visible!important;
+  text-overflow:clip!important;
+}
+html.cod-desktop-site-mode body #page-clans .table-scroll>table>tbody>tr {
+  display:table-row!important;padding:0!important;margin:0!important;
+  border:0!important;box-shadow:none!important;
+}
+html.cod-desktop-site-mode body #page-clans .table-scroll>table>tbody>tr>td::before {
+  content:none!important;display:none!important;
+}
+html.cod-desktop-site-mode body #page-clans .table-scroll>table>thead>tr>th:nth-child(n),
+html.cod-desktop-site-mode body #page-clans .table-scroll>table>tbody>tr>td:nth-child(n) {
+  width:auto!important;min-width:0!important;
+}
+html.cod-desktop-site-mode body #page-clans .table-scroll>table>thead>tr>th:nth-child(4),
+html.cod-desktop-site-mode body #page-clans .table-scroll>table>tbody>tr>td:nth-child(4),
+html.cod-desktop-site-mode body #page-clans .table-scroll>table>thead>tr>th:nth-child(5),
+html.cod-desktop-site-mode body #page-clans .table-scroll>table>tbody>tr>td:nth-child(5),
+html.cod-desktop-site-mode body #page-clans .table-scroll>table>thead>tr>th:nth-child(7),
+html.cod-desktop-site-mode body #page-clans .table-scroll>table>tbody>tr>td:nth-child(7) {
+  display:table-cell!important;
+}
+html.cod-desktop-site-mode body footer {
+  flex-direction:row!important;padding:24px 4px!important;
+}
