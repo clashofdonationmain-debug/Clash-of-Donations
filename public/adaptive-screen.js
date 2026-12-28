@@ -27,11 +27,15 @@
       root.dataset.codDesktopSite='phone';
       root.style.setProperty('width',physicalWidth+'px','important');
       root.style.setProperty('max-width','none','important');
+      root.style.setProperty('margin-left','auto','important');
+      root.style.setProperty('margin-right','auto','important');
       root.style.setProperty('zoom',String(scale),'important');
       root.classList.add('cod-desktop-emulated-phone');
     }else{
       root.style.removeProperty('width');
       root.style.removeProperty('max-width');
+      root.style.removeProperty('margin-left');
+      root.style.removeProperty('margin-right');
       root.style.removeProperty('zoom');
       root.classList.remove('cod-desktop-emulated-phone');
       if(handheld)root.dataset.codDesktopSite='phone';
