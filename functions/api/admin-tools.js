@@ -153,7 +153,7 @@ export async function onRequest({request,env}){
        const sumMetric=key=>usageRows.reduce((sum,row)=>sum+(Number(row?.[key])||0),0);
        const req=sumMetric("workersRequests"),kv=sumMetric("workersKVReads");
        const reqMetric=metrics.find(x=>x.label==="Workers requests");
-       if(reqMetric){reqMetric.used=req;reqMetric.remaining=Math.max(0,Number(reqMetric.limit||0)-req);reqMetric.source="Live Cloudflare Billing API · last 24 hours";}
+       if(reqMetric){reqMetric.used=req;reqMetric.remaining=Number.isFinite(Number(reqMetric.limit))&&Number(reqMetric.limit)>0?Math.max(0,Number(reqMetric.limit)-req):null;reqMetric.source="Live Cloudflare Billing API · last 24 hours";}
        else metrics.push({label:"Workers requests",used:req,limit:null,remaining:null,unit:"requests",period:"Last 24 hours",source:"Live Cloudflare Billing API"});
        metrics.push({label:"Workers KV reads",used:kv,limit:null,remaining:null,unit:"reads",period:"Last 24 hours",source:"Live Cloudflare Billing API"});
        notes.push("Live Workers request and KV-read counts loaded from Billing API.");
@@ -169,7 +169,6 @@ export async function onRequest({request,env}){
        notes.push("Live Worker Observability event count loaded.");
       }else notes.push("Observability usage endpoint returned no event count.");
      }catch(e){notes.push("Worker Observability event count unavailable: "+e.message);}
-     }catch(e){notes.push("Billing usage needs Cloudflare Billing Read permission: "+e.message);}
      add("Cloudflare",plan,status,health,metrics,notes,details);
     }else add("Cloudflare","Workers Free plan limits","Website API token is not configured","NEEDS TOKEN",[
      {label:"Workers requests",used:null,limit:100000,remaining:null,unit:"requests / day",period:"Daily · resets 00:00 UTC",source:"Published Cloudflare Workers Free plan allowance"},
