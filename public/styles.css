@@ -8146,3 +8146,36 @@ html body #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body>.clan-
    box-shadow:none!important;
  }
 }
+
+
+/* COD v220: Android Chrome Desktop Site should use the same compact phone typography.
+   Earlier wide-touch rules enlarged text to 175% and forced a 900px leaderboard. */
+@media screen and (min-width:761px) and (pointer:coarse) and (hover:none) {
+  html body {
+    -webkit-text-size-adjust:100%!important;
+    text-size-adjust:100%!important;
+  }
+  html body #page-clans .table-card .cod-clan-grid-head,
+  html body #page-clans .table-card .cod-clan-grid-body>.clan-row {
+    min-width:0!important;
+    width:100%!important;
+    max-width:100%!important;
+  }
+  html body #page-clans .table-card .cod-clan-grid-head>div {
+    font-size:clamp(9px,2.1vw,11px)!important;
+    line-height:1.2!important;
+    padding:6px 3px!important;
+  }
+  html body #page-clans .table-card .cod-clan-leader,
+  html body #page-clans .table-card .cod-clan-value,
+  html body #page-clans .table-card .cod-clan-copy>b {
+    font-size:clamp(10px,2.7vw,12px)!important;
+    line-height:1.2!important;
+  }
+  html body #page-clans .table-card .cod-clan-copy>small {
+    font-size:clamp(8px,2.1vw,10px)!important;
+  }
+  html body #page-clans .table-card .cod-clan-grid-scroll {
+    overflow-x:hidden!important;
+  }
+}
