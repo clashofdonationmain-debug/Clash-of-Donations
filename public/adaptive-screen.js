@@ -11,7 +11,9 @@
     const viewportWidth=Math.max(240,Math.round(vv?.width||root.clientWidth||window.innerWidth||360));
     const ua=String(navigator.userAgent||'');
     const uaMobile=navigator.userAgentData&&typeof navigator.userAgentData.mobile==='boolean'?navigator.userAgentData.mobile:null;
-    const desktopSite=uaMobile===false&&((Number(window.innerWidth)||0)>760||!/Mobile/i.test(ua));
+    const touchDevice=Number(navigator.maxTouchPoints||0)>0;
+  const wideTouchViewport=touchDevice&&(Number(window.innerWidth)||0)>760&&(Number(screen.width)||9999)<=600;
+  const desktopSite=wideTouchViewport||uaMobile===false&&((Number(window.innerWidth)||0)>760||!/Mobile/i.test(ua));
     if(desktopSite){
       root.classList.add('cod-desktop-site-mode');
       root.classList.remove('cod-mobile-breakdown','cod-force-phone-layout','cod-compact-touch','cod-desktop-emulated-phone');

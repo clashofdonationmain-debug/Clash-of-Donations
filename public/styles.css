@@ -8468,3 +8468,32 @@ html.cod-desktop-site-mode body #page-clans .table-scroll>table>tbody>tr>td:nth-
 html.cod-desktop-site-mode body footer {
   flex-direction:row!important;padding:24px 4px!important;
 }
+
+
+/* COD desktop-site restoration — target the actual DIV-based clan grid.
+   The clan leaderboard is not a table: #clanGridHeader and #clanRows use
+   .cod-clan-grid-head/.clan-row. Earlier table selectors did not affect it. */
+html.cod-desktop-site-mode body .site-header{height:66px!important;padding:0 22px!important}
+html.cod-desktop-site-mode body .header-main{width:100%!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:24px!important}
+html.cod-desktop-site-mode body .main-nav{display:flex!important;position:static!important;inset:auto!important;flex:1 1 auto!important;justify-content:flex-end!important;gap:7px!important;background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important}
+html.cod-desktop-site-mode body .hamburger{display:none!important}
+html.cod-desktop-site-mode body .wrap{width:100%!important;max-width:1420px!important;margin:0 auto!important;padding:25px 24px 0!important}
+html.cod-desktop-site-mode body .intro{flex-direction:row!important;align-items:flex-end!important}
+html.cod-desktop-site-mode body .control-row{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important}
+html.cod-desktop-site-mode body .control-left{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;width:auto!important}
+html.cod-desktop-site-mode body .control-right{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;width:auto!important}
+html.cod-desktop-site-mode body .control-left .tag-input{width:180px!important;flex:0 1 180px!important}
+html.cod-desktop-site-mode body .control-left .add-clan-btn{width:auto!important;flex:0 0 auto!important}
+html.cod-desktop-site-mode body .table-card{width:100%!important;max-width:none!important}
+html.cod-desktop-site-mode body .cod-clan-grid-scroll{display:block!important;width:100%!important;max-width:100%!important;overflow-x:auto!important;overflow-y:visible!important}
+html.cod-desktop-site-mode body .cod-clan-grid-head,
+html.cod-desktop-site-mode body #clanRows.cod-clan-grid-body>.clan-row{
+ display:grid!important;width:100%!important;max-width:100%!important;min-width:900px!important;
+ grid-template-columns:minmax(0,8fr) minmax(0,32fr) minmax(0,26fr) minmax(0,17fr) minmax(0,17fr)!important;
+ box-sizing:border-box!important;
+}
+html.cod-desktop-site-mode body #clanRows.cod-clan-grid-body{display:flex!important;flex-direction:column!important;align-items:stretch!important;width:100%!important}
+html.cod-desktop-site-mode body #clanRows.cod-clan-grid-body>.clan-row>div{display:flex!important;min-width:0!important;max-width:100%!important;align-items:center!important}
+html.cod-desktop-site-mode body .table-bottom{display:flex!important;flex-direction:row!important;align-items:center!important}
+html.cod-desktop-site-mode body .season-bar{display:flex!important;flex-wrap:nowrap!important}
+html.cod-desktop-site-mode body footer{display:flex!important;flex-direction:row!important}
