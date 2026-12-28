@@ -1,11 +1,9 @@
 // Only expose a COD season after the sync worker has completed its full-season freeze and rolled to the next season.
 export async function onRequest({ request, env }) {
-  const headers = { "Cache-Control": "public, max-age=90, stale-while-revalidate=30", "Content-Type": "application/json" };
+  const headers = { "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0", "Content-Type": "application/json" };
   const json = (body,status=200) => Response.json(body,{status,headers});
   if (request.method !== "GET") return json({ok:false,error:"Method not allowed"},405);
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return json({ok:false,error:"History service is not configured"},503);
-  const cacheKey = new Request(new URL(request.url).toString(), { method: "GET" });
-  try { const cached = await caches.default.match(cacheKey); if (cached) return cached; } catch {}
   const base=env.SUPABASE_URL.replace(/\/$/,"")+"/rest/v1";
   const h={apikey:env.SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,Accept:"application/json"};
   try {
@@ -44,8 +42,6 @@ export async function onRequest({ request, env }) {
     const statusBySeason={};
     for(const season of seasons){statusBySeason[season]="Completed";records.filter(x=>x.season_key===season).sort((a,b)=>b.donated-a.donated).forEach((x,i)=>{if(!x.rank)x.rank=i+1;});}
     const updatedAt=records.reduce((latest,row)=>!latest||new Date(row.captured_at)>new Date(latest)?row.captured_at:latest,null);
-    const response = json({ok:true,seasons,records,season_status:statusBySeason,current_season:currentKey||null,period_label:"Latest three completed COD seasons",updated_at:updatedAt});
-    try { await caches.default.put(cacheKey, response.clone()); } catch {}
-    return response;
+    return json({ok:true,seasons,records,season_status:statusBySeason,current_season:currentKey||null,period_label:"Latest three completed COD seasons",unverified_seasons:["2026-12"],history_note:"December 2026 is hidden because its original player baselines were not preserved, so its totals cannot be verified.",updated_at:updatedAt});
   } catch { return json({ok:false,error:"History service could not reach Supabase."},502); }
 }
