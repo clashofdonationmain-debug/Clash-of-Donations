@@ -1,4 +1,4 @@
-/* Keep normal mobile layout; use approved full desktop layout in Android Chrome Desktop Site. */
+/* Keep the same phone layout in normal and Chrome Desktop Site modes. */
 (function(){
  const root=document.documentElement;
  const getPhoneProfile=()=>{
@@ -9,24 +9,13 @@
   const physicalScale=shortSide>700&&dpr>=2?dpr:1;
   const cssShort=shortSide/physicalScale,cssLong=longSide/physicalScale;
   const mobileUA=/(Android.*Mobile|iPhone|iPod|Windows Phone)/i.test(ua);
-  const androidDesktopSite=/Android/i.test(ua)&&(Number(window.innerWidth)||0)>760;
-  return {phone:!androidDesktopSite&&(mobileUA||(cssShort<=600&&cssLong<=1300)),desktopSite:androidDesktopSite,landscape:sw>sh,cssShort,cssLong};
+  return {phone:mobileUA||(cssShort<=600&&cssLong<=1300),landscape:sw>sh,cssShort,cssLong};
  };
  const apply=()=>{
   const profile=getPhoneProfile();
-  root.classList.toggle('cod-android-desktop-site',profile.desktopSite);
   root.classList.toggle('cod-mobile-breakdown',profile.phone);
   root.classList.toggle('cod-compact-touch',profile.phone);
   root.classList.toggle('cod-force-phone-layout',profile.phone);
-  if(profile.desktopSite){
-   root.classList.remove('cod-desktop-emulated-phone');
-   root.style.removeProperty('width');root.style.removeProperty('max-width');
-   root.style.removeProperty('margin-left');root.style.removeProperty('margin-right');
-   root.style.removeProperty('zoom');
-   const vp=document.querySelector('meta[name="viewport"]');
-   if(vp&&vp.getAttribute('content')!=='width=1280,initial-scale=1,viewport-fit=cover')vp.setAttribute('content','width=1280,initial-scale=1,viewport-fit=cover');
-   return;
-  }
   if(!profile.phone)return;
   const viewport=document.querySelector('meta[name="viewport"]');
   if(!viewport)return;
