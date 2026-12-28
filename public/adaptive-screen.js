@@ -21,24 +21,15 @@
     const physicalWidth=Math.max(240,Math.round(desktopSiteViewport?reportedScreenWidth/dpr:reportedScreenWidth));
     const width=handheld?Math.min(viewportWidth,physicalWidth):viewportWidth;
     const height=Math.max(240,Math.round(vv?.height||window.innerHeight||640));
-    /* Chrome Desktop Site may keep a ~980px virtual viewport and shrink the
-       whole page to fit a phone. Emulate the normal phone canvas and scale that
-       canvas back to the virtual width, so both browser modes have equal visual size. */
+    /* The early detector sets a phone-width viewport on Android Desktop Site.
+       Never apply CSS zoom here: Chrome may already scale its virtual viewport,
+       and a second zoom makes the desktop-mode page visibly oversized. */
     if(handheld){
       root.dataset.codDesktopSite='phone';
-      const desktopVirtualViewport=desktopSiteViewport||viewportWidth>physicalWidth*1.35;
-      if(desktopVirtualViewport){
-        const zoom=Math.min(3.2,Math.max(1,viewportWidth/physicalWidth));
-        root.style.setProperty('width',physicalWidth+'px','important');
-        root.style.setProperty('max-width','none','important');
-        root.style.setProperty('zoom',String(zoom),'important');
-        root.classList.add('cod-desktop-emulated-phone');
-      }else{
-        root.style.removeProperty('width');
-        root.style.removeProperty('max-width');
-        root.style.removeProperty('zoom');
-        root.classList.remove('cod-desktop-emulated-phone');
-      }
+      root.style.removeProperty('width');
+      root.style.removeProperty('max-width');
+      root.style.removeProperty('zoom');
+      root.classList.remove('cod-desktop-emulated-phone');
     }else{
       root.style.removeProperty('width');
       root.style.removeProperty('max-width');
