@@ -22,6 +22,8 @@ export async function onRequest({ request, env }) {
     for(const s of finalRows){
       const raw=String(s.season_key||"").trim(),season=raw.replace(/^COD[-_]/i,"");
       if(!/^\d{4}-\d{2}$/.test(season)||season===currentKey)continue;
+      // This frozen month predates the corrected baselines; do not publish unverifiable totals.
+      if(season==="2026-12")continue;
       const tag=String(s.clan_tag).toUpperCase(),clan=byTag.get(tag);
       const hasFrozenIdentity=Boolean(s.clan_name);
       // New snapshots carry their own identity and remain visible if a clan is later removed.
