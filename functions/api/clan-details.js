@@ -5,6 +5,11 @@ const parts=d=>{const out={};for(const p of new Intl.DateTimeFormat("en-CA",{tim
 const localTime=(p,h,m)=>new Date(Date.UTC(p.year,p.month-1,p.day,h,m)-330*60000);
 const periods=(now,trackingStartedAt)=>{const started=new Date(trackingStartedAt||now);const today=parts(now);const resetToday=localTime(today,10,30);const daily=now>=resetToday?resetToday:new Date(resetToday.getTime()-86400000);const elapsedSinceDaily=Math.max(0,now.getTime()-daily.getTime());const hourlyBoundary=new Date(daily.getTime()+Math.floor(elapsedSinceDaily/3600000)*3600000);const hourly=started>hourlyBoundary?started:hourlyBoundary;return {daily,hourly,trackingStart:started,dailyFirst:started>daily,hourlyFirst:started>hourlyBoundary};};
 const byPlayer=rows=>{const m=new Map();for(const r of rows){const t=clean(r.player_tag),old=m.get(t);if(t&&(!old||new Date(r.captured_at)>new Date(old.captured_at)))m.set(t,r);}return m;};
+const memberBaseline=v=>v===null||v===undefined||v===""?null:Number(v);
+const seasonBaselineDelta=(current,baseline)=>{
+ if(baseline===null||!Number.isFinite(baseline)||!Number.isFinite(current))return null;
+ return current>=baseline?current-baseline:Math.max(0,current);
+};
 const firstByPlayer=rows=>{const m=new Map();for(const r of rows){const t=clean(r.player_tag),old=m.get(t);if(t&&(!old||new Date(r.captured_at)<new Date(old.captured_at)))m.set(t,r);}return m;};
 export async function onRequest({request,env}){
  if(request.method!=="GET")return json({ok:false,error:"Method not allowed"},405);
@@ -153,11 +158,15 @@ export async function onRequest({request,env}){
    const beforeDayIsFresh=dBefore&&p.daily.getTime()-new Date(dBefore.captured_at).getTime()<=15*60000;
    const d=useFirstDay?dayAfterJoin.get(playerTag):(beforeDayIsFresh?dBefore:dayAfterJoin.get(playerTag));
    const dFirst=useFirstDay||!beforeDayIsFresh;
-   return {
+   const seasonDonation=Number(r.donations),seasonDonationBase=memberBaseline(r.donations_at_join);
+  const seasonReceived=Number(r.donations_received),seasonReceivedBase=memberBaseline(r.received_at_join);
+  const totalDonated=seasonBaselineDelta(seasonDonation,seasonDonationBase);
+  const totalReceived=seasonBaselineDelta(seasonReceived,seasonReceivedBase);
+  return {
     player_tag:playerTag,player_name:r.player_name,exp_level:Number(r.exp_level)||0,
     role:officialRoles.get(playerTag)||(clean(clan.leader_player_tag)===playerTag?"leader":"member"),
-    total_donated:Math.max(0,Number(r.donations)||0),
-    total_received:Math.max(0,Number(r.donations_received)||0),
+    total_donated:totalDonated,
+    total_received:totalReceived,
     hourly_donated:joinedAt>hourStart?(Number(r.donations)>=Number(r.donations_at_join)?Number(r.donations)-Number(r.donations_at_join):Math.max(0,Number(r.donations)||0)):change(r,h,"donations",hourStart,hFirst),
     hourly_received:joinedAt>hourStart?(Number(r.donations_received)>=Number(r.received_at_join)?Number(r.donations_received)-Number(r.received_at_join):Math.max(0,Number(r.donations_received)||0)):change(r,h,"donations_received",hourStart,hFirst),
     daily_donated:joinedAt>dailyStart?(Number(r.donations)>=Number(r.donations_at_join)?Number(r.donations)-Number(r.donations_at_join):Math.max(0,Number(r.donations)||0)):change(r,d,"donations",dailyStart,dFirst),
@@ -166,7 +175,8 @@ export async function onRequest({request,env}){
    };
   }).sort((a,b)=>b.total_donated-a.total_donated);
   const updated=players.reduce((v,r)=>!v||new Date(r.captured_at)>new Date(v)?r.captured_at:v,null);
-  const response=json({ok:true,clan:{tag:clan.tag,name:clan.name,leader:clan.leader_name,leader_player_tag:clan.leader_player_tag,description:clan.description,badge_url:clan.badge_url,total_donated:players.reduce((sum,player)=>sum+(Number(player.total_donated)||0),0),total_received:players.reduce((sum,player)=>sum+(Number(player.total_received)||0),0),minus_donated:minusDonated,minus_received:minusReceived,member_count:activeMembers.length||Number(clanLatest.member_count)||players.length},players,role_debug:{source:roleSourceStatus,matched:players.filter(player=>player.role).length,received:officialRoles.size},periods:{hour_start:p.hourly.toISOString(),daily_start:p.daily.toISOString(),timezone:"Asia/Kolkata"},updated_at:updated});
+  const seasonTotalsComplete=players.every(player=>player.total_donated!==null&&player.total_received!==null);
+  const response=json({ok:true,clan:{tag:clan.tag,name:clan.name,leader:clan.leader_name,leader_player_tag:clan.leader_player_tag,description:clan.description,badge_url:clan.badge_url,total_donated:seasonTotalsComplete?players.reduce((sum,player)=>sum+player.total_donated,0):null,total_received:seasonTotalsComplete?players.reduce((sum,player)=>sum+player.total_received,0):null,season_totals_complete:seasonTotalsComplete,minus_donated:minusDonated,minus_received:minusReceived,member_count:activeMembers.length||Number(clanLatest.member_count)||players.length},players,role_debug:{source:roleSourceStatus,matched:players.filter(player=>player.role).length,received:officialRoles.size},periods:{hour_start:p.hourly.toISOString(),daily_start:p.daily.toISOString(),timezone:"Asia/Kolkata"},updated_at:updated});
   try{await caches.default.put(cacheKey,response.clone());}catch{}
   return response;
  }catch{return json({ok:false,error:"Clan detail service could not reach Supabase"},502);}
