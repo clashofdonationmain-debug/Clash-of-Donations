@@ -115,20 +115,31 @@ export async function onRequest({request,env}){
       if(hasScripts)workers=Array.isArray(scriptsResult.value.result)?scriptsResult.value.result:[];
       else notes.push("Workers inventory unavailable: "+scriptsResult.reason.message);
       if(hasLimit)lim=limitResult.value.result||{};
-      else notes.push("Observability limit unavailable: "+limitResult.reason.message);
+      else notes.push("Live Observability limit endpoint unavailable: "+limitResult.reason.message+" · showing verified Free-plan allowance as a reference; usage remains unmeasured.");
       if(hasLimit&&lim.plan)plan="Workers "+String(lim.plan).toUpperCase();
       else plan="Cloudflare Workers · plan details partial";
+      const accountPlan=hasLimit?String(lim.plan||"unknown"):"free";
+      const freeFallback=!hasLimit;
       if(hasScripts){
-       metrics.push({label:"Worker scripts",used:workers.length,limit:hasLimit&&lim.plan==="free"?100:null,remaining:hasLimit&&lim.plan==="free"?Math.max(0,100-workers.length):null,unit:"Workers",period:"Account",source:"Live Cloudflare Workers inventory"});
+       metrics.push({label:"Worker scripts",used:workers.length,limit:accountPlan==="free"?100:null,remaining:accountPlan==="free"?Math.max(0,100-workers.length):null,unit:"Workers",period:"Account",source:freeFallback?"Cloudflare Free plan allowance · account plan last verified 28 Dec 2026":"Live Cloudflare Workers inventory + plan allowance"});
        details.workers=workers.map(w=>({name:w.id,usage_model:w.usage_model,created_on:w.created_on,modified_on:w.modified_on,observability:w.observability||null}));
       }
       if(hasLimit){
        const logDaily=Number(lim.limit?.daily||0);
        if(logDaily)metrics.push({label:"Observability data limit",used:null,limit:logDaily,remaining:null,unit:"bytes / day",period:"Daily",source:"Live Cloudflare account usage limit"});
-       if(lim.plan==="free")metrics.push({label:"Workers requests",used:null,limit:100000,remaining:null,unit:"requests / day",period:"Daily · resets 00:00 UTC",source:"Cloudflare Workers Free plan; request usage requires billing/usage permission"});
-       metrics.push({label:"CPU time per invocation",used:null,limit:lim.plan==="free"?10:300000,remaining:null,unit:"milliseconds",period:"Per request",source:"Cloudflare Workers plan limit"});
-       details.observability_limit=lim;
+      }else{
+       metrics.push({label:"Observability data limit",used:null,limit:500000000,remaining:null,unit:"bytes / day",period:"Daily",source:"Cloudflare Free account limit · last verified 28 Dec 2026; live endpoint permission error"});
       }
+      if(accountPlan==="free"){
+       metrics.push({label:"Workers requests",used:null,limit:100000,remaining:null,unit:"requests / day",period:"Daily · resets 00:00 UTC",source:freeFallback?"Cloudflare Workers Free plan allowance · account plan last verified 28 Dec 2026":"Cloudflare Workers Free plan; request usage requires billing/usage permission"});
+       metrics.push({label:"CPU time per invocation",used:null,limit:10,remaining:null,unit:"milliseconds",period:"Per request",source:"Cloudflare Workers Free plan limit"});
+       metrics.push({label:"Memory per invocation",used:null,limit:128,remaining:null,unit:"MB",period:"Per request",source:"Cloudflare Workers Free plan limit"});
+       metrics.push({label:"Subrequests per invocation",used:null,limit:50,remaining:null,unit:"subrequests",period:"Per request",source:"Cloudflare Workers Free plan limit"});
+      }else{
+       metrics.push({label:"CPU time per invocation",used:null,limit:300000,remaining:null,unit:"milliseconds",period:"Per request",source:"Cloudflare Workers paid plan maximum"});
+      }
+      if(hasLimit)details.observability_limit=lim;
+      else details.observability_limit={plan:"free",status:"live limit endpoint unavailable; published account allowance shown",limit:{unit:"bytes",daily:500000000}};
       health=hasScripts&&hasLimit?"CONNECTED":(hasScripts||hasLimit?"PARTIAL":"ERROR");
       status=hasScripts?workers.length+" Worker scripts found"+(hasLimit?" · observability "+String(lim.status||"status unavailable"):" · observability limit unavailable"):"Cloudflare account API could not read Worker inventory";
       notes.push("Request count is not inferred from sampled logs. It will show once Cloudflare usage permissions are granted.");
