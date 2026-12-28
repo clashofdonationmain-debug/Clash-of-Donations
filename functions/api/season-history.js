@@ -17,8 +17,27 @@ export async function onRequest({ request, env }) {
     const [finalRows,freezes,clans,settingsRows]=await Promise.all([finalRes.json(),freezeRes.json(),clanRes.json(),settingsRes.json()]);
     const byTag=new Map(clans.map(c=>[String(c.tag).toUpperCase(),c]));
     const frozen=new Map(freezes.map(f=>[String(f.season_key)+"|"+String(f.clan_tag).toUpperCase(),f]));
-    const currentKey=String(settingsRows[0]?.season_key||"").replace(/^COD[-_]/i,"");
+    const currentDbKey=String(settingsRows[0]?.season_key||"").trim();
+    const currentKey=currentDbKey.replace(/^COD[-_]/i,"");
     const recordsByKey=new Map();
+    // The in-progress season is live data, not a completed archive. Build its
+    // rows from current COD member baselines and require a current-season clan
+    // snapshot so a newly approved/unpolled clan is not shown as verified.
+    if(/^COD[-_]\\d{4}-\\d{2}$/.test(currentDbKey)){
+      const [liveTotalsRes,liveSnapshotsRes]=await Promise.all([
+        fetch(base+"/rpc/cod_season_clan_totals",{method:"POST",headers:{...h,"Content-Type":"application/json"},body:"{}"}),
+        fetch(base+"/clan_snapshots?select=clan_tag,captured_at&season_key=eq."+encodeURIComponent(currentDbKey)+"&order=captured_at.desc&limit=5000",{headers:h})
+      ]);
+      if(!liveTotalsRes.ok||!liveSnapshotsRes.ok)return json({ok:false,error:"Could not load live COD season totals."},502);
+      const [liveTotals,liveSnapshots]=await Promise.all([liveTotalsRes.json(),liveSnapshotsRes.json()]);
+      const latestLiveSnapshot=new Map();
+      for(const row of liveSnapshots){const tag=String(row.clan_tag||"").toUpperCase();if(!latestLiveSnapshot.has(tag))latestLiveSnapshot.set(tag,row);}
+      for(const total of liveTotals){
+        const tag=String(total.clan_tag||"").toUpperCase(),clan=byTag.get(tag),snapshot=latestLiveSnapshot.get(tag);
+        if(!clan||clan.approved!==true||clan.removed_at||!clan.tracking_started_at||!snapshot)continue;
+        recordsByKey.set(currentKey+"|"+tag,{season_key:currentKey,clan_tag:clan.tag,name:clan.name||"Unknown Clan",clan_badge_url:clan.badge_url||null,leader:clan.leader_name||"—",donated:Number(total.donated)||0,received:Number(total.received)||0,clan_rank:null,rank:0,status:"In progress",is_current:true,captured_at:snapshot.captured_at});
+      }
+    }
     for(const s of finalRows){
       const raw=String(s.season_key||"").trim(),season=raw.replace(/^COD[-_]/i,"");
       if(!/^\d{4}-\d{2}$/.test(season)||season===currentKey)continue;
@@ -42,8 +61,8 @@ export async function onRequest({ request, env }) {
     const seasons=[...new Set(retainedRecords.map(x=>x.season_key))].sort((a,b)=>b.localeCompare(a));
     const records=retainedRecords;
     const statusBySeason={};
-    for(const season of seasons){statusBySeason[season]="Completed";records.filter(x=>x.season_key===season).sort((a,b)=>b.donated-a.donated).forEach((x,i)=>{if(!x.rank)x.rank=i+1;});}
+    for(const season of seasons){statusBySeason[season]=season===currentKey?"In progress":"Completed";records.filter(x=>x.season_key===season).sort((a,b)=>b.donated-a.donated).forEach((x,i)=>{if(!x.rank)x.rank=i+1;});}
     const updatedAt=records.reduce((latest,row)=>!latest||new Date(row.captured_at)>new Date(latest)?row.captured_at:latest,null);
-    return json({ok:true,seasons,records,season_status:statusBySeason,current_season:currentKey||null,period_label:"Latest three completed COD seasons",unverified_seasons:["2026-12"],history_note:"December 2026 is hidden because its original player baselines were not preserved, so its totals cannot be verified.",updated_at:updatedAt});
+    return json({ok:true,seasons,records,season_status:statusBySeason,current_season:currentKey||null,period_label:"Current season + latest three completed COD seasons",unverified_seasons:["2026-12"],history_note:currentKey?"Current COD season "+currentKey+" is live. December 2026 remains hidden because its original player baselines were not preserved.":"December 2026 is hidden because its original player baselines were not preserved, so its totals cannot be verified.",updated_at:updatedAt});
   } catch { return json({ok:false,error:"History service could not reach Supabase."},502); }
 }
