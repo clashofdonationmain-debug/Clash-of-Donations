@@ -9,10 +9,21 @@
     frame=0;
     const vv=window.visualViewport;
     const viewportWidth=Math.max(240,Math.round(vv?.width||root.clientWidth||window.innerWidth||360));
+    const ua=String(navigator.userAgent||'');
+    const uaMobile=navigator.userAgentData&&typeof navigator.userAgentData.mobile==='boolean'?navigator.userAgentData.mobile:null;
+    const desktopSite=uaMobile===false&&((Number(window.innerWidth)||0)>760||!/Mobile/i.test(ua));
+    if(desktopSite){
+      root.classList.add('cod-desktop-site-mode');
+      root.classList.remove('cod-mobile-breakdown','cod-force-phone-layout','cod-compact-touch','cod-desktop-emulated-phone');
+      const viewport=document.querySelector('meta[name="viewport"]');
+      if(viewport)viewport.setAttribute('content','width=1280,initial-scale=1,viewport-fit=cover');
+      root.style.removeProperty('width');root.style.removeProperty('max-width');
+      root.style.removeProperty('margin-left');root.style.removeProperty('margin-right');root.style.removeProperty('zoom');
+    }
     const touch=Number(navigator.maxTouchPoints||0)>0;
     const coarse=!!(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);
-    const mobileUA=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||'');
-    const handheld=touch||coarse||mobileUA||root.classList.contains('cod-compact-touch');
+    const mobileUA=/Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+    const handheld=!desktopSite&&(touch||coarse||mobileUA||root.classList.contains('cod-compact-touch'));
     /* screen.width is already expressed in CSS pixels. Do not divide it by DPR:
        Android reports screen.width as the handset CSS width even when Chrome's
        Desktop Site expands innerWidth to a ~980px virtual viewport. */
@@ -21,7 +32,7 @@
     const height=Math.max(240,Math.round(vv?.height||window.innerHeight||640));
     /* Match the phone canvas to the handset CSS width in Desktop Site mode.
        Chrome then scales this canvas to the same physical width as normal mode. */
-    const desktopVirtualViewport=handheld&&viewportWidth>physicalWidth*1.35;
+    const desktopVirtualViewport=!desktopSite&&handheld&&viewportWidth>physicalWidth*1.35;
     if(desktopVirtualViewport){
       const scale=(viewportWidth/physicalWidth)*0.80;
       root.dataset.codDesktopSite='phone';
