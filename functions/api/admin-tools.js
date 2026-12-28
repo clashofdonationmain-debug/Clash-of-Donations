@@ -31,7 +31,7 @@ async function readAll(env,table,order,select="*",pageSize=1000){
   if(!r.ok)throw Error("Backup read failed for "+table+" (HTTP "+r.status+"): "+(d?.message||"Database error."));
   if(!Array.isArray(d))throw Error("Backup read returned invalid rows for "+table+".");
   const range=r.headers.get("content-range")||"";
-  const match=range.match(/\\/(\\d+|\\*)$/);
+  const match=range.match(/\/(\d+|\*)$/);
   return {rows:d,total:match&&match[1]!=="*"?Number(match[1]):null};
  };
  const first=await fetchPage(0),rows=[...first.rows];
