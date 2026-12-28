@@ -133,8 +133,8 @@ export async function onRequest({request,env}){
    }
    const [clans,current,departed,sync,settings]=await Promise.all([
     read(env,"clans?select=tag,name,approved,removed_at,tracking_started_at"),
-    read(env,"cod_current_members?select=clan_tag,player_tag,donations,donations_received,donations_at_join,received_at_join,last_seen_at"),
-    read(env,"cod_departed_members?select=clan_tag,player_tag,donations_at_leave,received_at_leave,donations_at_join,received_at_join,left_at"),
+    readAll(env,"cod_current_members","clan_tag.asc,player_tag.asc","clan_tag,player_tag,donations,donations_received,donations_at_join,received_at_join,last_seen_at"),
+    readAll(env,"cod_departed_members","id.asc","clan_tag,player_tag,donations_at_leave,received_at_leave,donations_at_join,received_at_join,left_at"),
     read(env,"cod_sync_status?select=clan_tag,ok,error_code,error_message,checked_at,member_count,player_snapshots_saved,rate_limit_remaining&order=checked_at.desc"),
     read(env,"cod_site_settings?id=eq.1&select=season_key,season_start_at,season_end_at,maintenance_mode,maintenance_message")
    ]);
