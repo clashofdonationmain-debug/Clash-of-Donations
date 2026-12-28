@@ -63,7 +63,7 @@ export async function onRequest({request,env}){
    const url=new URL(request.url);
    if(url.searchParams.get("infra")==="1"){
     const checked_at=new Date().toISOString(),providers=[];
-    const safe=async(url,init={})=>{const r=await fetch(url,{...init,signal:AbortSignal.timeout(10000)});const d=await r.json().catch(()=>null);if(!r.ok)throw Error(d?.message||d?.error||("HTTP "+r.status));return d;};
+    const safe=async(url,init={})=>{const r=await fetch(url,{...init,signal:AbortSignal.timeout(10000)});const d=await r.json().catch(()=>null);if(!r.ok||d?.success===false){const apiErrors=Array.isArray(d?.errors)?d.errors.map(x=>x?.message||x?.code).filter(Boolean).join("; "):"";throw Error(apiErrors||d?.message||d?.error||("HTTP "+r.status));}return d;};
     const add=(name,plan,status,health,metrics=[],notes=[],details={})=>providers.push({name,plan,status,health,metrics,notes,details});
     const fmt=(value,unit)=>({value,unit});
     // Supabase: live database/storage measurements from a service-role-only SQL function.
@@ -107,21 +107,31 @@ export async function onRequest({request,env}){
      const metrics=[],notes=[],details={};
      let plan="Plan unavailable",health="PARTIAL",status="Cloudflare account connected";
      try{
-      const [scripts,logLimit]=await Promise.all([
+      const [scriptsResult,limitResult]=await Promise.allSettled([
        safe("https://api.cloudflare.com/client/v4/accounts/"+env.CLOUDFLARE_ACCOUNT_ID+"/workers/scripts",{headers:cfHeaders}),
        safe("https://api.cloudflare.com/client/v4/accounts/"+env.CLOUDFLARE_ACCOUNT_ID+"/observability/usage/limit",{headers:cfHeaders})
       ]);
-      const workers=Array.isArray(scripts.result)?scripts.result:[];
-      const lim=logLimit.result||{},logDaily=Number(lim.limit?.daily||0);
-      plan=lim.plan?("Workers "+String(lim.plan).toUpperCase()):"Workers plan reported by account";
-      health="CONNECTED";status=workers.length+" Worker scripts found · account observability "+String(lim.status||"status unavailable");
-      metrics.push({label:"Worker scripts",used:workers.length,limit:lim.plan==="free"?100:null,remaining:lim.plan==="free"?Math.max(0,100-workers.length):null,unit:"Workers",period:"Account",source:"Live Cloudflare Workers inventory"});
-      if(logDaily)metrics.push({label:"Observability data limit",used:null,limit:logDaily,remaining:null,unit:"bytes / day",period:"Daily",source:"Live Cloudflare account usage limit"});
-      if(lim.plan==="free")metrics.push({label:"Workers requests",used:null,limit:100000,remaining:null,unit:"requests / day",period:"Daily · resets 00:00 UTC",source:"Cloudflare Workers Free plan; request usage requires billing/usage permission"});
-      metrics.push({label:"CPU time per invocation",used:null,limit:lim.plan==="free"?10:300000,remaining:null,unit:"milliseconds",period:"Per request",source:"Cloudflare Workers plan limit"});
-      details.workers=workers.map(w=>({name:w.id,usage_model:w.usage_model,created_on:w.created_on,modified_on:w.modified_on,observability:w.observability||null}));
-      details.observability_limit=lim;
-      notes.push("Request count is not inferred from sampled logs. It will show once the Cloudflare usage permission is granted.");
+      let workers=[],lim={},hasScripts=scriptsResult.status==="fulfilled",hasLimit=limitResult.status==="fulfilled";
+      if(hasScripts)workers=Array.isArray(scriptsResult.value.result)?scriptsResult.value.result:[];
+      else notes.push("Workers inventory unavailable: "+scriptsResult.reason.message);
+      if(hasLimit)lim=limitResult.value.result||{};
+      else notes.push("Observability limit unavailable: "+limitResult.reason.message);
+      if(hasLimit&&lim.plan)plan="Workers "+String(lim.plan).toUpperCase();
+      else plan="Cloudflare Workers · plan details partial";
+      if(hasScripts){
+       metrics.push({label:"Worker scripts",used:workers.length,limit:hasLimit&&lim.plan==="free"?100:null,remaining:hasLimit&&lim.plan==="free"?Math.max(0,100-workers.length):null,unit:"Workers",period:"Account",source:"Live Cloudflare Workers inventory"});
+       details.workers=workers.map(w=>({name:w.id,usage_model:w.usage_model,created_on:w.created_on,modified_on:w.modified_on,observability:w.observability||null}));
+      }
+      if(hasLimit){
+       const logDaily=Number(lim.limit?.daily||0);
+       if(logDaily)metrics.push({label:"Observability data limit",used:null,limit:logDaily,remaining:null,unit:"bytes / day",period:"Daily",source:"Live Cloudflare account usage limit"});
+       if(lim.plan==="free")metrics.push({label:"Workers requests",used:null,limit:100000,remaining:null,unit:"requests / day",period:"Daily · resets 00:00 UTC",source:"Cloudflare Workers Free plan; request usage requires billing/usage permission"});
+       metrics.push({label:"CPU time per invocation",used:null,limit:lim.plan==="free"?10:300000,remaining:null,unit:"milliseconds",period:"Per request",source:"Cloudflare Workers plan limit"});
+       details.observability_limit=lim;
+      }
+      health=hasScripts&&hasLimit?"CONNECTED":(hasScripts||hasLimit?"PARTIAL":"ERROR");
+      status=hasScripts?workers.length+" Worker scripts found"+(hasLimit?" · observability "+String(lim.status||"status unavailable"):" · observability limit unavailable"):"Cloudflare account API could not read Worker inventory";
+      notes.push("Request count is not inferred from sampled logs. It will show once Cloudflare usage permissions are granted.");
      }catch(e){notes.push("Cloudflare account API could not return inventory/limits: "+e.message);health="ERROR";status="Cloudflare API request failed";}
      try{
       const usage=await safe("https://api.cloudflare.com/client/v4/accounts/"+env.CLOUDFLARE_ACCOUNT_ID+"/billing/usage?metrics=workersRequests,workersKVReads&since="+encodeURIComponent(new Date(Date.now()-86400000).toISOString())+"&until="+encodeURIComponent(new Date().toISOString())+"&time_delta=day&limit=3",{headers:cfHeaders});
