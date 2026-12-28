@@ -2,14 +2,15 @@
 (function(){
  const root=document.documentElement;
  const isCompactTouch=()=>{
-  const platform=String(navigator.userAgentData?.platform||navigator.platform||'');
   const ua=String(navigator.userAgent||'');
-  const touch=Number(navigator.maxTouchPoints||0)>0;
-  const mobileUA=/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||/Android/i.test(platform)||/arm|Android/i.test(platform);
+  const dpr=Math.max(1,Number(window.devicePixelRatio)||1);
   const sw=Number(screen.width)||innerWidth||980,sh=Number(screen.height)||innerHeight||980;
-  const shortSide=Math.min(sw,sh),dpr=Math.max(1,Number(window.devicePixelRatio)||1);
-  const phoneSizedHardware=shortSide<=1100||shortSide/dpr<=700;
-  return touch&&(mobileUA||phoneSizedHardware);
+  const shortSide=Math.min(sw,sh);
+  const touch=Number(navigator.maxTouchPoints||0)>0;
+  const coarse=!!(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);
+  const mobileUA=/Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+  const phoneSizedScreen=(shortSide/dpr)<=700&&Math.max(sw,sh)/dpr<=1600;
+  return mobileUA||touch||coarse||phoneSizedScreen;
  };
  const apply=()=>{
   const compact=isCompactTouch();
