@@ -31,7 +31,7 @@ async function downloadFullBackup(){
   const counts=Object.fromEntries(required.map(k=>[k,backup.tables[k].length]));
   if(backup.validation?.status!=="passed"||backup.validation.table_count!==required.length||required.some(k=>backup.validation.row_counts?.[k]!==counts[k]))throw Error("Full backup row-count validation failed. No file was downloaded.");
   backup.validation={...backup.validation,required_tables:required,table_counts:counts,total_rows:Object.values(counts).reduce((a,b)=>a+b,0)};
-  const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+  const blob=new Blob([JSON.stringify(backup)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
   a.href=url;a.download="cod-full-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
   out.textContent="Backup validated and downloaded · "+required.length+" tables · "+backup.validation.total_rows.toLocaleString("en-US")+" rows. Keep this file private.";
  }catch(e){out.textContent=e.message||"Backup export failed.";}finally{button.disabled=false;}
