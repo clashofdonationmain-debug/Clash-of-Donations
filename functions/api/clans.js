@@ -112,8 +112,11 @@ export async function onRequest({ request, env }) {
         description: row.description || "",
         category: row.category || "ac",
         tracking_started_at: row.tracking_started_at || null,
-        donated: seasonTotal ? Number(seasonTotal.donated)||0 : Number(latest.donated || 0),
-        received: seasonTotal ? Number(seasonTotal.received)||0 : Number(latest.received || 0),
+        // Never substitute raw Supercell cumulative counters when the COD
+        // season-total RPC is unavailable; unknown is safer than a false total.
+        donated: seasonTotal ? Number(seasonTotal.donated)||0 : null,
+        received: seasonTotal ? Number(seasonTotal.received)||0 : null,
+        season_totals_complete: !!seasonTotal,
         minus_donated: minus.donated,
         minus_player_count: minus.player_count,
         daily_donated: null,
