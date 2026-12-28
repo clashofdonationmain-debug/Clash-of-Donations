@@ -16,19 +16,29 @@
     const physicalWidth=Math.max(240,Math.round(Number(screen.width)||viewportWidth));
     const width=handheld?Math.min(viewportWidth,physicalWidth):viewportWidth;
     const height=Math.max(240,Math.round(vv?.height||window.innerHeight||640));
-    /* Do not apply CSS zoom: Chrome already scales its desktop-site viewport.
-       Keep the page at normal scale and force the phone breakpoint classes. */
+    /* Chrome Desktop Site may keep a ~980px virtual viewport and shrink the
+       whole page to fit a phone. Emulate the normal phone canvas and scale that
+       canvas back to the virtual width, so both browser modes have equal visual size. */
     if(handheld){
-      root.style.removeProperty('width');
-      root.style.removeProperty('max-width');
-      root.style.removeProperty('zoom');
       root.dataset.codDesktopSite='phone';
-      /* The early head detector owns the viewport meta. Do not overwrite its
-         390px phone canvas with screen.width (which can be the 980px desktop viewport). */
+      const desktopVirtualViewport=viewportWidth>physicalWidth*1.35;
+      if(desktopVirtualViewport){
+        const zoom=Math.min(3.2,Math.max(1,viewportWidth/physicalWidth));
+        root.style.setProperty('width',physicalWidth+'px','important');
+        root.style.setProperty('max-width','none','important');
+        root.style.setProperty('zoom',String(zoom),'important');
+        root.classList.add('cod-desktop-emulated-phone');
+      }else{
+        root.style.removeProperty('width');
+        root.style.removeProperty('max-width');
+        root.style.removeProperty('zoom');
+        root.classList.remove('cod-desktop-emulated-phone');
+      }
     }else{
       root.style.removeProperty('width');
       root.style.removeProperty('max-width');
       root.style.removeProperty('zoom');
+      root.classList.remove('cod-desktop-emulated-phone');
       delete root.dataset.codDesktopSite;
     }
     const profile=width<=360?'xs':width<=390?'sm':width<=480?'md':width<=760?'lg':width<=1024?'tablet':'desktop';
