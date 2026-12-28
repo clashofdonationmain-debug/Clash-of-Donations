@@ -23,8 +23,8 @@
       root.style.removeProperty('max-width');
       root.style.removeProperty('zoom');
       root.dataset.codDesktopSite='phone';
-      const meta=document.querySelector('meta[name="viewport"]');
-      if(meta)meta.setAttribute('content','width='+Math.min(physicalWidth,760)+',initial-scale=1,viewport-fit=cover');
+      /* The early head detector owns the viewport meta. Do not overwrite its
+         390px phone canvas with screen.width (which can be the 980px desktop viewport). */
     }else{
       root.style.removeProperty('width');
       root.style.removeProperty('max-width');
