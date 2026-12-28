@@ -3,13 +3,18 @@
  const root=document.documentElement;
  const isCompactTouch=()=>{
   const platform=String(navigator.userAgentData?.platform||navigator.platform||'');
-  const mobileUA=/Android|iPhone|iPod|Mobile/i.test(navigator.userAgent)||/Android/i.test(platform)||/arm|Android/i.test(platform);
-  const portraitScreen=(screen.height||innerHeight)>(screen.width||innerWidth);
-  return navigator.maxTouchPoints>0 && (mobileUA || (portraitScreen && (window.devicePixelRatio||1)>=1.5 && Math.min(screen.width||innerWidth,screen.height||innerHeight)<=1100));
+  const ua=String(navigator.userAgent||'');
+  const touch=Number(navigator.maxTouchPoints||0)>0;
+  const mobileUA=/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||/Android/i.test(platform)||/arm|Android/i.test(platform);
+  const sw=Number(screen.width)||innerWidth||980,sh=Number(screen.height)||innerHeight||980;
+  const shortSide=Math.min(sw,sh),dpr=Math.max(1,Number(window.devicePixelRatio)||1);
+  const phoneSizedHardware=shortSide<=1100||shortSide/dpr<=700;
+  return touch&&(mobileUA||phoneSizedHardware);
  };
  const apply=()=>{
   const compact=isCompactTouch();
   root.classList.toggle('cod-compact-touch',compact);
+  root.classList.toggle('cod-force-phone-layout',compact);
   if(compact){
    let viewport=document.querySelector('meta[name="viewport"]');
    if(viewport)viewport.setAttribute('content','width=device-width, initial-scale=1');
