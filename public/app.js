@@ -1,33 +1,30 @@
-/* Detect a real phone even when Chrome requests the desktop-site layout. */
+/* Keep the same phone layout in normal and Chrome Desktop Site modes. */
 (function(){
  const root=document.documentElement;
- const isCompactTouch=()=>{
+ const getPhoneProfile=()=>{
   const ua=String(navigator.userAgent||'');
   const dpr=Math.max(1,Number(window.devicePixelRatio)||1);
   const sw=Number(screen.width)||innerWidth||980,sh=Number(screen.height)||innerHeight||980;
-  const shortSide=Math.min(sw,sh);
-  const touch=Number(navigator.maxTouchPoints||0)>0;
-  const coarse=!!(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);
-  const mobileUA=/Android|iPhone|iPad|iPod|Mobile/i.test(ua);
-  const phoneSizedScreen=(shortSide/dpr)<=700&&Math.max(sw,sh)/dpr<=1600;
-  return mobileUA||touch||coarse||phoneSizedScreen;
+  const shortSide=Math.min(sw,sh),longSide=Math.max(sw,sh);
+  const physicalScale=shortSide>700&&dpr>=2?dpr:1;
+  const cssShort=shortSide/physicalScale,cssLong=longSide/physicalScale;
+  const mobileUA=/(Android.*Mobile|iPhone|iPod|Windows Phone)/i.test(ua);
+  return {phone:mobileUA||(cssShort<=600&&cssLong<=1300),landscape:sw>sh,cssShort,cssLong};
  };
  const apply=()=>{
-  const compact=isCompactTouch();
-  root.classList.toggle('cod-compact-touch',compact);
-  root.classList.toggle('cod-force-phone-layout',compact);
-  if(compact){
-   let viewport=document.querySelector('meta[name="viewport"]');
-   if(viewport){
-    const currentWidth=Number(window.innerWidth)||0;
-    const landscape=Number(screen.width)>Number(screen.height);
-    const phoneWidth=landscape?700:390;
-    const content=currentWidth>760
-      ? 'width='+phoneWidth+',initial-scale=1,viewport-fit=cover'
-      : 'width=device-width,initial-scale=1,viewport-fit=cover';
-    if(viewport.getAttribute('content')!==content)viewport.setAttribute('content',content);
-   }
-  }
+  const profile=getPhoneProfile();
+  root.classList.toggle('cod-mobile-breakdown',profile.phone);
+  root.classList.toggle('cod-compact-touch',profile.phone);
+  root.classList.toggle('cod-force-phone-layout',profile.phone);
+  if(!profile.phone)return;
+  const viewport=document.querySelector('meta[name="viewport"]');
+  if(!viewport)return;
+  const currentWidth=Number(window.innerWidth)||0;
+  const phoneWidth=profile.landscape?Math.min(700,Math.round(profile.cssLong)):Math.round(profile.cssShort);
+  const content=currentWidth>760
+   ?'width='+Math.max(320,phoneWidth)+',initial-scale=1,viewport-fit=cover'
+   :'width=device-width,initial-scale=1,viewport-fit=cover';
+  if(viewport.getAttribute('content')!==content)viewport.setAttribute('content',content);
  };
  apply();
  window.addEventListener('resize',apply,{passive:true});
