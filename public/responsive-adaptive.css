@@ -145,14 +145,6 @@ html.cod-screen-xs .filter-panel,html.cod-screen-sm .filter-panel,html.cod-scree
 html.cod-screen-xs input,html.cod-screen-sm input,html.cod-screen-md input,
 html.cod-screen-xs select,html.cod-screen-sm select,html.cod-screen-md select{min-width:0!important}
 html.cod-screen-xs .season-history-controls,html.cod-screen-sm .season-history-controls{grid-template-columns:minmax(0,1fr)!important}
-html.cod-screen-landscape #page-clans .table-card .cod-clan-grid-head,
-html.cod-screen-landscape #page-clans .table-card #clanRows>.clan-row{grid-template-columns:minmax(0,8fr) minmax(0,32fr) minmax(0,26fr) minmax(0,17fr) minmax(0,17fr)!important}
-@media (max-width:600px) and (orientation:landscape){
-  html.cod-screen-landscape #page-clans .table-card .cod-clan-grid-head,
-  html.cod-screen-landscape #page-clans .table-card #clanRows>.clan-row{grid-template-columns:minmax(0,8fr) minmax(0,32fr) minmax(0,26fr) minmax(0,17fr) minmax(0,17fr)!important}
-  html.cod-screen-landscape #page-clans .table-card .cod-clan-grid-head>div:nth-child(3){display:flex!important}
-  html.cod-screen-landscape #page-clans .table-card #clanRows>.clan-row> :nth-child(3){grid-column:auto!important;grid-row:auto!important}
-}
 @media (max-width:600px){
   html.cod-screen-xs #page-clan-details .detail-player-table th:nth-child(4),
   html.cod-screen-xs #page-clan-details .detail-player-table th:nth-child(5){width:58px!important}
