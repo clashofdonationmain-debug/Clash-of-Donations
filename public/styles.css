@@ -8318,3 +8318,30 @@ html.cod-mobile-breakdown body #page-seasons .table-scroll tr.season-player-deta
     max-width: none;
   }
 }
+
+
+/* COD DESKTOP WIDTH FIX v2 — override theme-specific wrapper caps.
+   v1 used a weaker selector, so the dark/light theme rules kept max-width:1500px. */
+@media screen and (min-width:1001px) {
+  :root[data-theme="dark"] body main.wrap,
+  :root[data-theme="light"] body main.wrap,
+  html body main.wrap {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: clamp(28px, 3.2vw, 64px) !important;
+    padding-right: clamp(28px, 3.2vw, 64px) !important;
+    box-sizing: border-box !important;
+  }
+  :root[data-theme="dark"] body main.wrap > .page,
+  :root[data-theme="light"] body main.wrap > .page,
+  html body main.wrap > .page,
+  html body main.wrap > .page.active {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+  }
+}
