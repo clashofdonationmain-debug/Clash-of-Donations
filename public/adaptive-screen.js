@@ -8,7 +8,13 @@
   const apply=()=>{
     frame=0;
     const vv=window.visualViewport;
-    const width=Math.max(240,Math.round(vv?.width||root.clientWidth||window.innerWidth||360));
+    const viewportWidth=Math.max(240,Math.round(vv?.width||root.clientWidth||window.innerWidth||360));
+    const touch=Number(navigator.maxTouchPoints||0)>0;
+    const coarse=!!(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);
+    const mobileUA=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||'');
+    const handheld=touch&&(coarse||mobileUA||root.classList.contains('cod-compact-touch'));
+    const physicalWidth=Math.max(240,Math.round(Math.min(Number(screen.width)||viewportWidth,Number(screen.height)||viewportWidth)));
+    const width=handheld?Math.min(viewportWidth,physicalWidth):viewportWidth;
     const height=Math.max(240,Math.round(vv?.height||window.innerHeight||640));
     const profile=width<=360?'xs':width<=390?'sm':width<=480?'md':width<=760?'lg':width<=1024?'tablet':'desktop';
     const orientation=width>=height?'landscape':'portrait';
