@@ -128,3 +128,34 @@ h1,h2,h3,p,small,b,strong,span{overflow-wrap:anywhere}
 @media (min-width:1025px){
   main,.main-content,.page-content{margin-inline:auto;max-width:1500px}
 }
+
+
+/* Viewport profiles supplied by adaptive-screen.js. */
+html.cod-screen-xs,html.cod-screen-sm,html.cod-screen-md,html.cod-screen-lg,
+html.cod-screen-tablet,html.cod-screen-desktop{scrollbar-gutter:stable}
+html.cod-screen-xs body,html.cod-screen-sm body,html.cod-screen-md body{overflow-x:hidden!important}
+html.cod-screen-xs #page-clans .table-card,
+html.cod-screen-sm #page-clans .table-card,
+html.cod-screen-md #page-clans .table-card{min-width:0!important;max-width:100%!important}
+html.cod-screen-xs .table-title,html.cod-screen-sm .table-title,html.cod-screen-md .table-title{gap:8px!important;flex-wrap:wrap!important}
+html.cod-screen-xs .detail-stats-grid,html.cod-screen-sm .detail-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+html.cod-screen-xs .player-rank-tabs,html.cod-screen-sm .player-rank-tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+html.cod-screen-xs .player-rank-tab,html.cod-screen-sm .player-rank-tab{min-width:0!important;padding:9px 4px!important;font-size:clamp(10px,3vw,12px)!important}
+html.cod-screen-xs .filter-panel,html.cod-screen-sm .filter-panel,html.cod-screen-md .filter-panel{min-width:0!important;max-width:100%!important}
+html.cod-screen-xs input,html.cod-screen-sm input,html.cod-screen-md input,
+html.cod-screen-xs select,html.cod-screen-sm select,html.cod-screen-md select{min-width:0!important}
+html.cod-screen-xs .season-history-controls,html.cod-screen-sm .season-history-controls{grid-template-columns:minmax(0,1fr)!important}
+html.cod-screen-landscape #page-clans .table-card .cod-clan-grid-head,
+html.cod-screen-landscape #page-clans .table-card #clanRows>.clan-row{grid-template-columns:minmax(0,8fr) minmax(0,32fr) minmax(0,26fr) minmax(0,17fr) minmax(0,17fr)!important}
+@media (max-width:600px) and (orientation:landscape){
+  html.cod-screen-landscape #page-clans .table-card .cod-clan-grid-head,
+  html.cod-screen-landscape #page-clans .table-card #clanRows>.clan-row{grid-template-columns:minmax(0,8fr) minmax(0,32fr) minmax(0,26fr) minmax(0,17fr) minmax(0,17fr)!important}
+  html.cod-screen-landscape #page-clans .table-card .cod-clan-grid-head>div:nth-child(3){display:flex!important}
+  html.cod-screen-landscape #page-clans .table-card #clanRows>.clan-row> :nth-child(3){grid-column:auto!important;grid-row:auto!important}
+}
+@media (max-width:600px){
+  html.cod-screen-xs #page-clan-details .detail-player-table th:nth-child(4),
+  html.cod-screen-xs #page-clan-details .detail-player-table th:nth-child(5){width:58px!important}
+  html.cod-screen-xs #page-clan-details .detail-player-table td{font-size:9px!important}
+  html.cod-screen-xs #page-clan-details .detail-player-table .donation-value{font-size:9px!important}
+}
