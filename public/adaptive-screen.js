@@ -16,15 +16,15 @@
     const physicalWidth=Math.max(240,Math.round(Number(screen.width)||viewportWidth));
     const width=handheld?Math.min(viewportWidth,physicalWidth):viewportWidth;
     const height=Math.max(240,Math.round(vv?.height||window.innerHeight||640));
-    /* Chrome Desktop Site can keep a 980 CSS-pixel layout viewport on a phone.
-       Give the page a physical-screen-sized layout canvas and scale that canvas
-       to the virtual viewport. This is different from merely changing meta viewport. */
-    const desktopVirtual=handheld&&viewportWidth>physicalWidth*1.25;
-    if(desktopVirtual){
-      root.style.setProperty('width',physicalWidth+'px','important');
-      root.style.setProperty('max-width','none','important');
-      root.style.setProperty('zoom',(viewportWidth/physicalWidth).toFixed(4));
+    /* Do not apply CSS zoom: Chrome already scales its desktop-site viewport.
+       Keep the page at normal scale and force the phone breakpoint classes. */
+    if(handheld){
+      root.style.removeProperty('width');
+      root.style.removeProperty('max-width');
+      root.style.removeProperty('zoom');
       root.dataset.codDesktopSite='phone';
+      const meta=document.querySelector('meta[name="viewport"]');
+      if(meta)meta.setAttribute('content','width='+Math.min(physicalWidth,760)+',initial-scale=1,viewport-fit=cover');
     }else{
       root.style.removeProperty('width');
       root.style.removeProperty('max-width');
