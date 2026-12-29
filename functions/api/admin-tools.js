@@ -63,7 +63,8 @@ export async function onRequest({request,env}){
    const url=new URL(request.url);
    if(url.searchParams.get("infra")==="1"){
     const checked_at=new Date().toISOString(),providers=[];
-    const safe=async(url,init={})=>{const r=await fetch(url,{...init,signal:AbortSignal.timeout(10000)});const d=await r.json().catch(()=>null);if(!r.ok||d?.success===false){const apiErrors=Array.isArray(d?.errors)?d.errors.map(x=>x?.message||x?.code).filter(Boolean).join("; "):"";throw Error(apiErrors||d?.message||d?.error||("HTTP "+r.status));}return d;};
+    const errorText=value=>{if(value===null||value===undefined)return "";if(typeof value==="string")return value;if(typeof value==="number"||typeof value==="boolean")return String(value);if(Array.isArray(value))return value.map(errorText).filter(Boolean).join("; ");if(typeof value==="object"){const preferred=[value.message,value.detail,value.error_description,value.error,value.code].map(errorText).filter(Boolean);return preferred.length?preferred.join(" · "):JSON.stringify(value);}return String(value);};
+    const safe=async(url,init={})=>{const r=await fetch(url,{...init,signal:AbortSignal.timeout(10000)});const raw=await r.text();let d=null;try{d=raw?JSON.parse(raw):null;}catch{d={raw:raw.slice(0,500)};}if(!r.ok||d?.success===false){const apiErrors=Array.isArray(d?.errors)?d.errors.map(errorText).filter(Boolean).join("; "):"";throw Error(apiErrors||errorText(d?.message)||errorText(d?.error)||errorText(d?.raw)||("HTTP "+r.status));}return d;};
     const add=(name,plan,status,health,metrics=[],notes=[],details={})=>providers.push({name,plan,status,health,metrics,notes,details});
     const fmt=(value,unit)=>({value,unit});
     // Supabase: live database/storage measurements from a service-role-only SQL function.
@@ -124,7 +125,14 @@ export async function onRequest({request,env}){
         return {id:meter.id,service:meter.attributes.service,display_name:meter.attributes.display_name,unit:meter.attributes.display_unit||meter.attributes.unit,quantity:(Number(summary.quantity)||0)/divisor,variants:variants.map(v=>({variant:v.variant,quantity:(Number(v.quantity)||0)/divisor}))};
        }catch(e){return {id:meter.id,error:e.message};}
       }));
-      meterResults.forEach(x=>{if(x.error){if(p)p.notes.push("Usage meter "+x.id+" unavailable: "+x.error);}else collected.push(x);});
+      const meterErrors=meterResults.filter(x=>x.error);
+      meterResults.forEach(x=>{if(!x.error)collected.push(x);});
+      if(meterErrors.length&&p){
+       const denied=meterErrors.some(x=>/HTTP 401|HTTP 403|unauthorized|forbidden|permission|scope/i.test(x.error));
+       p.notes.push(denied
+        ?"Supabase live billing meters are blocked by the current access token. Create/update the server-side SUPABASE_ACCESS_TOKEN with Organization access + Billing Read (or Organization Admin Read) AND Analytics Usage Read. Project-only Analytics Usage Read is not sufficient for organization usage meters. No usage values were fabricated."
+        :"Supabase live billing meter request failed: "+meterErrors.slice(0,3).map(x=>x.id+" — "+x.error).join(" | "));
+      }
       if(p&&collected.length){
        p.details.usage_meters=collected;
        const addMeter=(tokens,quotaLabel,variant)=>{const m=collected.find(x=>tokens.some(t=>(x.id+" "+x.display_name).toLowerCase().includes(t)));if(!m)return;const v=variant?m.variants.find(x=>String(x.variant).toLowerCase()===variant):null;const used=v?v.quantity:m.quantity;const target=p.metrics.find(x=>x.label===quotaLabel);if(target){target.used=used;target.remaining=Math.max(0,Number(target.limit)-used);target.period="Current billing cycle · month to date";target.source="Live Supabase organization usage meter · "+m.id;target.unit=m.unit||target.unit;}else p.metrics.push({label:quotaLabel,used,limit:null,remaining:null,unit:m.unit||"units",period:"Current billing cycle · month to date",source:"Live Supabase organization usage meter · "+m.id});};
