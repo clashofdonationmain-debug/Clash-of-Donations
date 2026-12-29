@@ -123,14 +123,14 @@ export async function onRequest({request,env}){
         const variants=Array.isArray(attrs.variants)?attrs.variants:[];
         const divisor=Number(meter.attributes.display_divisor)||1;
         return {id:meter.id,service:meter.attributes.service,display_name:meter.attributes.display_name,unit:meter.attributes.display_unit||meter.attributes.unit,quantity:(Number(summary.quantity)||0)/divisor,variants:variants.map(v=>({variant:v.variant,quantity:(Number(v.quantity)||0)/divisor}))};
-       }catch(e){return {id:meter.id,error:e.message};}
+       }catch(e){return {id:meter.id,error:String(e?.message||e?.error||JSON.stringify(e))};}
       }));
       const meterErrors=meterResults.filter(x=>x.error);
       meterResults.forEach(x=>{if(!x.error)collected.push(x);});
       if(meterErrors.length&&p){
        const denied=meterErrors.some(x=>/HTTP 401|HTTP 403|unauthorized|forbidden|permission|scope/i.test(x.error));
        p.notes.push(denied
-        ?"Supabase live billing meters are blocked by the current access token. Create/update the server-side SUPABASE_ACCESS_TOKEN with Organization access + Billing Read (or Organization Admin Read) AND Analytics Usage Read. Project-only Analytics Usage Read is not sufficient for organization usage meters. No usage values were fabricated."
+        ?"Supabase organization usage meters denied access. The server-side SUPABASE_ACCESS_TOKEN must be scoped to this organization and include BOTH: (1) Billing Read OR Organization Admin Read, AND (2) Analytics Usage Read. Project-only scope is insufficient. Update the Pages secret SUPABASE_ACCESS_TOKEN after changing the token. No usage values were fabricated."
         :"Supabase live billing meter request failed: "+meterErrors.slice(0,3).map(x=>x.id+" — "+x.error).join(" | "));
       }
       if(p&&collected.length){
@@ -176,7 +176,7 @@ export async function onRequest({request,env}){
       if(hasScripts)workers=Array.isArray(scriptsResult.value.result)?scriptsResult.value.result:[];
       else notes.push("Workers inventory unavailable: "+scriptsResult.reason.message);
       if(hasLimit)lim=limitResult.value.result||{};
-      else notes.push("Live Observability limit endpoint unavailable: "+limitResult.reason.message+" · showing verified Free-plan allowance as a reference; usage remains unmeasured.");
+      else notes.push("Live Observability limit endpoint unavailable: "+String(limitResult.reason?.message||limitResult.reason)+" · CLOUDFLARE_API_TOKEN needs Account-level Observability Read OR Workers Observability Read (Cloudflare also accepts Workers Metadata Read-Only for this endpoint). Update the Pages secret; the published Free-plan allowance is only a reference.");
       if(hasLimit&&lim.plan)plan="Workers "+String(lim.plan).toUpperCase();
       else plan="Cloudflare Workers · plan details partial";
       const accountPlan=hasLimit?String(lim.plan||"unknown"):"free";
