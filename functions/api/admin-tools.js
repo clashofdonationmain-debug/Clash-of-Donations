@@ -120,7 +120,8 @@ export async function onRequest({request,env}){
         const usage=await safe("https://api.supabase.com/v2/organizations/gdaivlhklkbbmekkyako/usage/meters/"+encodeURIComponent(meter.id)+"?"+q.toString(),{headers:{Authorization:"Bearer "+env.SUPABASE_ACCESS_TOKEN}});
         const attrs=usage.data?.attributes||{},summary=attrs.summary||{};
         const variants=Array.isArray(attrs.variants)?attrs.variants:[];
-        return {id:meter.id,service:meter.attributes.service,display_name:meter.attributes.display_name,unit:meter.attributes.display_unit||meter.attributes.unit,quantity:Number(summary.quantity)||0,variants:variants.map(v=>({variant:v.variant,quantity:Number(v.quantity)||0}))};
+        const divisor=Number(meter.attributes.display_divisor)||1;
+        return {id:meter.id,service:meter.attributes.service,display_name:meter.attributes.display_name,unit:meter.attributes.display_unit||meter.attributes.unit,quantity:(Number(summary.quantity)||0)/divisor,variants:variants.map(v=>({variant:v.variant,quantity:(Number(v.quantity)||0)/divisor}))};
        }catch(e){return {id:meter.id,error:e.message};}
       }));
       meterResults.forEach(x=>{if(x.error){if(p)p.notes.push("Usage meter "+x.id+" unavailable: "+x.error);}else collected.push(x);});
