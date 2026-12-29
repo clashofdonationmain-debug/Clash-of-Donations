@@ -94,11 +94,17 @@ export async function onRequest({request,env}){
     // Supabase Management API: extra organization-wide billing/analytics measurements.
     if(env.SUPABASE_ACCESS_TOKEN){
      try{
-      const [metrics,counts]=await Promise.all([
-       safe("https://api.supabase.com/v1/projects/uadpeouexintxgaxathl/analytics/metrics",{headers:{Authorization:"Bearer "+env.SUPABASE_ACCESS_TOKEN}}),
-       safe("https://api.supabase.com/v1/projects/uadpeouexintxgaxathl/analytics/endpoints/usage.api-counts?interval=1day",{headers:{Authorization:"Bearer "+env.SUPABASE_ACCESS_TOKEN}})
-      ]);
-      const p=providers.find(x=>x.name==="Supabase");if(p){p.details.management_metrics=metrics;p.details.api_counts=counts;p.notes.push("Management API analytics connection is active.");}
+      const counts=await safe("https://api.supabase.com/v1/projects/uadpeouexintxgaxathl/analytics/endpoints/usage.api-counts?interval=1day",{headers:{Authorization:"Bearer "+env.SUPABASE_ACCESS_TOKEN}});
+      const buckets=Array.isArray(counts.result)?counts.result:[];
+      const countMetric=(key,label)=>({label,used:buckets.reduce((sum,row)=>sum+(Number(row?.[key])||0),0),limit:null,remaining:null,unit:"requests",period:"Last 24 hours · Supabase Analytics",source:"Live Supabase Management API usage.api-counts"});
+      const p=providers.find(x=>x.name==="Supabase");if(p){
+       p.metrics.push(countMetric("total_auth_requests","Supabase Auth API requests"));
+       p.metrics.push(countMetric("total_rest_requests","Supabase REST API requests"));
+       p.metrics.push(countMetric("total_realtime_requests","Supabase Realtime API requests"));
+       p.metrics.push(countMetric("total_storage_requests","Supabase Storage API requests"));
+       p.details.api_counts=buckets;
+       p.notes.push("Live Auth, REST, Realtime and Storage API request counts loaded from Supabase Management API.");
+      }
      }catch(e){const p=providers.find(x=>x.name==="Supabase");if(p)p.notes.push("Management API analytics unavailable: "+e.message);}
     }else{const p=providers.find(x=>x.name==="Supabase");if(p)p.notes.push("For live egress, MAU and API request usage, add SUPABASE_ACCESS_TOKEN with read-only project analytics permission.");}
     // Cloudflare: read actual Workers inventory and account observability plan/limit.
