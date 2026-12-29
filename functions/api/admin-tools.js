@@ -91,6 +91,51 @@ export async function onRequest({request,env}){
       "Egress, MAU, Edge Functions and Realtime show official plan allowances; actual usage is not guessed."
      ],{database_name:stats.database_name,measured_at:stats.measured_at,tables:stats.tables||[]});
     }catch(e){add("Supabase","Free","Project is connected, but live database metrics could not be read","PARTIAL",[],[e.message]);}
+    // Supabase Prometheus Metrics API (Logs Read permission). This endpoint returns plain-text Prometheus exposition.
+    if(env.SUPABASE_ACCESS_TOKEN){
+     try{
+      const r=await fetch("https://api.supabase.com/v1/projects/uadpeouexintxgaxathl/analytics/metrics",{headers:{Authorization:"Bearer "+env.SUPABASE_ACCESS_TOKEN,Accept:"text/plain"},signal:AbortSignal.timeout(10000)});
+      const body=await r.text();
+      if(!r.ok)throw Error("HTTP "+r.status+" · "+body.slice(0,220));
+      const parsed=[];
+      for(const line of body.split(/\r?\n/)){
+       if(!line||line.startsWith("#"))continue;
+       const match=line.match(/^([a-zA-Z_:][a-zA-Z0-9_:]*(?:\{[^}]*\})?)\s+([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?|NaN|\+Inf|-Inf)(?:\s+\d+)?$/);
+       if(match&&parsed.length<300)parsed.push({metric:match[1],value:match[2]});
+      }
+      const p=providers.find(x=>x.name==="Supabase");if(p){p.details.postgres_metrics=parsed;p.notes.push("Supabase Prometheus Metrics API returned "+parsed.length+" numeric Postgres series (Logs Read).");}
+     }catch(e){const p=providers.find(x=>x.name==="Supabase");if(p)p.notes.push("Supabase Postgres Metrics API unavailable: "+e.message);}
+    }
+    // Supabase organization usage meters require organization-level billing/analytics access.
+    if(env.SUPABASE_ACCESS_TOKEN){
+     try{
+      const now=new Date(),start=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),1));
+      const catalog=await safe("https://api.supabase.com/v2/public/usage-meter-catalog");
+      const meters=Array.isArray(catalog.data)?catalog.data:[];
+      const relevant=meters.filter(m=>["egress","functions","realtime","auth","storage"].includes(String(m.attributes?.service||""))&&m.attributes?.status==="active").slice(0,12);
+      const p=providers.find(x=>x.name==="Supabase"),collected=[];
+      const meterResults=await Promise.all(relevant.map(async meter=>{
+       const q=new URLSearchParams({start_at:start.toISOString(),end_at:now.toISOString(),project_refs:"uadpeouexintxgaxathl"});
+       try{
+        const usage=await safe("https://api.supabase.com/v2/organizations/gdaivlhklkbbmekkyako/usage/meters/"+encodeURIComponent(meter.id)+"?"+q.toString(),{headers:{Authorization:"Bearer "+env.SUPABASE_ACCESS_TOKEN}});
+        const attrs=usage.data?.attributes||{},summary=attrs.summary||{};
+        const variants=Array.isArray(attrs.variants)?attrs.variants:[];
+        return {id:meter.id,service:meter.attributes.service,display_name:meter.attributes.display_name,unit:meter.attributes.display_unit||meter.attributes.unit,quantity:Number(summary.quantity)||0,variants:variants.map(v=>({variant:v.variant,quantity:Number(v.quantity)||0}))};
+       }catch(e){return {id:meter.id,error:e.message};}
+      }));
+      meterResults.forEach(x=>{if(x.error){if(p)p.notes.push("Usage meter "+x.id+" unavailable: "+x.error);}else collected.push(x);});
+      if(p&&collected.length){
+       p.details.usage_meters=collected;
+       const addMeter=(id,label,unit,variant)=>{const m=collected.find(x=>x.id===id);if(!m)return;const v=variant?m.variants.find(x=>x.variant===variant):null;const used=v?v.quantity:m.quantity;p.metrics.push({label,used,limit:null,remaining:null,unit,period:"Current billing cycle · month to date",source:"Live Supabase organization usage meter · "+m.id});};
+       addMeter("egress","Supabase uncached egress","GB","uncached");
+       addMeter("mau","Supabase monthly active users","users");
+       addMeter("edge_function_invocations","Supabase Edge Function invocations","invocations");
+       addMeter("realtime_messages","Supabase Realtime messages","messages");
+       addMeter("realtime_peak_connections","Supabase Realtime peak connections","connections");
+       p.notes.push("Live Supabase organization usage meters loaded for the current month.");
+      }
+     }catch(e){const p=providers.find(x=>x.name==="Supabase");if(p)p.notes.push("Supabase organization usage meters unavailable: "+e.message+" · This API requires organization-level Billing Read or Organization Admin Read plus Analytics Usage Read; project-only access may not be enough.");}
+    }
     // Supabase Management API: extra organization-wide billing/analytics measurements.
     if(env.SUPABASE_ACCESS_TOKEN){
      try{
@@ -131,8 +176,8 @@ export async function onRequest({request,env}){
        details.workers=workers.map(w=>({name:w.id,usage_model:w.usage_model,created_on:w.created_on,modified_on:w.modified_on,observability:w.observability||null}));
       }
       if(hasLimit){
-       const logDaily=Number(lim.limit?.daily||0);
-       if(logDaily)metrics.push({label:"Observability data limit",used:null,limit:logDaily,remaining:null,unit:"bytes / day",period:"Daily",source:"Live Cloudflare account usage limit"});
+       const logDaily=Number(lim.limit?.daily||0),limitUnit=String(lim.limit?.unit||"events");
+       if(logDaily)metrics.push({label:"Observability data limit",used:null,limit:logDaily,remaining:null,unit:limitUnit==="bytes"?"bytes / day":"events / day",period:"Daily · resets 00:00 UTC",source:"Live Cloudflare account usage limit"});
       }else{
        metrics.push({label:"Observability data limit",used:null,limit:500000000,remaining:null,unit:"bytes / day",period:"Daily",source:"Cloudflare Free account limit · last verified 28 Dec 2026; live endpoint permission error"});
       }
@@ -197,11 +242,14 @@ export async function onRequest({request,env}){
      try{
       const from=Date.now()-86400000,to=Date.now();
       const obs=await safe("https://api.cloudflare.com/client/v4/accounts/"+env.CLOUDFLARE_ACCOUNT_ID+"/workers/observability/usage?from="+from+"&to="+to+"&tz=Asia%2FKolkata",{headers:cfHeaders});
-      const events=Number(obs.result?.events);
+      const events=Number(obs.result?.events),eventBytes=(Array.isArray(obs.result?.breakdown)?obs.result.breakdown:[]).reduce((sum,row)=>sum+(Number(row?.eventSize)||0),0);
       if(Number.isFinite(events)){
+       const obsLimit=metrics.find(x=>x.label==="Observability data limit");
+       const sizeLimit=obsLimit&&String(obsLimit.unit).startsWith("bytes")?Number(obsLimit.limit):null;
        metrics.push({label:"Worker Observability events",used:events,limit:null,remaining:null,unit:"events",period:"Last 24 hours · Asia/Kolkata",source:"Live Cloudflare Workers Observability API"});
+       if(eventBytes>0)metrics.push({label:"Worker Observability ingested data",used:eventBytes,limit:sizeLimit,remaining:sizeLimit?Math.max(0,sizeLimit-eventBytes):null,unit:"bytes",period:"Last 24 hours · Asia/Kolkata",source:"Sum of live eventSize values from Cloudflare Observability breakdown"});
        details.observability_usage=obs.result;
-       notes.push("Live Worker Observability event count loaded.");
+       notes.push("Live Worker Observability event counts and event-size totals loaded.");
       }else notes.push("Observability usage endpoint returned no event count.");
      }catch(e){notes.push("Worker Observability event count unavailable: "+e.message);}
      add("Cloudflare",plan,status,health,metrics,notes,details);
