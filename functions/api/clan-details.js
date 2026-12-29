@@ -67,11 +67,12 @@ export async function onRequest({request,env}){
    departedRes?.ok?departedRes.json().catch(()=>[]):Promise.resolve([]),
    snapshotRes?.ok?snapshotRes.json().catch(()=>({})):Promise.resolve({})
   ]);
-  let officialRoles=new Map(),roleSourceStatus="unavailable";
+  let officialRoles=new Map(),roleSourceStatus="unavailable",officialMemberCount=null;
   if(officialRosterRes){
    roleSourceStatus="http-"+officialRosterRes.status;
    if(officialRosterRes.ok){
     const rolePayload=await officialRosterRes.json().catch(()=>null);
+    if(Number.isInteger(Number(rolePayload?.members))&&rolePayload.members!==null)officialMemberCount=Number(rolePayload.members);
     if(Array.isArray(rolePayload?.memberList)&&rolePayload.memberList.length>0){
      const officialTags=new Set();
      officialRoles=new Map(rolePayload.memberList.map(item=>{
@@ -178,7 +179,7 @@ export async function onRequest({request,env}){
   }).sort((a,b)=>b.total_donated-a.total_donated);
   const updated=players.reduce((v,r)=>!v||new Date(r.captured_at)>new Date(v)?r.captured_at:v,null);
   const seasonTotalsComplete=players.every(player=>player.total_donated!==null&&player.total_received!==null);
-  const response=json({ok:true,clan:{tag:clan.tag,name:clan.name,leader:clan.leader_name,leader_player_tag:clan.leader_player_tag,description:clan.description,badge_url:clan.badge_url,total_donated:seasonTotalsComplete?players.reduce((sum,player)=>sum+player.total_donated,0):null,total_received:seasonTotalsComplete?players.reduce((sum,player)=>sum+player.total_received,0):null,season_totals_complete:seasonTotalsComplete,minus_donated:minusDonated,minus_received:minusReceived,member_count:Number.isFinite(Number(clanLatest.member_count))&&clanLatest.member_count!==null?Number(clanLatest.member_count):activeMembers.length||players.length},players,role_debug:{source:roleSourceStatus,matched:players.filter(player=>player.role).length,received:officialRoles.size},periods:{hour_start:p.hourly.toISOString(),daily_start:p.daily.toISOString(),timezone:"Asia/Kolkata"},updated_at:updated});
+  const response=json({ok:true,clan:{tag:clan.tag,name:clan.name,leader:clan.leader_name,leader_player_tag:clan.leader_player_tag,description:clan.description,badge_url:clan.badge_url,total_donated:seasonTotalsComplete?players.reduce((sum,player)=>sum+player.total_donated,0):null,total_received:seasonTotalsComplete?players.reduce((sum,player)=>sum+player.total_received,0):null,season_totals_complete:seasonTotalsComplete,minus_donated:minusDonated,minus_received:minusReceived,member_count:officialMemberCount!==null?officialMemberCount:(Number.isFinite(Number(clanLatest.member_count))&&clanLatest.member_count!==null?Number(clanLatest.member_count):activeMembers.length||players.length)},players,role_debug:{source:roleSourceStatus,matched:players.filter(player=>player.role).length,received:officialRoles.size},periods:{hour_start:p.hourly.toISOString(),daily_start:p.daily.toISOString(),timezone:"Asia/Kolkata"},updated_at:updated});
   try{await caches.default.put(cacheKey,response.clone());}catch{}
   return response;
  }catch{return json({ok:false,error:"Clan detail service could not reach Supabase"},502);}
