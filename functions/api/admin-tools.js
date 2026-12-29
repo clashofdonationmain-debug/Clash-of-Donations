@@ -127,12 +127,13 @@ export async function onRequest({request,env}){
       meterResults.forEach(x=>{if(x.error){if(p)p.notes.push("Usage meter "+x.id+" unavailable: "+x.error);}else collected.push(x);});
       if(p&&collected.length){
        p.details.usage_meters=collected;
-       const addMeter=(id,label,unit,variant)=>{const m=collected.find(x=>x.id===id);if(!m)return;const v=variant?m.variants.find(x=>x.variant===variant):null;const used=v?v.quantity:m.quantity;p.metrics.push({label,used,limit:null,remaining:null,unit,period:"Current billing cycle · month to date",source:"Live Supabase organization usage meter · "+m.id});};
-       addMeter("egress","Supabase uncached egress","GB","uncached");
-       addMeter("mau","Supabase monthly active users","users");
-       addMeter("edge_function_invocations","Supabase Edge Function invocations","invocations");
-       addMeter("realtime_messages","Supabase Realtime messages","messages");
-       addMeter("realtime_peak_connections","Supabase Realtime peak connections","connections");
+       const addMeter=(tokens,quotaLabel,variant)=>{const m=collected.find(x=>tokens.some(t=>(x.id+" "+x.display_name).toLowerCase().includes(t)));if(!m)return;const v=variant?m.variants.find(x=>String(x.variant).toLowerCase()===variant):null;const used=v?v.quantity:m.quantity;const target=p.metrics.find(x=>x.label===quotaLabel);if(target){target.used=used;target.remaining=Math.max(0,Number(target.limit)-used);target.period="Current billing cycle · month to date";target.source="Live Supabase organization usage meter · "+m.id;target.unit=m.unit||target.unit;}else p.metrics.push({label:quotaLabel,used,limit:null,remaining:null,unit:m.unit||"units",period:"Current billing cycle · month to date",source:"Live Supabase organization usage meter · "+m.id});};
+       addMeter(["egress"],"Uncached egress","uncached");
+       addMeter(["egress"],"Cached egress","cached");
+       addMeter(["mau","monthly_active_users"],"Monthly active users");
+       addMeter(["edge_function","function_invocation"],"Edge Function invocations");
+       addMeter(["realtime_message"],"Realtime messages");
+       addMeter(["realtime_peak_connection"],"Realtime peak connections");
        p.notes.push("Live Supabase organization usage meters loaded for the current month.");
       }
      }catch(e){const p=providers.find(x=>x.name==="Supabase");if(p)p.notes.push("Supabase organization usage meters unavailable: "+e.message+" · This API requires organization-level Billing Read or Organization Admin Read plus Analytics Usage Read; project-only access may not be enough.");}
