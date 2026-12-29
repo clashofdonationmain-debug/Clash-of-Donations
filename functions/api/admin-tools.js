@@ -148,7 +148,7 @@ export async function onRequest({request,env}){
       else details.observability_limit={plan:"free",status:"live limit endpoint unavailable; published account allowance shown",limit:{unit:"bytes",daily:500000000}};
       health=hasScripts&&hasLimit?"CONNECTED":(hasScripts||hasLimit?"PARTIAL":"ERROR");
       status=hasScripts?workers.length+" Worker scripts found"+(hasLimit?" · observability "+String(lim.status||"status unavailable"):" · observability limit unavailable"):"Cloudflare account API could not read Worker inventory";
-      notes.push("Request count is not inferred from sampled logs. It will show once Cloudflare usage permissions are granted.");
+      notes.push("Request totals are obtained from Cloudflare Analytics GraphQL, not sampled Observability logs.");
      }catch(e){notes.push("Cloudflare account API could not return inventory/limits: "+e.message);health="ERROR";status="Cloudflare API request failed";}
      // Workers request totals from Cloudflare Analytics GraphQL (not sampled Observability logs).
      try{
@@ -165,6 +165,10 @@ export async function onRequest({request,env}){
       metrics.push({label:"Workers invocation errors",used:errors,limit:null,remaining:null,unit:"errors",period:"UTC calendar day",source:"Live Cloudflare Analytics GraphQL"});
       metrics.push({label:"Workers subrequests",used:subrequests,limit:null,remaining:null,unit:"subrequests",period:"UTC calendar day",source:"Live Cloudflare Analytics GraphQL"});
       metrics.push({label:"Workers CPU time",used:cpuUs/1000000,limit:null,remaining:null,unit:"seconds",period:"UTC calendar day",source:"Live Cloudflare Analytics GraphQL · summed CPU time"});
+      const avgCpuMetric=metrics.find(x=>x.label==="CPU time per invocation");
+      if(avgCpuMetric&&requests>0){avgCpuMetric.used=cpuUs/requests/1000;avgCpuMetric.remaining=Math.max(0,Number(avgCpuMetric.limit)-avgCpuMetric.used);avgCpuMetric.period="Average per invocation · UTC calendar day";avgCpuMetric.source="Derived from live aggregate CPU time ÷ requests; average, not maximum or percentile";}
+      const avgSubMetric=metrics.find(x=>x.label==="Subrequests per invocation");
+      if(avgSubMetric&&requests>0){avgSubMetric.used=subrequests/requests;avgSubMetric.remaining=Math.max(0,Number(avgSubMetric.limit)-avgSubMetric.used);avgSubMetric.period="Average per invocation · UTC calendar day";avgSubMetric.source="Derived from live aggregate subrequests ÷ requests; average, not maximum";}
       details.workers_usage=rows.map(row=>({script:row.dimensions?.scriptName||"unknown",requests:Number(row.sum?.requests)||0,errors:Number(row.sum?.errors)||0,subrequests:Number(row.sum?.subrequests)||0,cpu_time_us:Number(row.sum?.cpuTimeUs)||0}));
       notes.push("Live Workers request/error/subrequest/CPU totals loaded from Analytics GraphQL for the current UTC day; these totals do not depend on sampled log retention.");
      }catch(e){notes.push("Workers Analytics GraphQL usage unavailable: "+e.message);}
