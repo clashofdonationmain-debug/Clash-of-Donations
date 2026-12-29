@@ -460,7 +460,7 @@ async function loadClanDetails(tag,force=false){
  activeDetailTag=clean;
  detailBusy=true;
  const rows=document.getElementById('detailPlayerRows');
- const cacheKey='cod:clan-detail:v8:'+clean;
+ const cacheKey='cod:clan-detail:v9:'+clean;
  let cached=detailCache.get(clean)||null;
  if(!cached){
   try{const saved=JSON.parse(localStorage.getItem(cacheKey)||'null');if(saved?.data?.clan&&Array.isArray(saved.data.players)&&saved.data.players.length>0)cached=saved;}catch{}
@@ -474,7 +474,7 @@ async function loadClanDetails(tag,force=false){
  const task=(async()=>{
   try{
    if(!force&&cached?.data&&Array.isArray(cached.data.players)&&cached.data.players.length>0&&Date.now()-cached.at<90000)return;
-   const response=await fetch('/api/clan-details?tag='+encodeURIComponent(clean.startsWith('#')?clean:'#'+clean)+'&build=20261228-v9',{cache:'default',headers:{Accept:'application/json'},signal:AbortSignal.timeout(18000)});
+   const response=await fetch('/api/clan-details?tag='+encodeURIComponent(clean.startsWith('#')?clean:'#'+clean)+'&build=20261229-v1',{cache:'default',headers:{Accept:'application/json'},signal:AbortSignal.timeout(18000)});
    const contentType=response.headers.get('content-type')||'';
    if(!contentType.toLowerCase().includes('application/json'))throw Error('Clan details returned a non-JSON response ('+response.status+').');
    const raw=await response.json();
