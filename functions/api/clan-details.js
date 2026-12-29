@@ -32,7 +32,7 @@ export async function onRequest({request,env}){
    method:"POST",headers:{...headers,"Content-Type":"application/json"},signal:requestSignal(),cache:"no-store",
    body:JSON.stringify(body)
   }).catch(()=>null);
-  const [activeResult,departedRes,snapshotRes]=await Promise.all([
+  const [activeResult,departedRes,snapshotRes,officialRosterRes]=await Promise.all([
    (async()=>{
     let response=await get("/cod_current_members?select=player_tag,donations,donations_received,donations_at_join,received_at_join,player_name,exp_level,town_hall_level,last_seen_at,joined_at&clan_tag=eq."+encodeURIComponent(tag)+"&order=last_seen_at.desc&limit=100").catch(()=>null);
     // Keep the roster visible if optional timestamp/level columns differ in an older database schema.
@@ -51,41 +51,43 @@ export async function onRequest({request,env}){
    optionalPost("cod_clan_detail_snapshots",{
     p_clan_tag:tag,p_now:now.toISOString(),p_hourly_start:p.hourly.toISOString(),
     p_daily_start:p.daily.toISOString(),p_tracking_start:p.trackingStart.toISOString()
-   })
+   }),
+   env.COC_API_TOKEN?fetch("https://cocproxy.royaleapi.dev/v1/clans/"+encodeURIComponent(tag),{
+    headers:{Authorization:"Bearer "+env.COC_API_TOKEN,Accept:"application/json"},
+    signal:requestSignal(),cache:"no-store"
+   }).catch(()=>null):Promise.resolve(null)
   ]);
   const activeRes=activeResult;
   if(!activeRes?.ok)return json({ok:false,error:"Could not load saved clan roster"},502);
   // Donation totals and period snapshots are enhancements, not prerequisites
   // for showing the verified roster. A failed secondary RPC must not blank the
   // entire clan page: current roster values are a safe fallback.
-  const [activeMembers,departedRows,snapshotData]=await Promise.all([
+  let [activeMembers,departedRows,snapshotData]=await Promise.all([
    activeRes.json(),
    departedRes?.ok?departedRes.json().catch(()=>[]):Promise.resolve([]),
    snapshotRes?.ok?snapshotRes.json().catch(()=>({})):Promise.resolve({})
   ]);
-  // Use the same official clan endpoint as the scheduled sync. Its memberList
-  // contains the authoritative role for every current member.
   let officialRoles=new Map(),roleSourceStatus="unavailable";
-  if(env.COC_API_TOKEN){
-   try{
-    const roleResponse=await fetch("https://cocproxy.royaleapi.dev/v1/clans/"+encodeURIComponent(tag),{
-     headers:{Authorization:"Bearer "+env.COC_API_TOKEN,Accept:"application/json"},
-     signal:AbortSignal.timeout(12000),cache:"no-store"
-    });
-    roleSourceStatus="http-"+roleResponse.status;
-    if(roleResponse.ok){
-     const rolePayload=await roleResponse.json();
-     if(Array.isArray(rolePayload.memberList)){
-      officialRoles=new Map(rolePayload.memberList.map(item=>{
-       const raw=String(item.role||"").trim().toLowerCase().replace(/[ _-]/g,"");
-       const role=raw==="leader"?"leader":raw==="coleader"?"coLeader":raw==="admin"||raw==="elder"?"elder":raw==="member"?"member":null;
-       return [clean(item.tag),role];
-      }).filter(([playerTag,role])=>playerTag&&role));
+  if(officialRosterRes){
+   roleSourceStatus="http-"+officialRosterRes.status;
+   if(officialRosterRes.ok){
+    const rolePayload=await officialRosterRes.json().catch(()=>null);
+    if(Array.isArray(rolePayload?.memberList)&&rolePayload.memberList.length>0){
+     const officialTags=new Set();
+     officialRoles=new Map(rolePayload.memberList.map(item=>{
+      const playerTag=clean(item.tag);if(playerTag)officialTags.add(playerTag);
+      const raw=String(item.role||"").trim().toLowerCase().replace(/[ _-]/g,"");
+      const role=raw==="leader"?"leader":raw==="coleader"?"coLeader":raw==="admin"||raw==="elder"?"elder":raw==="member"?"member":null;
+      return [playerTag,role];
+     }).filter(([playerTag,role])=>playerTag&&role));
+     const officialCount=Number(rolePayload.members);
+     if(Number.isInteger(officialCount)&&officialCount===officialTags.size){
+      activeMembers=activeMembers.filter(member=>officialTags.has(clean(member.player_tag)));
       roleSourceStatus="ok";
-     }else roleSourceStatus="member-list-missing";
-    }
-   }catch(error){roleSourceStatus="request-failed";}
-  }else roleSourceStatus="token-missing";
+     }else roleSourceStatus="roster-count-mismatch";
+    }else roleSourceStatus="member-list-missing";
+   }
+  }else roleSourceStatus=env.COC_API_TOKEN?"request-failed":"token-missing";
   const activePlayerTags=new Set(activeMembers.map(m=>clean(m.player_tag)));
   const departed=departedRows[0]||{};
   const minusDonated=Number(departed.donated)||0;
@@ -176,7 +178,7 @@ export async function onRequest({request,env}){
   }).sort((a,b)=>b.total_donated-a.total_donated);
   const updated=players.reduce((v,r)=>!v||new Date(r.captured_at)>new Date(v)?r.captured_at:v,null);
   const seasonTotalsComplete=players.every(player=>player.total_donated!==null&&player.total_received!==null);
-  const response=json({ok:true,clan:{tag:clan.tag,name:clan.name,leader:clan.leader_name,leader_player_tag:clan.leader_player_tag,description:clan.description,badge_url:clan.badge_url,total_donated:seasonTotalsComplete?players.reduce((sum,player)=>sum+player.total_donated,0):null,total_received:seasonTotalsComplete?players.reduce((sum,player)=>sum+player.total_received,0):null,season_totals_complete:seasonTotalsComplete,minus_donated:minusDonated,minus_received:minusReceived,member_count:activeMembers.length||Number(clanLatest.member_count)||players.length},players,role_debug:{source:roleSourceStatus,matched:players.filter(player=>player.role).length,received:officialRoles.size},periods:{hour_start:p.hourly.toISOString(),daily_start:p.daily.toISOString(),timezone:"Asia/Kolkata"},updated_at:updated});
+  const response=json({ok:true,clan:{tag:clan.tag,name:clan.name,leader:clan.leader_name,leader_player_tag:clan.leader_player_tag,description:clan.description,badge_url:clan.badge_url,total_donated:seasonTotalsComplete?players.reduce((sum,player)=>sum+player.total_donated,0):null,total_received:seasonTotalsComplete?players.reduce((sum,player)=>sum+player.total_received,0):null,season_totals_complete:seasonTotalsComplete,minus_donated:minusDonated,minus_received:minusReceived,member_count:Number.isFinite(Number(clanLatest.member_count))&&clanLatest.member_count!==null?Number(clanLatest.member_count):activeMembers.length||players.length},players,role_debug:{source:roleSourceStatus,matched:players.filter(player=>player.role).length,received:officialRoles.size},periods:{hour_start:p.hourly.toISOString(),daily_start:p.daily.toISOString(),timezone:"Asia/Kolkata"},updated_at:updated});
   try{await caches.default.put(cacheKey,response.clone());}catch{}
   return response;
  }catch{return json({ok:false,error:"Clan detail service could not reach Supabase"},502);}
