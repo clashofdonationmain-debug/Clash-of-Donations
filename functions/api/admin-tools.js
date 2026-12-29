@@ -144,6 +144,31 @@ export async function onRequest({request,env}){
       status=hasScripts?workers.length+" Worker scripts found"+(hasLimit?" · observability "+String(lim.status||"status unavailable"):" · observability limit unavailable"):"Cloudflare account API could not read Worker inventory";
       notes.push("Request count is not inferred from sampled logs. It will show once Cloudflare usage permissions are granted.");
      }catch(e){notes.push("Cloudflare account API could not return inventory/limits: "+e.message);health="ERROR";status="Cloudflare API request failed";}
+     // Workers request totals from Cloudflare Analytics GraphQL (not sampled Observability logs).
+     try{
+      const now=new Date(),dayStart=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()));
+      const query="query { viewer { accounts(filter:{accountTag:"+JSON.stringify(env.CLOUDFLARE_ACCOUNT_ID)+"}) { workersInvocationsAdaptive(limit:100, filter:{datetime_geq:"+JSON.stringify(dayStart.toISOString())+", datetime_lt:"+JSON.stringify(now.toISOString())+"}) { dimensions { scriptName } sum { requests errors subrequests cpuTimeUs } } } } }";
+      const graph=await safe("https://api.cloudflare.com/client/v4/graphql",{method:"POST",headers:{...cfHeaders,"Content-Type":"application/json"},body:JSON.stringify({query})});
+      if(Array.isArray(graph.errors)&&graph.errors.length)throw Error(graph.errors.map(x=>x.message).join("; "));
+      const rows=graph.data?.viewer?.accounts?.[0]?.workersInvocationsAdaptive||[];
+      const total=key=>rows.reduce((n,row)=>n+(Number(row?.sum?.[key])||0),0);
+      const requests=total("requests"),errors=total("errors"),subrequests=total("subrequests"),cpuUs=total("cpuTimeUs");
+      const requestMetric=metrics.find(x=>x.label==="Workers requests");
+      if(requestMetric){requestMetric.used=requests;requestMetric.remaining=Number.isFinite(Number(requestMetric.limit))&&Number(requestMetric.limit)>0?Math.max(0,Number(requestMetric.limit)-requests):null;requestMetric.period="UTC calendar day";requestMetric.source="Live Cloudflare Analytics GraphQL · Workers invocations";}
+      else metrics.push({label:"Workers requests",used:requests,limit:null,remaining:null,unit:"requests",period:"UTC calendar day",source:"Live Cloudflare Analytics GraphQL · Workers invocations"});
+      metrics.push({label:"Workers invocation errors",used:errors,limit:null,remaining:null,unit:"errors",period:"UTC calendar day",source:"Live Cloudflare Analytics GraphQL"});
+      metrics.push({label:"Workers subrequests",used:subrequests,limit:null,remaining:null,unit:"subrequests",period:"UTC calendar day",source:"Live Cloudflare Analytics GraphQL"});
+      metrics.push({label:"Workers CPU time",used:cpuUs/1000000,limit:null,remaining:null,unit:"seconds",period:"UTC calendar day",source:"Live Cloudflare Analytics GraphQL · summed CPU time"});
+      details.workers_usage=rows.map(row=>({script:row.dimensions?.scriptName||"unknown",requests:Number(row.sum?.requests)||0,errors:Number(row.sum?.errors)||0,subrequests:Number(row.sum?.subrequests)||0,cpu_time_us:Number(row.sum?.cpuTimeUs)||0}));
+      notes.push("Live Workers request/error/subrequest/CPU totals loaded from Analytics GraphQL for the current UTC day; these totals do not depend on sampled log retention.");
+     }catch(e){notes.push("Workers Analytics GraphQL usage unavailable: "+e.message);}
+     try{
+      const pages=await safe("https://api.cloudflare.com/client/v4/accounts/"+env.CLOUDFLARE_ACCOUNT_ID+"/pages/projects",{headers:cfHeaders});
+      const projects=Array.isArray(pages.result)?pages.result:[];
+      metrics.push({label:"Cloudflare Pages projects",used:projects.length,limit:null,remaining:null,unit:"projects",period:"Account inventory",source:"Live Cloudflare Pages project inventory"});
+      details.pages_projects=projects.map(project=>({name:project.name,subdomain:project.subdomain,production_branch:project.production_branch,latest_deployment:project.latest_deployment?.created_on||null}));
+      notes.push("Cloudflare Pages project inventory loaded; Pages request analytics are not reported as Workers requests.");
+     }catch(e){notes.push("Pages project inventory unavailable: "+e.message);}
      try{
       const since=new Date(Date.now()-86400000).toISOString(),until=new Date().toISOString();
       const usage=await safe("https://api.cloudflare.com/client/v4/accounts/"+env.CLOUDFLARE_ACCOUNT_ID+"/billing/usage?metrics=workersRequests,workersKVReads&since="+encodeURIComponent(since)+"&until="+encodeURIComponent(until)+"&time_delta=day&limit=3",{headers:cfHeaders});
