@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070d17">
+<title>CoC AI Command Center</title>
+<style>
+:root{color-scheme:dark;--bg:#070d17;--panel:#0d1928;--panel2:#102238;--line:#1d3b58;--text:#e9f5ff;--muted:#8ba8c1;--blue:#19a9f5;--cyan:#64d7ff;--green:#42d69a;--amber:#f6bd55;--red:#ff7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -15%,#12385b 0,transparent 42%),var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}button,input{font:inherit}button{cursor:pointer}.app{min-height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr)}aside{border-right:1px solid var(--line);background:#081321eF;padding:22px 16px;position:sticky;top:0;height:100vh;overflow:auto}.brand{display:flex;align-items:center;gap:11px;padding:0 8px 24px}.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(145deg,#1cbcff,#07528e);display:grid;place-items:center;font-weight:950;color:white;box-shadow:0 0 24px #079ee955}.brand b{display:block;letter-spacing:.06em}.brand small{color:var(--muted);font-size:10px;letter-spacing:.13em}.nav-label{color:#6485a2;font-size:10px;font-weight:900;letter-spacing:.16em;padding:15px 10px 7px}.nav{display:grid;gap:5px}.nav button{width:100%;border:1px solid transparent;border-radius:10px;background:transparent;color:#9cb7cc;text-align:left;padding:10px 12px;display:flex;gap:10px;align-items:center}.nav button:hover,.nav button.active{background:#10304b;border-color:#1b5b83;color:#fff}.nav .ico{width:20px;text-align:center;color:var(--cyan)}.side-note{margin:24px 5px 0;padding:12px;border:1px solid #36506a;border-radius:12px;background:#0b1c2d;color:#9eb9cf;font-size:11px}.side-note b{color:#f7c96b;display:block;margin-bottom:4px}.main{min-width:0;padding:25px clamp(15px,3vw,36px) 50px;max-width:1600px;width:100%;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:24px}.eyebrow{font-size:10px;letter-spacing:.18em;color:var(--cyan);font-weight:900}.top h1{font-size:clamp(22px,3vw,30px);margin:4px 0}.sub{color:var(--muted);font-size:12px}.top-right{display:flex;align-items:center;gap:9px}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 11px;color:#9fc4df;font-size:11px;background:#0b1b2b}.avatar{width:35px;height:35px;border-radius:50%;display:grid;place-items:center;background:#123c5c;border:1px solid #258dc3;font-weight:900}.grid{display:grid;gap:14px}.metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px}.card{background:linear-gradient(145deg,#102238,#0b1725 72%);border:1px solid var(--line);border-radius:15px;padding:16px;min-width:0;box-shadow:0 10px 30px #0002}.metric-top{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px}.metric-icon{font-size:18px}.metric-value{font-size:27px;font-weight:900;letter-spacing:-.04em;margin-top:10px}.metric-foot{font-size:10px;color:#7293ad;margin-top:3px}.metric-foot strong{color:var(--green)}.cols{grid-template-columns:minmax(0,1.5fr) minmax(280px,.9fr);margin-bottom:15px}.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}.card-head h2{font-size:15px;margin:0}.card-head p{font-size:11px;color:var(--muted);margin:4px 0 0}.tag{font-size:9px;letter-spacing:.1em;font-weight:900;border:1px solid #245477;color:#78cefa;padding:4px 7px;border-radius:6px;white-space:nowrap}.status-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid #1a344c;gap:12px}.status-row:last-child{border:0}.status-name{display:flex;align-items:center;gap:10px}.status-icon{width:34px;height:34px;border-radius:10px;background:#14324b;display:grid;place-items:center}.status-name b{display:block;font-size:12px}.status-name small{display:block;color:var(--muted);font-size:10px}.state{font-size:10px;color:var(--green);white-space:nowrap}.state.pending{color:var(--amber)}.state.off{color:#91a8ba}.btn{border:1px solid #24658e;border-radius:9px;background:linear-gradient(135deg,#087db8,#10517f);color:#fff;font-weight:800;padding:9px 12px;font-size:11px}.btn.secondary{background:#10283c;border-color:#2b4c67;color:#b9d8ee}.btn:disabled{opacity:.5;cursor:not-allowed}.module-grid{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:15px}.module{padding:14px;border:1px solid var(--line);border-radius:13px;background:#0c1a29;min-height:110px}.module .mi{font-size:21px}.module b{display:block;margin-top:8px;font-size:12px}.module small{color:var(--muted);font-size:10px}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:580px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid #1b344a;font-size:11px}th{font-size:9px;color:#7fa4bf;letter-spacing:.1em}td{color:#d8eafa}.player{display:flex;align-items:center;gap:8px}.player-badge{width:27px;height:27px;border-radius:8px;background:#153c5a;display:grid;place-items:center;font-weight:900;color:#8de0ff}.muted{color:var(--muted)}.upload{border:1px dashed #2d6c94;border-radius:13px;background:#0a1a29;padding:18px;text-align:center}.upload input{display:none}.preview{max-width:100%;max-height:270px;border-radius:10px;margin-top:12px;display:none}.notice{font-size:10px;color:#9cb7ca;background:#10263a;border:1px solid #234966;border-radius:9px;padding:10px;margin-top:12px}.hidden{display:none!important}.page{display:none}.page.active{display:block}.search{background:#081725;border:1px solid #294a64;border-radius:9px;padding:9px 11px;color:var(--text);width:min(220px,45vw)}.progress{height:7px;border-radius:99px;background:#183149;overflow:hidden;margin-top:10px}.progress span{display:block;height:100%;background:linear-gradient(90deg,#087fbd,#58d4ff);border-radius:99px}.empty{padding:24px;text-align:center;color:var(--muted);font-size:12px}.footer{margin-top:18px;color:#66849d;font-size:10px;text-align:center}
+@media(max-width:1050px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.module-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.cols{grid-template-columns:1fr}}
+@media(max-width:700px){.app{display:block}aside{position:relative;height:auto;padding:12px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:0 4px 10px}.nav-label{display:none}.nav{display:flex;overflow:auto;gap:5px}.nav button{flex:none;width:auto;padding:9px}.nav button .label{display:none}.side-note{display:none}.main{padding:17px 12px 35px}.top{align-items:flex-start}.top-right .pill{display:none}.module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{gap:9px}.card{padding:13px}.metric-value{font-size:23px}.top h1{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+ <div class="brand"><div class="logo">AI</div><div><b>CoC COMMAND</b><small>CONTROL CENTER</small></div></div>
+ <div class="nav-label">WORKSPACE</div>
+ <nav class="nav" id="nav">
+  <button class="active" data-page="overview"><span class="ico">▦</span><span class="label">Overview</span></button>
+  <button data-page="recognition"><span class="ico">◉</span><span class="label">AI Recognition</span></button>
+  <button data-page="players"><span class="ico">♙</span><span class="label">Player Tracking</span></button>
+  <button data-page="attack"><span class="ico">⚔</span><span class="label">Attack & War</span></button>
+  <button data-page="donation"><span class="ico">⇄</span><span class="label">Donation</span></button>
+  <button data-page="clans"><span class="ico">⌂</span><span class="label">Clan & Raid</span></button>
+  <button data-page="settings"><span class="ico">⚙</span><span class="label">Settings</span></button>
+ </nav>
+ <div class="side-note"><b>SAFE MODE ENABLED</b>Analysis, tracking and reports only. No automated gameplay inputs or troop sending.</div>
+</aside>
+<main class="main">
+ <header class="top"><div><div class="eyebrow">COC AI / OPERATIONS</div><h1 id="pageTitle">Command Overview</h1><div class="sub">Your Clash of Clans analysis workspace</div></div><div class="top-right"><span class="pill">● Cloud connection: not configured</span><div class="avatar">A</div></div></header>
+
+<section class="page active" id="overview">
+ <div class="grid metrics">
+  <div class="card"><div class="metric-top"><span>TRACKED PLAYERS</span><span class="metric-icon">♙</span></div><div class="metric-value">0 <span class="muted" style="font-size:13px">/ 400</span></div><div class="metric-foot">No player records connected</div></div>
+  <div class="card"><div class="metric-top"><span>SCREEN ANALYSES</span><span class="metric-icon">◉</span></div><div class="metric-value" id="analysisCount">0</div><div class="metric-foot">Local upload preview ready</div></div>
+  <div class="card"><div class="metric-top"><span>DONATION EVENTS</span><span class="metric-icon">⇄</span></div><div class="metric-value">—</div><div class="metric-foot">Awaiting verified data source</div></div>
+  <div class="card"><div class="metric-top"><span>MONITORING TASKS</span><span class="metric-icon">◷</span></div><div class="metric-value">0</div><div class="metric-foot">Scheduler not connected</div></div>
+ </div>
+ <div class="grid cols">
+  <div class="card"><div class="card-head"><div><h2>System Modules</h2><p>Feature readiness overview</p></div><span class="tag">PHASE 1</span></div>
+   <div class="status-row"><div class="status-name"><span class="status-icon">◉</span><div><b>Screen Recognition</b><small>Screenshot upload and preview</small></div></div><span class="state">READY (LOCAL)</span></div>
+   <div class="status-row"><div class="status-name"><span class="status-icon">⌖</span><div><b>Base & Troop Recognition</b><small>AI model integration required</small></div></div><span class="state pending">PLANNED</span></div>
+   <div class="status-row"><div class="status-name"><span class="status-icon">⚔</span><div><b>Attack / War Analytics</b><small>Verified game data required</small></div></div><span class="state pending">PLANNED</span></div>
+   <div class="status-row"><div class="status-name"><span class="status-icon">⇄</span><div><b>Donation Analytics</b><small>Player and clan snapshots</small></div></div><span class="state pending">PLANNED</span></div>
+  </div>
+  <div class="card"><div class="card-head"><div><h2>Cloud & Device</h2><p>Connection checklist</p></div><span class="tag">SETUP</span></div>
+   <div class="status-row"><div class="status-name"><span class="status-icon">☁</span><div><b>Cloudflare</b><small>Backend not connected</small></div></div><span class="state off">OFFLINE</span></div>
+   <div class="status-row"><div class="status-name"><span class="status-icon">▤</span><div><b>Supabase</b><small>Database not connected</small></div></div><span class="state off">OFFLINE</span></div>
+   <div class="status-row"><div class="status-name"><span class="status-icon">▣</span><div><b>Android Bridge</b><small>App integration not installed</small></div></div><span class="state off">OFFLINE</span></div>
+   <div class="notice">This is the initial UI scaffold. It does not claim live API, AI, or Android connectivity.</div>
+  </div>
+ </div>
+ <div class="card"><div class="card-head"><div><h2>Core Feature Modules</h2><p>Choose a workspace to explore</p></div></div><div class="grid module-grid">
+  <div class="module"><span class="mi">⚔️</span><b>Attack Center</b><small>Performance and replay review</small></div><div class="module"><span class="mi">🎁</span><b>Donation Center</b><small>Give / receive analytics</small></div><div class="module"><span class="mi">🏰</span><b>Raid & War</b><small>Results and progress</small></div><div class="module"><span class="mi">👁️</span><b>Screen AI</b><small>OCR and UI recognition</small></div><div class="module"><span class="mi">🧩</span><b>Base AI</b><small>Layout identification</small></div><div class="module"><span class="mi">🪖</span><b>Troop AI</b><small>Army composition</small></div><div class="module"><span class="mi">👥</span><b>Clan Manager</b><small>Member monitoring</small></div><div class="module"><span class="mi">📈</span><b>Player Tracker</b><small>Up to 400 records</small></div><div class="module"><span class="mi">🧠</span><b>AI Strategy</b><small>Analysis and suggestions</small></div><div class="module"><span class="mi">🛡️</span><b>Safe Automation</b><small>Reports and notifications</small></div>
+ </div></div>
+</section>
+
+<section class="page" id="recognition">
+ <div class="grid cols">
+  <div class="card"><div class="card-head"><div><h2>Screenshot Recognition</h2><p>Choose a game screenshot to preview locally</p></div><span class="tag">LOCAL PREVIEW</span></div>
+   <label class="upload" for="shot"><div style="font-size:28px">⬆</div><b>Select screenshot</b><div class="sub">PNG, JPG or WEBP · processed in this browser for preview</div><input id="shot" type="file" accept="image/png,image/jpeg,image/webp"><img id="preview" class="preview" alt="Selected screenshot preview"></label>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="analyze" disabled>Run recognition (not connected)</button><button class="btn secondary" id="clearShot">Clear</button></div>
+   <div class="notice">OCR, base detection and troop identification need an AI service connection. This starter page only previews the image; it does not upload it to a server or produce fake recognition results.</div>
+  </div>
+  <div class="card"><div class="card-head"><div><h2>Recognition Pipeline</h2><p>Planned processing stages</p></div></div>
+   <div class="status-row"><div class="status-name"><span class="status-icon">1</span><div><b>Image intake</b><small>File selection and validation</small></div></div><span class="state">LOCAL READY</span></div>
+   <div class="status-row"><div class="status-name"><span class="status-icon">2</span><div><b>Screen classification</b><small>Village / war / chat / profile</small></div></div><span class="state pending">PLANNED</span></div>
+   <div class="status-row"><div class="status-name"><span class="status-icon">3</span><div><b>OCR extraction</b><small>Text and number recognition</small></div></div><span class="state pending">PLANNED</span></div>
+   <div class="status-row"><div class="status-name"><span class="status-icon">4</span><div><b>Structured result</b><small>Review before saving</small></div></div><span class="state pending">PLANNED</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="players">
+ <div class="card"><div class="card-head"><div><h2>Player Registry</h2><p>Designed for 100–400 player tags. Live records will appear after database setup.</p></div><span class="tag">0 / 400</span></div>
+ <div class="empty">No player records yet. Add verified player tags after the secure API backend is connected.</div></div>
+</section>
+<section class="page" id="attack">
+ <div class="grid cols"><div class="card"><div class="card-head"><div><h2>Attack & War Analytics</h2><p>Performance review, war summaries and strategy planning</p></div><span class="tag">PLANNED</span></div><div class="empty">No verified attack data connected. This area will show historical results and analysis, not perform attacks in-game.</div></div><div class="card"><h2 style="font-size:15px">Analysis categories</h2><div class="status-row"><b>War results</b><span class="state pending">WAITING</span></div><div class="status-row"><b>Attack history</b><span class="state pending">WAITING</span></div><div class="status-row"><b>Base strategy review</b><span class="state pending">WAITING</span></div></div></div>
+</section>
+<section class="page" id="donation">
+ <div class="grid cols"><div class="card"><div class="card-head"><div><h2>Donation Analytics</h2><p>Donation given, received and player reports</p></div><span class="tag">PLANNED</span></div><div class="empty">Donation events will be calculated from verified snapshots. In-game troop sending will remain manual.</div></div><div class="card"><h2 style="font-size:15px">Donation workflow</h2><div class="status-row"><b>Track requests</b><span class="state pending">PLANNED</span></div><div class="status-row"><b>Donation totals</b><span class="state pending">PLANNED</span></div><div class="status-row"><b>Alerts & reports</b><span class="state pending">PLANNED</span></div></div></div>
+</section>
+<section class="page" id="clans">
+ <div class="grid cols"><div class="card"><div class="card-head"><div><h2>Clan & Raid Monitor</h2><p>Clan membership, war and raid progress</p></div><span class="tag">PLANNED</span></div><div class="empty">Connect approved clan tags to begin verified monitoring.</div></div><div class="card"><h2 style="font-size:15px">Clan services</h2><div class="status-row"><b>Member changes</b><span class="state pending">PLANNED</span></div><div class="status-row"><b>War status</b><span class="state pending">PLANNED</span></div><div class="status-row"><b>Raid weekend</b><span class="state pending">PLANNED</span></div></div></div>
+</section>
+<section class="page" id="settings">
+ <div class="card"><div class="card-head"><div><h2>Connection Settings</h2><p>Credentials must be configured securely in Cloudflare, never in this page.</p></div><span class="tag">ADMIN SETUP</span></div><div class="status-row"><div><b>Cloudflare Pages / Functions</b><small class="muted">Backend hosting and scheduled jobs</small></div><span class="state off">NOT CONNECTED</span></div><div class="status-row"><div><b>Supabase</b><small class="muted">Player, clan and event database</small></div><span class="state off">NOT CONNECTED</span></div><div class="status-row"><div><b>Android companion</b><small class="muted">User-selected screenshot sharing only</small></div><span class="state off">NOT CONNECTED</span></div><div class="notice">Never enter Supercell API tokens, Supabase service-role keys, passwords or OTPs into browser code.</div></div>
+</section>
+<div class="footer">CoC AI Command Center · Independent community analysis tool · Not affiliated with Supercell · Initial UI scaffold</div>
+</main></div>
+<script>
+const titles={overview:"Command Overview",recognition:"AI Recognition Center",players:"Player Tracking",attack:"Attack & War Analytics",donation:"Donation Center",clans:"Clan & Raid Monitor",settings:"System Settings"};
+document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(!b)return;document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===b.dataset.page));document.getElementById('pageTitle').textContent=titles[b.dataset.page]||'Command Center';});
+const file=document.getElementById('shot'),preview=document.getElementById('preview'),analyze=document.getElementById('analyze');let previewUrl=null;
+file.addEventListener('change',()=>{const f=file.files&&file.files[0];if(!f)return;if(!/^image\/(png|jpeg|webp)$/.test(f.type)){alert('Please select a PNG, JPG or WEBP image.');file.value='';return;}if(f.size>12*1024*1024){alert('Image must be 12 MB or smaller.');file.value='';return;}if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(f);preview.src=previewUrl;preview.style.display='block';analyze.disabled=true;analyze.textContent='Recognition service not connected';});
+document.getElementById('clearShot').addEventListener('click',()=>{file.value='';preview.removeAttribute('src');preview.style.display='none';if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;});
+</script>
+</body></html>
