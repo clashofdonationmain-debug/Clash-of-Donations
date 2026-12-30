@@ -1,1 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc"><title id="title">COD — Clash of Donations</title><desc id="desc">Metallic silver COD wordmark with electric blue neon glow, matching the website logo.</desc><defs><linearGradient id="face" x1="0" y1="0" x2=".25" y2="1"><stop stop-color="#fff"/><stop offset=".28" stop-color="#c8f1ff"/><stop offset=".52" stop-color="#6e9fce"/><stop offset=".72" stop-color="#f5fcff"/><stop offset="1" stop-color="#9bc7ef"/></linearGradient><filter id="glow" x="-35%" y="-45%" width="170%" height="190%"><feGaussianBlur stdDeviation="12" result="b"/><feColorMatrix in="b" type="matrix" values="0 0 0 0 0 0 0 0 0 .45 0 0 0 0 1 0 0 0 1 0" result="blue"/><feMerge><feMergeNode in="blue"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur in="SourceAlpha" stdDeviation="5" result="blur"/><feOffset dy="9" result="off"/><feComponentTransfer in="off"><feFuncA type="linear" slope=".75"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="512" height="512" rx="76" fill="#030918"/><g filter="url(#glow)" font-family="Georgia,Times New Roman,serif" font-size="226" font-weight="900" text-anchor="middle" letter-spacing="-11"><text x="256" y="350" fill="#003d91" stroke="#00aaff" stroke-width="12" paint-order="stroke fill">COD</text><text x="256" y="334" fill="url(#face)" stroke="#e8fbff" stroke-width="4" paint-order="stroke fill" filter="url(#shadow)">COD</text><text x="256" y="334" fill="none" stroke="#00eaff" stroke-width="2">COD</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">COD — Clash of Donations</title>
+<desc id="desc">The official Clash of Donations logo: metallic silver COD letters, electric-blue circular neon border, the words Clash of Donations, and a crown.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#020817"/><stop offset=".55" stop-color="#07152d"/><stop offset="1" stop-color="#020817"/></linearGradient>
+ <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".28" stop-color="#d9f5ff"/><stop offset=".55" stop-color="#78a9d7"/><stop offset=".78" stop-color="#f7fdff"/><stop offset="1" stop-color="#8abbe8"/></linearGradient>
+ <filter id="blueGlow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="8" result="blur"/><feColorMatrix in="blur" type="matrix" values="0 0 0 0 0 0 0 0 0 .38 0 0 0 0 1 0 0 0 1 0" result="glow"/><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="textGlow" x="-30%" y="-40%" width="160%" height="180%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="512" height="512" rx="64" fill="url(#bg)"/>
+<circle cx="256" cy="256" r="225" fill="none" stroke="#007bff" stroke-width="15" opacity=".65" filter="url(#blueGlow)"/>
+<circle cx="256" cy="256" r="225" fill="none" stroke="#35d8ff" stroke-width="4"/>
+<circle cx="256" cy="256" r="207" fill="none" stroke="#087bff" stroke-width="2" opacity=".75"/>
+<g text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" filter="url(#textGlow)">
+ <text x="256" y="278" font-size="190" letter-spacing="-13" fill="#003d91" stroke="#00aaff" stroke-width="8" paint-order="stroke fill">COD</text>
+ <text x="256" y="267" font-size="190" letter-spacing="-13" fill="url(#silver)" stroke="#e8fbff" stroke-width="2" paint-order="stroke fill">COD</text>
+</g>
+<text x="256" y="337" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="28" font-weight="800" letter-spacing="1.3" fill="#f2fbff" filter="url(#textGlow)">CLASH OF DONATIONS</text>
+<path d="M125 375H210 M302 375H387" stroke="#16bfff" stroke-width="5" stroke-linecap="round" filter="url(#blueGlow)"/>
+<path d="M256 351l13 15 16-7-5 20h-48l-5-20 16 7z" fill="none" stroke="#dffaff" stroke-width="5" stroke-linejoin="round" filter="url(#blueGlow)"/>
+</svg>
