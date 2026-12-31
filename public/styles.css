@@ -8627,3 +8627,26 @@ html body #page-clans .table-card .cod-clan-grid-body>.clan-row:nth-child(3) .co
  box-shadow:0 0 7px 2px #df9569b8,0 0 17px 4px #c77b5070,inset 0 0 9px #df956945!important;
  filter:drop-shadow(0 0 4px #df9569b8)!important;
 }
+
+/* COD v187: podium light is rendered inside the clipped rank cell, so it remains visible on mobile. */
+html body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row:nth-child(1)>div:first-child{
+ background:radial-gradient(ellipse at 50% 50%,#f5bd4b55 0%,#f5bd4b24 42%,transparent 78%)!important;
+}
+html body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row:nth-child(2)>div:first-child{
+ background:radial-gradient(ellipse at 50% 50%,#dcecff55 0%,#dcecff24 42%,transparent 78%)!important;
+}
+html body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row:nth-child(3)>div:first-child{
+ background:radial-gradient(ellipse at 50% 50%,#dc936855 0%,#dc936824 42%,transparent 78%)!important;
+}
+html body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row:nth-child(1) .cod-clan-rank>b{
+ border:1px solid #ffd56a!important;
+ box-shadow:0 0 5px 2px #ffc64d99,0 0 12px 4px #e9ae3470,inset 0 0 8px #fff0a044!important;
+}
+html body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row:nth-child(2) .cod-clan-rank>b{
+ border:1px solid #edf6ff!important;
+ box-shadow:0 0 5px 2px #dcecffaa,0 0 12px 4px #b9d0e080,inset 0 0 8px #ffffff55!important;
+}
+html body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row:nth-child(3) .cod-clan-rank>b{
+ border:1px solid #efb28b!important;
+ box-shadow:0 0 5px 2px #df9569aa,0 0 12px 4px #c77b5070,inset 0 0 8px #ffd1ae44!important;
+}
