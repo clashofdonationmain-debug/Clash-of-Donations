@@ -8585,3 +8585,28 @@ html body #page-clans .table-card .cod-clan-grid-body>.clan-row:nth-child(3) .co
  border-left:3px solid #c98960!important;
  box-shadow:inset 3px 0 8px #c9896035,0 0 7px #c9896038!important;
 }
+
+/* COD v185: explicit podium overrides beat the older nth-child medal rules. */
+html body #page-clans .table-card .cod-clan-grid-body>.clan-row:nth-child(1) .cod-clan-rank>b,
+html body #page-clans .table-card .cod-clan-grid-body>.clan-row:nth-child(2) .cod-clan-rank>b,
+html body #page-clans .table-card .cod-clan-grid-body>.clan-row:nth-child(3) .cod-clan-rank>b{
+ display:grid!important;place-items:center!important;box-sizing:border-box!important;
+ width:38px!important;min-width:38px!important;max-width:38px!important;
+ height:58px!important;min-height:58px!important;max-height:58px!important;
+ border-radius:11px!important;clip-path:none!important;transform:none!important;
+ background:linear-gradient(180deg,#123b55 0%,#0b263b 100%)!important;
+ color:#eaf8ff!important;border:1px solid #3285a5!important;
+ font-size:15px!important;font-weight:900!important;line-height:1!important;
+}
+html body #page-clans .table-card .cod-clan-grid-body>.clan-row:nth-child(1) .cod-clan-rank>b{
+ border-left:3px solid #e9b943!important;
+ box-shadow:inset 2px 0 6px #e9b94330,0 0 5px #e9b94325!important;
+}
+html body #page-clans .table-card .cod-clan-grid-body>.clan-row:nth-child(2) .cod-clan-rank>b{
+ border-left:3px solid #c7d6e2!important;
+ box-shadow:inset 2px 0 6px #c7d6e230,0 0 5px #c7d6e225!important;
+}
+html body #page-clans .table-card .cod-clan-grid-body>.clan-row:nth-child(3) .cod-clan-rank>b{
+ border-left:3px solid #c98960!important;
+ box-shadow:inset 2px 0 6px #c9896030,0 0 5px #c9896025!important;
+}
