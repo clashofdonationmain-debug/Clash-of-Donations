@@ -8650,3 +8650,25 @@ html body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row:nth-chi
  border:1px solid #efb28b!important;
  box-shadow:0 0 5px 2px #df9569aa,0 0 12px 4px #c77b5070,inset 0 0 8px #ffd1ae44!important;
 }
+
+/* COD v188: explicit live DOM selectors; inner glow stays visible despite row overflow clipping. */
+#page-clans #clanRows>.clan-row:nth-child(1)>.cod-clan-rank>b{
+ background:linear-gradient(135deg,#16405a 0%,#0b263b 100%)!important;
+ border:1px solid #ffd45c!important;
+ box-shadow:inset 0 0 0 2px #f2bb4b55,inset 0 0 13px 5px #f2bb4b88,0 0 9px 2px #f2bb4b99!important;
+}
+#page-clans #clanRows>.clan-row:nth-child(2)>.cod-clan-rank>b{
+ background:linear-gradient(135deg,#16405a 0%,#0b263b 100%)!important;
+ border:1px solid #eaf5ff!important;
+ box-shadow:inset 0 0 0 2px #dcecff55,inset 0 0 13px 5px #dcecff88,0 0 9px 2px #dcecff99!important;
+}
+#page-clans #clanRows>.clan-row:nth-child(3)>.cod-clan-rank>b{
+ background:linear-gradient(135deg,#16405a 0%,#0b263b 100%)!important;
+ border:1px solid #efa879!important;
+ box-shadow:inset 0 0 0 2px #df956955,inset 0 0 13px 5px #df956988,0 0 9px 2px #df956999!important;
+}
+#page-clans #clanRows>.clan-row:nth-child(1)>.cod-clan-rank,
+#page-clans #clanRows>.clan-row:nth-child(2)>.cod-clan-rank,
+#page-clans #clanRows>.clan-row:nth-child(3)>.cod-clan-rank{
+ background-color:#163149!important;
+}
