@@ -8561,3 +8561,27 @@ html body #page-clans .table-card .cod-clan-grid-body>.clan-row:nth-child(-n+3){
  border:1px solid #367da0!important;
  box-shadow:0 0 10px #1da9e533,inset 0 0 14px #1da9e510!important;
 }
+
+/* COD v184: identical rank badge geometry for all positions; podium gets only a subtle color edge-light. */
+html body #page-clans .table-card .cod-clan-grid-body>.clan-row .cod-clan-rank>b{
+ display:grid!important;place-items:center!important;box-sizing:border-box!important;
+ width:38px!important;min-width:38px!important;max-width:38px!important;
+ height:58px!important;min-height:58px!important;max-height:58px!important;
+ border-radius:11px!important;clip-path:none!important;transform:none!important;
+ background:linear-gradient(180deg,#123b55 0%,#0b263b 100%)!important;
+ color:#eaf8ff!important;border:1px solid #3285a5!important;
+ box-shadow:inset 0 1px 0 #ffffff24!important;
+ font-size:15px!important;font-weight:900!important;line-height:1!important;
+}
+html body #page-clans .table-card .cod-clan-grid-body>.clan-row:nth-child(1) .cod-clan-rank>b{
+ border-left:3px solid #e9b943!important;
+ box-shadow:inset 3px 0 8px #e9b94335,0 0 7px #e9b94338!important;
+}
+html body #page-clans .table-card .cod-clan-grid-body>.clan-row:nth-child(2) .cod-clan-rank>b{
+ border-left:3px solid #c7d6e2!important;
+ box-shadow:inset 3px 0 8px #c7d6e235,0 0 7px #c7d6e238!important;
+}
+html body #page-clans .table-card .cod-clan-grid-body>.clan-row:nth-child(3) .cod-clan-rank>b{
+ border-left:3px solid #c98960!important;
+ box-shadow:inset 3px 0 8px #c9896035,0 0 7px #c9896038!important;
+}
