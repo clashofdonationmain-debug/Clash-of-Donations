@@ -8698,3 +8698,26 @@ html body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row:nth-chi
  text-shadow:0 1px 3px #4c2410!important;
  box-shadow:inset 0 0 0 2px #ffe0c488,inset 0 0 17px 7px #ee9c69cc,inset 0 0 27px 10px #d8783f88!important;
 }
+
+/* COD v190: soften podium badge glow and gently tint only the clan-details cell. */
+#page-clans #clanRows>.clan-row:nth-child(1)>.cod-clan-rank>b{
+ box-shadow:inset 0 0 0 2px #fff0a844,inset 0 0 12px 5px #ffbd3588,inset 0 0 19px 7px #ff9f1a55!important;
+}
+#page-clans #clanRows>.clan-row:nth-child(2)>.cod-clan-rank>b{
+ box-shadow:inset 0 0 0 2px #ffffff55,inset 0 0 12px 5px #d9efff88,inset 0 0 19px 7px #a9d2f055!important;
+}
+#page-clans #clanRows>.clan-row:nth-child(3)>.cod-clan-rank>b{
+ box-shadow:inset 0 0 0 2px #ffe0c455,inset 0 0 12px 5px #ee9c6988,inset 0 0 19px 7px #d8783f55!important;
+}
+#page-clans #clanRows>.clan-row:nth-child(1)>.cod-clan-cell{
+ background:linear-gradient(90deg,#e8b63d18 0%,#e8b63d0d 55%,transparent 100%)!important;
+ box-shadow:inset 3px 0 13px #e8b63d12!important;
+}
+#page-clans #clanRows>.clan-row:nth-child(2)>.cod-clan-cell{
+ background:linear-gradient(90deg,#dcecff1b 0%,#dcecff0c 55%,transparent 100%)!important;
+ box-shadow:inset 3px 0 13px #dcecff12!important;
+}
+#page-clans #clanRows>.clan-row:nth-child(3)>.cod-clan-cell{
+ background:linear-gradient(90deg,#df95691b 0%,#df95690c 55%,transparent 100%)!important;
+ box-shadow:inset 3px 0 13px #df956912!important;
+}
