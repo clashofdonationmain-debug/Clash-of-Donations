@@ -8672,3 +8672,29 @@ html body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row:nth-chi
 #page-clans #clanRows>.clan-row:nth-child(3)>.cod-clan-rank{
  background-color:#163149!important;
 }
+
+/* COD v189: strong inset-only podium glow. The row cells clip outside shadows on mobile. */
+#page-clans #clanRows>.clan-row:nth-child(1)>.cod-clan-rank>b{
+ position:relative!important;
+ border:2px solid #ffcf45!important;
+ background:radial-gradient(ellipse at 50% 45%,#fff1a8 0%,#e8b63d 36%,#15334a 100%)!important;
+ color:#fff8df!important;
+ text-shadow:0 1px 3px #583700!important;
+ box-shadow:inset 0 0 0 2px #fff0a866,inset 0 0 17px 7px #ffbd35cc,inset 0 0 27px 10px #ff9f1a88!important;
+}
+#page-clans #clanRows>.clan-row:nth-child(2)>.cod-clan-rank>b{
+ position:relative!important;
+ border:2px solid #eff8ff!important;
+ background:radial-gradient(ellipse at 50% 45%,#ffffff 0%,#aebfce 36%,#15334a 100%)!important;
+ color:#ffffff!important;
+ text-shadow:0 1px 3px #243746!important;
+ box-shadow:inset 0 0 0 2px #ffffff88,inset 0 0 17px 7px #d9efffcc,inset 0 0 27px 10px #a9d2f088!important;
+}
+#page-clans #clanRows>.clan-row:nth-child(3)>.cod-clan-rank>b{
+ position:relative!important;
+ border:2px solid #ffb17e!important;
+ background:radial-gradient(ellipse at 50% 45%,#ffd6b7 0%,#bd7950 36%,#15334a 100%)!important;
+ color:#fff5ec!important;
+ text-shadow:0 1px 3px #4c2410!important;
+ box-shadow:inset 0 0 0 2px #ffe0c488,inset 0 0 17px 7px #ee9c69cc,inset 0 0 27px 10px #d8783f88!important;
+}
