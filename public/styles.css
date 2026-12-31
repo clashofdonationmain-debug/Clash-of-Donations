@@ -8610,3 +8610,20 @@ html body #page-clans .table-card .cod-clan-grid-body>.clan-row:nth-child(3) .co
  border-left:3px solid #c98960!important;
  box-shadow:inset 2px 0 6px #c9896030,0 0 5px #c9896025!important;
 }
+
+/* COD v186: visible podium glow; badge dimensions remain identical to every rank. */
+html body #page-clans .table-card .cod-clan-grid-body>.clan-row:nth-child(1) .cod-clan-rank>b{
+ border-left:3px solid #ffd45c!important;
+ box-shadow:0 0 7px 2px #f4bd45b8,0 0 17px 4px #e9ae3470,inset 0 0 9px #f4bd4545!important;
+ filter:drop-shadow(0 0 4px #f4bd45b8)!important;
+}
+html body #page-clans .table-card .cod-clan-grid-body>.clan-row:nth-child(2) .cod-clan-rank>b{
+ border-left:3px solid #e4f2ff!important;
+ box-shadow:0 0 7px 2px #d7e9f6c0,0 0 17px 4px #b9d0e080,inset 0 0 9px #d7e9f655!important;
+ filter:drop-shadow(0 0 4px #d7e9f6c0)!important;
+}
+html body #page-clans .table-card .cod-clan-grid-body>.clan-row:nth-child(3) .cod-clan-rank>b{
+ border-left:3px solid #efa879!important;
+ box-shadow:0 0 7px 2px #df9569b8,0 0 17px 4px #c77b5070,inset 0 0 9px #df956945!important;
+ filter:drop-shadow(0 0 4px #df9569b8)!important;
+}
