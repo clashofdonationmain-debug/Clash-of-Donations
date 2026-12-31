@@ -8497,3 +8497,27 @@ html.cod-desktop-site-mode body #clanRows.cod-clan-grid-body>.clan-row>div{displ
 html.cod-desktop-site-mode body .table-bottom{display:flex!important;flex-direction:row!important;align-items:center!important}
 html.cod-desktop-site-mode body .season-bar{display:flex!important;flex-wrap:nowrap!important}
 html.cod-desktop-site-mode body footer{display:flex!important;flex-direction:row!important}
+
+/* COD v182: apply the new podium shape to the actual DIV-based clan leaderboard markup. */
+html body #page-clans .table-card .cod-clan-grid-body>.clan-row:nth-child(-n+3) .cod-clan-rank>b{
+ display:grid!important;place-items:center!important;
+ box-sizing:border-box!important;
+ width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;
+ max-width:40px!important;max-height:40px!important;
+ border-radius:0!important;
+ clip-path:polygon(25% 2%,75% 2%,98% 50%,75% 98%,25% 98%,2% 50%)!important;
+ box-shadow:none!important;outline:0!important;
+ transform:none!important;
+}
+html body #page-clans .table-card .cod-clan-grid-body>.clan-row:nth-child(1) .cod-clan-rank>b{
+ background:linear-gradient(145deg,#fff0b3 0%,#e7b83d 55%,#a76a10 100%)!important;
+ color:#352407!important;border:0!important;
+}
+html body #page-clans .table-card .cod-clan-grid-body>.clan-row:nth-child(2) .cod-clan-rank>b{
+ background:linear-gradient(145deg,#f7fbff 0%,#c2cfda 55%,#748a9c 100%)!important;
+ color:#263746!important;border:0!important;
+}
+html body #page-clans .table-card .cod-clan-grid-body>.clan-row:nth-child(3) .cod-clan-rank>b{
+ background:linear-gradient(145deg,#f5c9a8 0%,#c17f54 55%,#78452b 100%)!important;
+ color:#3b1d0c!important;border:0!important;
+}
