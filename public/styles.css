@@ -8763,3 +8763,21 @@ html body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row>.cod-cl
  line-height:1.25!important;
  text-shadow:0 1px 2px rgba(0,0,0,.95)!important;
 }
+
+/* COD v193: remove the rectangular clan-info patch; only podium rows get a restrained colour wash. */
+html body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row>.cod-clan-cell{
+ background:transparent!important;
+ box-shadow:none!important;
+}
+html body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row:nth-child(1)>.cod-clan-cell{
+ background:linear-gradient(90deg,rgba(235,181,55,.13) 0%,rgba(235,181,55,.055) 52%,transparent 100%)!important;
+ box-shadow:inset 2px 0 9px rgba(235,181,55,.09)!important;
+}
+html body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row:nth-child(2)>.cod-clan-cell{
+ background:linear-gradient(90deg,rgba(205,225,245,.14) 0%,rgba(205,225,245,.06) 52%,transparent 100%)!important;
+ box-shadow:inset 2px 0 9px rgba(205,225,245,.10)!important;
+}
+html body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row:nth-child(3)>.cod-clan-cell{
+ background:linear-gradient(90deg,rgba(220,145,95,.14) 0%,rgba(220,145,95,.06) 52%,transparent 100%)!important;
+ box-shadow:inset 2px 0 9px rgba(220,145,95,.09)!important;
+}
