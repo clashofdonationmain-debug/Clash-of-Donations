@@ -163,8 +163,11 @@ export async function onRequest({request,env}){
    const dFirst=useFirstDay||!hasDayBefore;
    const seasonDonation=Number(r.donations),seasonDonationBase=memberBaseline(r.donations_at_join);
   const seasonReceived=Number(r.donations_received),seasonReceivedBase=memberBaseline(r.received_at_join);
-  const totalDonated=seasonBaselineDelta(seasonDonation,seasonDonationBase);
-  const totalReceived=seasonBaselineDelta(seasonReceived,seasonReceivedBase);
+  // Supercell's donations/donationsReceived counters are already current-season
+  // counters. Do not subtract a clan-join baseline: that hides valid donations
+  // made earlier in this season before the player joined this tracked clan.
+  const totalDonated=Number.isFinite(seasonDonation)?Math.max(0,seasonDonation):null;
+  const totalReceived=Number.isFinite(seasonReceived)?Math.max(0,seasonReceived):null;
   return {
     player_tag:playerTag,player_name:r.player_name,exp_level:Number(r.exp_level)||0,
     role:officialRoles.get(playerTag)||(clean(clan.leader_player_tag)===playerTag?"leader":"member"),
