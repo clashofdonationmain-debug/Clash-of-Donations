@@ -70,19 +70,20 @@ export async function onRequest({ request, env }) {
           method: "POST",
           headers: { ...dbHeaders, "Content-Type": "application/json" },
           body: JSON.stringify({ p_clan_tags: approvedTags }),
-          signal: AbortSignal.timeout(4000)
+          signal: AbortSignal.timeout(10000)
         });
         if (response.ok) {
           const payload = await response.json();
           departedRows = Array.isArray(payload) ? payload : [];
           departedCache = { rows: departedRows, tagsKey, expiresAt: Date.now() + 5000 };
         } else {
+          // Do not cache failed/empty transport responses as verified zero donations.
           departedRows = [];
-          departedCache = { rows: [], tagsKey, expiresAt: Date.now() + 3000 };
         }
       } catch {
+        // A transient RPC timeout must not be cached as a real zero-minus result.
+        // Leave the cache untouched so the next request retries the authoritative RPC.
         departedRows = [];
-        departedCache = { rows: [], tagsKey, expiresAt: Date.now() + 3000 };
       }
     })() : Promise.resolve();
 
