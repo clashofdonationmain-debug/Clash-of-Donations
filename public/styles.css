@@ -8871,3 +8871,20 @@ html[data-theme="light"] body #page-clans .table-card #clanRows.cod-clan-grid-bo
  font-weight:900!important;
  letter-spacing:0!important;
 }
+
+
+/* COD v245: keep Minus Donation pill typography consistent in light and dark themes. */
+html body #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body>.clan-row>.cod-clan-value.cod-minus-value .cod-minus-pill{
+  box-sizing:border-box!important;
+  min-width:clamp(60px,16vw,78px)!important;
+  min-height:32px!important;
+  padding:6px 7px!important;
+  font-family:Inter,system-ui,Arial,sans-serif!important;
+  font-size:13px!important;
+  line-height:1.15!important;
+  font-weight:850!important;
+  font-variant-numeric:lining-nums tabular-nums!important;
+}
+html[data-theme="light"] body #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body>.clan-row>.cod-clan-value.cod-minus-value .cod-minus-pill{
+  font-size:13px!important;
+}
