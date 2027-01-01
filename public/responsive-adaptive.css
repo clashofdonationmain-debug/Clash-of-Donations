@@ -235,3 +235,34 @@ html.cod-compact-touch #page-clan-details .detail-player-table th:nth-child(5){w
   white-space:nowrap!important;
  }
 }
+
+
+/* COD v250: normalize glyph metrics as well as px size across theme fonts. */
+@media screen and (max-width:760px), (pointer:coarse) and (hover:none){
+ html[data-theme="light"] body #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body>.clan-row>.cod-clan-value.cod-minus-value .cod-minus-pill,
+ html[data-theme="dark"] body #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body>.clan-row>.cod-clan-value.cod-minus-value .cod-minus-pill{
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-size:10px!important;
+  font-weight:800!important;
+  font-stretch:normal!important;
+  font-style:normal!important;
+  font-variant:normal!important;
+  font-kerning:none!important;
+  font-feature-settings:normal!important;
+  -webkit-text-size-adjust:none!important;
+  text-size-adjust:none!important;
+  line-height:11px!important;
+  letter-spacing:0!important;
+  padding:3px 5px!important;
+  min-width:0!important;
+  min-height:0!important;
+  height:auto!important;
+  width:auto!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  white-space:nowrap!important;
+ }
+}
