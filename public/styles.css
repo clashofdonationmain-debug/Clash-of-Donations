@@ -8829,3 +8829,24 @@ html[data-theme="light"] body #page-clans .table-card #clanRows.cod-clan-grid-bo
 html[data-theme="light"] body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row:nth-child(3)>.cod-clan-cell{
  background:linear-gradient(90deg,rgba(185,105,55,.10),transparent 70%)!important;
 }
+
+/* COD v196: light-mode contrast for every leaderboard field, not just clan name and rank. */
+html[data-theme="light"] body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row>.cod-clan-leader,
+html[data-theme="light"] body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row>.cod-clan-value,
+html[data-theme="light"] body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row>.cod-clan-value:not(.cod-minus-value) *,
+html[data-theme="light"] body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row>.cod-clan-cell .cod-clan-copy,
+html[data-theme="light"] body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row>.cod-clan-cell .cod-clan-copy * {
+ color:#102b43!important;
+ -webkit-text-fill-color:#102b43!important;
+ opacity:1!important;
+ text-shadow:none!important;
+}
+html[data-theme="light"] body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row>.cod-clan-rank>b {
+ color:#102b43!important;
+ -webkit-text-fill-color:#102b43!important;
+ opacity:1!important;
+}
+html[data-theme="light"] body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row>.cod-clan-value.cod-minus-value .cod-minus-pill {
+ color:#ffffff!important;
+ -webkit-text-fill-color:#ffffff!important;
+}
