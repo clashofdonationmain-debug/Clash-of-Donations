@@ -8798,3 +8798,34 @@ html body #page-clans #clanRows.cod-clan-grid-body>.clan-row:nth-child(-n+3)>.co
  filter:none!important;
  opacity:1!important;
 }
+
+/* COD v195: restore proper contrast in the light theme after dark-mode text overrides. */
+html[data-theme="light"] body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row>.cod-clan-cell .cod-clan-copy,
+html[data-theme="light"] body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row>.cod-clan-cell .cod-clan-copy>b{
+ color:#102b43!important;
+ -webkit-text-fill-color:#102b43!important;
+ text-shadow:none!important;
+}
+html[data-theme="light"] body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row>.cod-clan-cell .cod-clan-copy>small{
+ color:#42617a!important;
+ -webkit-text-fill-color:#42617a!important;
+ text-shadow:none!important;
+}
+html[data-theme="light"] body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row>.cod-clan-rank>b{
+ color:#102b43!important;
+ -webkit-text-fill-color:#102b43!important;
+ text-shadow:0 1px 0 rgba(255,255,255,.9)!important;
+}
+html[data-theme="light"] body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row:not(:nth-child(-n+3))>.cod-clan-cell{
+ background:transparent!important;
+ box-shadow:none!important;
+}
+html[data-theme="light"] body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row:nth-child(1)>.cod-clan-cell{
+ background:linear-gradient(90deg,rgba(210,155,35,.10),transparent 70%)!important;
+}
+html[data-theme="light"] body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row:nth-child(2)>.cod-clan-cell{
+ background:linear-gradient(90deg,rgba(115,145,165,.10),transparent 70%)!important;
+}
+html[data-theme="light"] body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row:nth-child(3)>.cod-clan-cell{
+ background:linear-gradient(90deg,rgba(185,105,55,.10),transparent 70%)!important;
+}
