@@ -1,0 +1,24 @@
+name: Temporary COD ZIP Export
+on:
+  push:
+    branches:
+      - export/cod-source-zip-2027-01-01
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: export/cod-source-zip-2027-01-01
+      - name: Build ZIP
+        run: |
+          mkdir -p backup-output
+          zip -r backup-output/COD_Main_Design_Backup_2027-01-01.zip . -x ".git/*" "backup-output/*" "**/node_modules/*" "**/.env" "**/.env.*" "**/*secret*" "**/*credential*" "**/*token*"
+          sha256sum backup-output/COD_Main_Design_Backup_2027-01-01.zip > backup-output/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: COD-Main-Design-Backup-2027-01-01
+          path: backup-output/
+          retention-days: 30
