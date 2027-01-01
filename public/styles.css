@@ -8850,3 +8850,24 @@ html[data-theme="light"] body #page-clans .table-card #clanRows.cod-clan-grid-bo
  color:#ffffff!important;
  -webkit-text-fill-color:#ffffff!important;
 }
+
+/* COD v197: restore readable Minus Donation values and Western rank numerals in light mode. */
+html[data-theme="light"] body #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body>.clan-row>.cod-clan-value.cod-minus-value .cod-minus-pill,
+html[data-theme="light"] body #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body>.clan-row>.cod-clan-value .cod-minus-pill {
+ color:#8f1235!important;
+ -webkit-text-fill-color:#8f1235!important;
+ background:#ffe3eb!important;
+ opacity:1!important;
+ text-shadow:none!important;
+ font-family:Arial,Helvetica,sans-serif!important;
+ font-size:clamp(12px,3.5vw,15px)!important;
+ font-weight:900!important;
+ font-variant-numeric:lining-nums tabular-nums!important;
+}
+html[data-theme="light"] body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row>.cod-clan-rank>b {
+ font-family:Arial,Helvetica,sans-serif!important;
+ font-variant-numeric:lining-nums tabular-nums!important;
+ font-feature-settings:"lnum" 1,"tnum" 1!important;
+ font-weight:900!important;
+ letter-spacing:0!important;
+}
