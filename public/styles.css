@@ -8781,3 +8781,20 @@ html body #page-clans .table-card #clanRows.cod-clan-grid-body>.clan-row:nth-chi
  background:linear-gradient(90deg,rgba(220,145,95,.14) 0%,rgba(220,145,95,.06) 52%,transparent 100%)!important;
  box-shadow:inset 2px 0 9px rgba(220,145,95,.09)!important;
 }
+
+/* COD v194: keep podium rank numerals crisp and readable above the glow. */
+html body #page-clans #clanRows.cod-clan-grid-body>.clan-row:nth-child(-n+3)>.cod-clan-rank>b{
+ position:relative!important;
+ z-index:5!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ color:#071b2b!important;
+ -webkit-text-fill-color:#071b2b!important;
+ font-weight:1000!important;
+ font-size:clamp(16px,4vw,20px)!important;
+ line-height:1!important;
+ text-shadow:0 1px 0 rgba(255,255,255,.92),0 0 3px rgba(255,255,255,.72)!important;
+ filter:none!important;
+ opacity:1!important;
+}
