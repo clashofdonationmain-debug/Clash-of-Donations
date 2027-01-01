@@ -8888,3 +8888,29 @@ html body #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body>.clan-
 html[data-theme="light"] body #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body>.clan-row>.cod-clan-value.cod-minus-value .cod-minus-pill{
   font-size:13px!important;
 }
+
+
+/* COD v246: mobile light-mode Minus Donation was still inheriting the older 12–15px rule. */
+@media screen and (max-width:760px), (pointer:coarse) and (hover:none){
+ html[data-theme="light"] body #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body>.clan-row>.cod-clan-value.cod-minus-value .cod-minus-pill,
+ html[data-theme="light"] body #page-clans .table-card.minus-mode #clanRows.cod-clan-grid-body>.clan-row>.cod-clan-value .cod-minus-pill{
+   display:inline-flex!important;
+   align-items:center!important;
+   justify-content:center!important;
+   box-sizing:border-box!important;
+   width:auto!important;
+   min-width:0!important;
+   max-width:100%!important;
+   min-height:0!important;
+   height:auto!important;
+   padding:3px 5px!important;
+   margin:0 auto!important;
+   font-family:Inter,system-ui,Arial,sans-serif!important;
+   font-size:10px!important;
+   line-height:1.1!important;
+   font-weight:800!important;
+   letter-spacing:0!important;
+   white-space:nowrap!important;
+   border-radius:6px!important;
+ }
+}
