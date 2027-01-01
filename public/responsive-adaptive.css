@@ -188,3 +188,27 @@ html.cod-compact-touch #page-clan-details .detail-player-table th:nth-child(1){w
 html.cod-compact-touch #page-clan-details .detail-player-table th:nth-child(2){width:42px!important}
 html.cod-compact-touch #page-clan-details .detail-player-table th:nth-child(4),
 html.cod-compact-touch #page-clan-details .detail-player-table th:nth-child(5){width:66px!important}
+
+
+/* COD v247: final mobile Minus Donation size lock, loaded after styles.css. */
+@media screen and (max-width:760px), (pointer:coarse) and (hover:none){
+ html[data-theme="light"] #page-clans .table-card.minus-mode .cod-minus-pill,
+ html[data-theme="dark"] #page-clans .table-card.minus-mode .cod-minus-pill{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  padding:3px 5px!important;
+  margin:0 auto!important;
+  font-size:10px!important;
+  line-height:1.1!important;
+  font-weight:800!important;
+  letter-spacing:0!important;
+  white-space:nowrap!important;
+ }
+}
