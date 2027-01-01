@@ -349,10 +349,12 @@ export async function onRequest({ request, env }) {
                 const baseline=baselineByTag.get(cleanTag(member.player_tag));
                 const donated=Number(member.donations)||0,received=Number(member.donations_received)||0;
                 const joinedDonated=Number(baseline.donations_at_join),joinedReceived=Number(baseline.received_at_join);
+                // Supercell counters are season-to-date totals; preserve the full
+                // current-season values in the verified season archive.
                 return {season_key:currentSeasonKey,clan_tag:item.tag,player_tag:member.player_tag,player_name:member.player_name,
                   exp_level:member.exp_level,town_hall_level:member.town_hall_level,
-                  donations:Number.isFinite(joinedDonated)?(donated>=joinedDonated?donated-joinedDonated:donated):donated,
-                  donations_received:Number.isFinite(joinedReceived)?(received>=joinedReceived?received-joinedReceived:received):received,
+                  donations:Math.max(0,donated),
+                  donations_received:Math.max(0,received),
                   captured_at:frozenAt};
               });
               const summarySave=await fetch(base+"/cod_season_player_latest?on_conflict=season_key,clan_tag,player_tag",{method:"POST",headers:{...dbHeaders,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(summaryRows)});
